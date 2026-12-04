@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CORONA CUT // Standalone Edit Bay</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-alt: #1e232d;
+      --border: #2a303c;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --emerald: #10b981;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .studio-nav {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 24px; background: #0b0d10; border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.06em; }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      padding: 6px 10px; border-radius: 6px;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text); background: var(--panel-alt); border: 1px solid var(--border);
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+    .session-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--emerald);
+      border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;
+    }
+    .rbac-badge {
+      background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);
+      font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px;
+    }
+    .grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    canvas {
+      width: 100%; aspect-ratio: 16 / 9; background: #080a0d; border: 1px solid var(--border);
+      border-radius: 8px; display: block; margin-bottom: 12px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    button, select, input {
+      background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 13px; font-size: 0.85rem; font-weight: 600;
+    }
+    button { cursor: pointer; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-emerald { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .timer-display { font-size: 2.8rem; font-weight: 800; text-align: center; margin: 12px 0; font-variant-numeric: tabular-nums; }
+    .handoff-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font-family: monospace; font-size: 0.78rem; color: var(--muted); white-space: pre-wrap; margin-top: 10px;
+    }
+    .clip-list { display: grid; gap: 8px; margin-top: 10px; }
+    .clip-row {
+      display: flex; justify-content: space-between; align-items: center; background: var(--panel-alt);
+      border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="studio-nav">
+    <div class="brand">CORONA <span>CUT</span> // EDIT BAY</div>
+    <div class="nav-links">
+      <a href="./index.html">Forge Pipeline</a>
+      <a href="./edit-bay.html" class="active">Edit Bay</a>
+      <a href="./studio-ad.html">Studio AD &amp; RBAC</a>
+      <a href="./scene-vault.html">Scene Vault</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="session-bar">
+      <div>
+        <div style="font-size: 0.92rem;">Active Session: <strong id="session-user">Studio Editor (editor)</strong></div>
+        <div style="font-size: 0.78rem; color: var(--muted);" id="session-ou">OU=Post-Production Editors · Status: Enabled · DC=coronacut,DC=studio</div>
+      </div>
+      <div class="rbac-badge" id="rbac-badge">RBAC: FULL EDIT &amp; EXPORT</div>
+    </section>
+
+    <div class="grid">
+      <div class="card">
+        <h2>30-Second Showcase Reel Canvas &amp; Stitcher</h2>
+        <canvas id="preview-canvas" width="960" height="540"></canvas>
+
+        <div class="controls">
+          <button type="button" class="btn-primary" onclick="togglePlay()">▶ Play / Pause 30s Preview</button>
+          <select id="lut-select" onchange="drawFrame(currentTime)">
+            <option value="Teal & Orange Cinematic">LUT: Teal &amp; Orange Cinematic</option>
+            <option value="Rec.709 Clean">LUT: Rec.709 Clean</option>
+            <option value="Moody Noir">LUT: Moody Noir</option>
+            <option value="Vintage 16mm Film">LUT: Vintage 16mm Film</option>
+          </select>
+          <button type="button" class="btn-emerald" id="export-edl-btn" onclick="exportEDL()">Export EDL Cut Sheet</button>
+        </div>
+
+        <div class="clip-list">
+          <div class="clip-row"><span><strong>00:00.0 – 00:07.5</strong> | Clip 01: Cyber Grid Opener</span><span>Hard Cut</span></div>
+          <div class="clip-row"><span><strong>00:07.5 – 00:15.0</strong> | Clip 02: Kinetic Wave B-Roll</span><span>Cross Dissolve</span></div>
+          <div class="clip-row"><span><strong>00:15.0 – 00:22.5</strong> | Clip 03: Neon Pulse Highlights</span><span>Whip Slide</span></div>
+          <div class="clip-row"><span><strong>00:22.5 – 00:30.0</strong> | Clip 04: Studio Outro Slate</span><span>Dip to Black</span></div>
+        </div>
+
+        <div class="handoff-box" id="forge-handoff-box">No active blueprint received from Forge Pipeline yet.</div>
+      </div>
+
+      <div class="card">
+        <h2>Edit Bay Focus Timer &amp; Cut Log</h2>
+        <input type="text" id="cut-name" style="width:100%;" placeholder="Enter Scene / Edit Cut Name (e.g., Intro Color Grade)" />
+        <div class="timer-display" id="cut-timer">25:00</div>
+        <div class="controls" style="justify-content:center;">
+          <button type="button" class="btn-primary" onclick="startCutTimer()">Start Cut</button>
+          <button type="button" onclick="pauseCutTimer()">Pause</button>
+          <button type="button" onclick="resetCutTimer()">Reset</button>
+          <button type="button" onclick="exportLogsCSV()">Export CSV Log</button>
+        </div>
+        <div id="cut-log-list" style="margin-top:14px; display:grid; gap:6px; font-size:0.8rem; color:var(--muted);"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const DEFAULT_SESSION = {
+      name: "Studio Editor",
+      username: "editor",
+      studio: "CORONA CUT STUDIO",
+      role: "GG-Senior-Editors",
+      ou: "OU=Post-Production Editors",
+      status: "Enabled"
+    };
+
+    let session = { ...DEFAULT_SESSION };
+    let isPlaying = false;
+    let currentTime = 0;
+    let rafId = null;
+    let lastTick = 0;
+
+    let cutSeconds = 25 * 60;
+    let cutTimer = null;
+    let cutLogs = JSON.parse(localStorage.getItem("coronaforge_cut_logs") || "[]");
+
+    function loadSessionAndHandoff() {
+      try {
+        const raw = localStorage.getItem("coronacut_active_session");
+        if (raw) session = { ...DEFAULT_SESSION, ...JSON.parse(raw) };
+      } catch (e) {}
+
+      document.getElementById("session-user").textContent = `${session.name} (${session.username})`;
+      document.getElementById("session-ou").textContent = `${session.ou || "OU=Studio"} · Status: ${session.status} · DC=coronacut,DC=studio`;
+
+      const canExport = session.status === "Enabled" && session.role !== "GG-Client-Reviewers";
+      document.getElementById("rbac-badge").textContent = canExport
+        ? `RBAC: ${session.role} (FULL EDIT & EXPORT)`
+        : `RBAC: ${session.role} (READ-ONLY REVIEW)`;
+      document.getElementById("export-edl-btn").disabled = !canExport;
+
+      try {
+        const handoffRaw = localStorage.getItem("coronaforge_handoff_blueprint");
+        if (handoffRaw) {
+          const h = JSON.parse(handoffRaw);
+          document.getElementById("forge-handoff-box").textContent =
+            `IMPORTED FROM FORGE PIPELINE (${h.title}):\n\n${h.blueprint}`;
+          if (h.lut) {
+            const sel = document.getElementById("lut-select");
+            for (const opt of sel.options) {
+              if (opt.value === h.lut) sel.value = h.lut;
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function drawFrame(t) {
+      const canvas = document.getElementById("preview-canvas");
+      const ctx = canvas.getContext("2d");
+      const lut = document.getElementById("lut-select").value;
+
+      const bgMap = {
+        "Teal & Orange Cinematic": ["#071b24", "#1b2836"],
+        "Rec.709 Clean": ["#11151c", "#1f2937"],
+        "Moody Noir": ["#09090b", "#18181b"],
+        "Vintage 16mm Film": ["#1f1812", "#2d241b"]
+      };
+      const [c1, c2] = bgMap[lut] || bgMap["Teal & Orange Cinematic"];
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(1, c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(480, 270, 70 + Math.sin(t * 3) * 20, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 18px monospace";
+      ctx.fillText(`TC 00:00:${t.toFixed(1).padStart(4, "0")} / 00:30.0  |  LUT: ${lut.toUpperCase()}`, 36, 44);
+
+      ctx.fillStyle = "rgba(11, 13, 16, 0.85)";
+      ctx.fillRect(36, 430, 560, 64);
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(36, 430, 6, 64);
+      ctx.fillStyle = "#f3f4f6";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(`${(session.studio || "CORONA CUT STUDIO").toUpperCase()} // ${session.name.toUpperCase()}`, 56, 469);
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        lastTick = performance.now();
+        const step = (now) => {
+          if (!isPlaying) return;
+          currentTime += (now - lastTick) / 1000;
+          lastTick = now;
+          if (currentTime >= 30) currentTime = 0;
+          drawFrame(currentTime);
+          rafId = requestAnimationFrame(step);
+        };
+        rafId = requestAnimationFrame(step);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+      }
+    }
+
+    function exportEDL() {
+      const edl = [
+        `TITLE: ${(session.studio || "CORONA CUT STUDIO")} 30S MASTER`,
+        `EDITOR: ${session.name} (${session.username})`,
+        `LUT: ${document.getElementById("lut-select").value}`,
+        `001  AX       V     C        00:00:00:00 00:00:07:15 00:00:00:00 00:00:07:15`,
+        `002  AX       V     D    015 00:00:07:15 00:00:15:00 00:00:07:15 00:00:15:00`,
+        `003  AX       V     W001 015 00:00:15:00 00:00:22:15 00:00:15:00 00:00:22:15`,
+        `004  AX       V     C        00:00:22:15 00:00:30:00 00:00:22:15 00:00:30:00`
+      ].join("\n");
+      const blob = new Blob([edl], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "corona-cut-30s-master.edl";
+      a.click();
+    }
+
+    function updateCutDisplay() {
+      const m = String(Math.floor(cutSeconds / 60)).padStart(2, "0");
+      const s = String(cutSeconds % 60).padStart(2, "0");
+      document.getElementById("cut-timer").textContent = `${m}:${s}`;
+    }
+
+    function startCutTimer() {
+      if (cutTimer) return;
+      cutTimer = setInterval(() => {
+        if (cutSeconds > 0) {
+          cutSeconds--;
+          updateCutDisplay();
+        } else {
+          clearInterval(cutTimer);
+          cutTimer = null;
+          cutLogs.unshift({
+            scene: document.getElementById("cut-name").value.trim() || "Timeline Assembly",
+            minutes: 25,
+            editor: session.username,
+            at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+          localStorage.setItem("coronaforge_cut_logs", JSON.stringify(cutLogs));
+          cutSeconds = 25 * 60;
+          updateCutDisplay();
+          renderCutLogs();
+        }
+      }, 1000);
+    }
+
+    function pauseCutTimer() { clearInterval(cutTimer); cutTimer = null; }
+    function resetCutTimer() { pauseCutTimer(); cutSeconds = 25 * 60; updateCutDisplay(); }
+
+    function renderCutLogs() {
+      const el = document.getElementById("cut-log-list");
+      el.innerHTML = cutLogs.length
+        ? cutLogs.slice(0, 6).map(l => `<div>• <strong>${l.minutes}m</strong> — ${l.scene} (${l.editor} @ ${l.at})</div>`).join("")
+        : "<div>No cut sessions logged yet.</div>";
+    }
+
+    function exportLogsCSV() {
+      const rows = ["Scene,Minutes,Editor,Time", ...cutLogs.map(l => `"${l.scene}",${l.minutes},${l.editor},${l.at}`)];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+      a.download = "corona-cut-logs.csv";
+      a.click();
+    }
+
+    loadSessionAndHandoff();
+    drawFrame(0);
+    renderCutLogs();
+  </script>
+</body>
+</html>
