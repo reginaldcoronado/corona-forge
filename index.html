@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA FORGE v1.0.0 // Standalone Video Production Pipeline &amp; Blueprint Studio</title>
+  <title>CORONA FORGE v1.0.1 // Standalone Video Production Pipeline &amp; Blueprint Studio</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -173,7 +173,7 @@
       <a href="./scene-vault.html">Scene Vault</a>
     </div>
     <div class="nav-right">
-      <span class="version-badge">v1.0.0 STANDALONE</span>
+      <span class="version-badge">v1.0.1 STANDALONE</span>
       <button type="button" class="session-btn" id="ad-principal-pill" onclick="openProfileModal()" title="Customize your Studio Credentials">
         👤 Studio Editor ▾
       </button>
@@ -299,9 +299,13 @@
         </div>
 
         <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
             <span style="font-size: 0.82rem; font-weight: 700;">Recent Sprint Log</span>
-            <button type="button" class="btn btn-secondary btn-sm no-print" onclick="exportForgeJSON()">Export JSON Backup</button>
+            <div style="display: flex; gap: 6px;" class="no-print">
+              <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="handleImportForgeJSON(event)" />
+              <button type="button" class="btn btn-secondary btn-sm" onclick="triggerImportForgeJSON()">Import JSON Backup</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportForgeJSON()">Export JSON Backup</button>
+            </div>
           </div>
           <div id="sprint-log-list" style="font-size: 0.8rem; color: var(--muted); display: grid; gap: 6px; max-height: 170px; overflow-y: auto;">
             <div>No Edit Sprints logged yet. Start a sprint to track assembly velocity.</div>
@@ -329,7 +333,7 @@
   </main>
 
   <footer>
-    <strong>CORONA FORGE v1.0.0</strong> (Standalone Release · <span id="footer-studio-name">CORONA CUT STUDIO</span>)<br />
+    <strong>CORONA FORGE v1.0.1</strong> (Standalone Release · <span id="footer-studio-name">CORONA CUT STUDIO</span>)<br />
     Client-Side Storage: <code>coronaforge_*</code> &amp; <code>coronacut_active_session</code> · Interoperable with Edit Bay, Scene Vault &amp; Studio AD · MIT License
   </footer>
 
@@ -447,7 +451,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      el._t = setTimeout(() => el.classList.remove("show"), 2800);
     }
 
     function loadStudioProfile() {
@@ -647,7 +651,7 @@
 
     function handoffToCoronaCut() {
       const payload = {
-        source: "corona-forge-v1.0.0",
+        source: "corona-forge-v1.0.1",
         editor: activeProfile,
         title: document.getElementById("tpl-title").value.trim() || "Corona Forge Reel Blueprint",
         lut: document.getElementById("tpl-lut").value,
@@ -738,7 +742,7 @@
     function exportForgeJSON() {
       const backup = {
         app: "Corona Forge",
-        version: "1.0.0",
+        version: "1.0.1",
         profile: activeProfile,
         exportedAt: new Date().toISOString(),
         projects,
@@ -751,7 +755,47 @@
       a.download = `corona-forge-v1-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Exported Corona Forge v1.0.0 JSON backup.");
+      showToast("Exported Corona Forge JSON backup.");
+    }
+
+    function triggerImportForgeJSON() {
+      const input = document.getElementById("import-json-input");
+      input.value = "";
+      input.click();
+    }
+
+    function handleImportForgeJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.projects)) {
+            showToast("Invalid backup file: missing projects array.");
+            return;
+          }
+
+          projects = parsed.projects;
+          sprints = Array.isArray(parsed.sprints) ? parsed.sprints : [];
+
+          if (parsed.profile && typeof parsed.profile === "object") {
+            activeProfile = { ...DEFAULT_PROFILE, ...parsed.profile };
+            localStorage.setItem(STORAGE_KEYS.AD_SESSION, JSON.stringify(activeProfile));
+            applyProfileToUI();
+            generateBlueprintPreview();
+          }
+
+          localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+          localStorage.setItem(STORAGE_KEYS.SPRINTS, JSON.stringify(sprints));
+          renderAll();
+          showToast(`Restored ${projects.length} project(s) & ${sprints.length} sprint(s).`);
+        } catch (err) {
+          showToast("Could not parse JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
     }
 
     function renderStats() {
