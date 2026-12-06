@@ -3,25 +3,25 @@
 All notable changes to **Corona Forge** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-06
+### Added
+- **Interactive Canvas Drag & Resize Handles (`edit-bay.html`):** Added direct click-to-select, drag-to-reposition (`X`, `Y`), and 8-point corner/edge resize handles on the `1280×720` preview monitor for Track 2 PiP and Track 3 Lower-Third/Overlay clips, complete with magnetic center and broadcast safe-zone snap guides.
+- **Tactile Timeline Clip Drag & Edge Trimming (`edit-bay.html`):** Added horizontal clip sliding with `0.25s` magnetic grid snapping, vertical cross-track dragging, and visual left/right edge trim handles (`ew-resize`).
+- **VLC Playlist & Batch `.WebM` Render Queue (`Ctrl + L`):** Added a left-pane toggle (`Media Bin | VLC Playlist`) with persistent sequence queuing (`coronaforge_vlc_playlist_v1`), `Auto-Advance`, `Loop All`, `Shuffle`, next-reel shortcut (`N`), and sequential multi-reel `.WebM` batch rendering.
+- **Two-Way Scene Vault Preset Sync (`edit-bay.html` ↔ `scene-vault.html`):** Added one-click saving of clip LUTs, VLC FX sliders, and canvas transform coordinates (`X`, `Y`, `Scale`, `Opacity`) into `coronaforge_scene_vault_v1`, plus one-click preset application onto timeline clips and direct **Send to Edit Bay →** routing from `scene-vault.html`.
+
 ## [1.2.0] - 2026-12-06
 ### Added
-- **VLC Creative Media Deck (`edit-bay.html`):**
-  - **Variable Playback Speed & Frame-Step:** Added `0.25x`–`4.0x` playback rate selector (`[` / `]` shortcuts) and single-frame scrubbing (`,` / `.` shortcuts) synchronized across active video and audio clips.
-  - **VLC A–B Loop Repeater (`L` / `A → B`):** Added interactive In (A) and Out (B) loop markers on the timeline ruler for continuous section review.
-  - **Instant PNG Frame Snapshot (`Shift + S`):** Added `1280×720` `<canvas>` frame capture with automatic `.png` download and Project Files Bin freeze-frame import.
-  - **Codec & Media Information Modal (`Ctrl + J`):** Added VLC-style stream metadata HUD with one-click **Extract Audio to Track 1**.
-  - **Live Video FX & 200% Web Audio EQ:** Added real-time Brightness, Contrast, Saturation, and Vignette sliders alongside a Web Audio API `GainNode` (up to `200%` boost), 3-band EQ presets (*Flat*, *Voice Clarity*, *Bass Boost*, *Cinema Punch*), and live level meter.
-  - **`.SRT` Subtitle Import & Burn-In:** Added `.srt` / `.vtt` parser, sample caption loader, and toggleable canvas burn-in for `.WebM` exports.
-- **Suite Version Alignment:** Updated `index.html`, `README.md`, and `CHANGELOG.md` to `v1.2.0`.
+- **VLC Creative Media Deck (`edit-bay.html`):** Added variable playback speed (`0.25x`–`4.0x`), A→B loop repeater (`L`), `1280×720` PNG frame snapshot (`Shift + S`), `Ctrl + J` media inspector, live video FX sliders, 200% Web Audio EQ/gain overdrive, and `.SRT` subtitle burn-in.
 
 ## [1.1.0] - 2026-12-06
 ### Added
-- **OpenShot-Style Multi-Track NLE (`edit-bay.html`):** Upgraded Edit Bay into a 3-pane browser NLE with local media import, 3-track compositing timeline, Razor split tool, Clip Properties inspector, and standalone `.WebM` video rendering.
+- **OpenShot-Style Multi-Track NLE (`edit-bay.html`):** Upgraded Edit Bay to a 3-pane workspace with a 3-track interactive timeline, razor splitting (`S`), and standalone `.WebM` + `.EDL` exports.
 
 ## [1.0.1] - 2026-12-04
 ### Added
-- **Import JSON Backup (`index.html`):** Added bidirectional JSON restore for projects, sprint logs, and active Studio Credentials.
+- **Bidirectional JSON Backup & Restore (`index.html`):** Added **Import JSON Backup** alongside **Export JSON Backup** for full local state portability.
 
 ## [1.0.0] - 2026-12-03
 ### Added
-- **Dedicated Standalone Repository (`v1.0.0`):** Created white-label `corona-forge` suite (`index.html`, `edit-bay.html`, `studio-ad.html`, `scene-vault.html`, `README.md`, `CHANGELOG.md`) with browser-local `coronacut_active_session` credentials and isolated `coronaforge_*` storage.
+- **Dedicated Standalone Repository (`v1.0.0`):** Split Corona Forge into an independent, white-label post-production suite (`index.html`, `edit-bay.html`, `studio-ad.html`, `scene-vault.html`, `README.md`, `CHANGELOG.md`) with customizable Studio Credentials (`coronacut_active_session`).

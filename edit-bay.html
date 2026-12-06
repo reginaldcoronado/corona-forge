@@ -3,21 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA CUT v1.2.0 // OpenShot-Style Multi-Track NLE &amp; VLC Creative Deck</title>
+  <title>CORONA CUT // Edit Bay v1.3.0 (VLC Playlist Batch Queue &amp; Scene Vault Sync)</title>
   <style>
     :root {
-      --bg: #0b0d10;
-      --panel: #141820;
-      --panel-alt: #1b202b;
-      --border: #2a3140;
+      --bg: #0b0d11;
+      --panel: #131720;
+      --panel-alt: #1a202c;
+      --panel-hover: #232b3b;
+      --border: #2a3344;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #ef4444;
       --accent-hover: #dc2626;
       --emerald: #10b981;
       --blue: #3b82f6;
+      --cyan: #06b6d4;
       --amber: #f59e0b;
       --purple: #8b5cf6;
+      --vlc-orange: #ff7a00;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,60 +29,53 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      min-height: 100vh;
+      height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
+      user-select: none;
     }
 
-    /* Studio Top Navigation */
+    /* Top Studio Navigation */
     .studio-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 10px 20px;
-      background: #080a0d;
+      padding: 8px 16px;
+      background: #080a0e;
       border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .brand {
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       letter-spacing: 0.06em;
       display: flex;
       align-items: center;
       gap: 8px;
     }
-
     .brand span { color: var(--accent); }
-
-    .badge-v12 {
-      background: rgba(59, 130, 246, 0.16);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
+    .badge-ver {
+      font-size: 0.68rem;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 2px 7px;
       border-radius: 999px;
     }
 
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 6px;
     }
-
     .nav-links a:hover, .nav-links a.active {
       color: var(--text);
       background: var(--panel-alt);
@@ -87,34 +83,41 @@
     }
 
     .session-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 0.76rem;
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: var(--panel);
+      border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 6px;
-      font-weight: 600;
     }
+    .rbac-tag { color: #6ee7b7; font-weight: 700; }
+    .rbac-tag.readonly { color: #fca5a5; }
 
     /* OpenShot 3-Pane Top Dock */
     .nle-top-dock {
       display: grid;
-      grid-template-columns: 295px 1fr 330px;
-      gap: 10px;
-      padding: 10px;
+      grid-template-columns: 295px 1fr 315px;
+      gap: 6px;
+      padding: 6px;
       flex: 1;
+      min-height: 0;
+      overflow: hidden;
     }
 
-    @media (max-width: 1140px) {
-      .nle-top-dock { grid-template-columns: 1fr; }
+    @media (max-width: 1024px) {
+      body { overflow-y: auto; height: auto; }
+      .nle-top-dock { grid-template-columns: 1fr; height: auto; }
     }
 
-    .dock-pane {
+    .pane {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       display: flex;
       flex-direction: column;
+      min-height: 0;
       overflow: hidden;
     }
 
@@ -122,421 +125,424 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
-      background: var(--panel-alt);
+      padding: 7px 11px;
+      background: #0f131b;
       border-bottom: 1px solid var(--border);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
       color: var(--muted);
+      flex-shrink: 0;
     }
 
     .pane-body {
-      padding: 12px;
-      flex: 1;
+      padding: 10px;
       overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     /* Buttons & Inputs */
-    button, select, input {
+    button, select, input[type="text"], input[type="number"], textarea {
       background: var(--panel-alt);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      padding: 5px 9px;
+      font-size: 0.78rem;
       font-family: inherit;
     }
-
-    input[type="range"] {
-      padding: 0;
-      accent-color: var(--blue);
-    }
-
-    button { cursor: pointer; transition: 0.12s ease; }
-    button:hover:not(:disabled) { border-color: var(--blue); background: #242b3a; }
+    button { cursor: pointer; font-weight: 600; transition: 0.12s ease; }
+    button:hover:not(:disabled) { background: var(--panel-hover); border-color: #3e4b63; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-emerald { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
-    .btn-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
-    .btn-purple { background: rgba(139, 92, 246, 0.18); color: #ddd6fe; border-color: rgba(139, 92, 246, 0.45); }
+    .btn-emerald { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .btn-cyan { background: rgba(6, 182, 212, 0.16); border-color: rgba(6, 182, 212, 0.45); color: #67e8f9; }
+    .btn-vlc { background: rgba(255, 122, 0, 0.16); border-color: rgba(255, 122, 0, 0.45); color: #fdba74; }
+    .btn-purple { background: rgba(139, 92, 246, 0.18); border-color: rgba(139, 92, 246, 0.45); color: #ddd6fe; }
 
-    /* Left Pane: Project Files Bin */
-    .bin-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
+    /* Left Pane Switcher: Media Bin | VLC Playlist */
+    .left-mode-tabs {
+      display: flex;
+      background: #0b0e14;
+      border-bottom: 1px solid var(--border);
+    }
+    .left-mode-tabs button {
+      flex: 1;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 6px;
+      font-size: 0.74rem;
+      border-bottom: 2px solid transparent;
+    }
+    .left-mode-tabs button.active {
+      color: var(--text);
+      border-bottom-color: var(--vlc-orange);
+      background: rgba(255, 122, 0, 0.08);
     }
 
-    .asset-list {
-      display: grid;
+    .media-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 6px;
-      max-height: 295px;
-      overflow-y: auto;
-    }
-
-    .asset-card {
       background: var(--panel-alt);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 8px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      border-radius: 6px;
+      padding: 7px 9px;
       font-size: 0.78rem;
     }
-
-    .asset-card.selected {
-      border-color: var(--blue);
-      background: rgba(59, 130, 246, 0.12);
-    }
-
-    .asset-tag {
-      font-size: 0.68rem;
-      padding: 1px 6px;
+    .media-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 5px;
       border-radius: 4px;
-      background: rgba(139, 92, 246, 0.2);
-      color: #c4b5fd;
       text-transform: uppercase;
     }
+    .badge-vid { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .badge-img { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
 
-    /* Center Pane: Preview Monitor & VLC Transport Deck */
-    .monitor-wrap {
+    /* VLC Playlist Item */
+    .playlist-row {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.76rem;
+    }
+    .playlist-row.active-item {
+      border-color: var(--vlc-orange);
+      background: rgba(255, 122, 0, 0.12);
+    }
+    .pl-toggle-strip {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .pl-toggle-strip button.on {
+      background: rgba(255, 122, 0, 0.24);
+      border-color: var(--vlc-orange);
+      color: #fed7aa;
+    }
+
+    /* Center Pane: Video Preview Monitor */
+    .monitor-stage {
+      flex: 1;
+      background: #050608;
+      display: flex;
       align-items: center;
       justify-content: center;
-      background: #060709;
-      border: 1px solid var(--border);
-      border-radius: 8px;
       padding: 8px;
-      margin-bottom: 10px;
+      min-height: 0;
+      position: relative;
     }
 
     canvas#nle-canvas {
-      width: 100%;
-      max-width: 760px;
+      max-width: 100%;
+      max-height: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
+      border: 1px solid #262e3d;
       border-radius: 4px;
-      display: block;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      touch-action: none;
     }
 
-    .vlc-transport-bar {
+    .canvas-hud-pill {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      background: rgba(11, 13, 17, 0.84);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
+      font-family: monospace;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .transport-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px;
+      background: #0f131b;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .transport-group {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .tc-readout {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #38bdf8;
-      background: #090c10;
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-
-    /* Right Pane Tabs & Inspector */
-    .inspector-tabs {
-      display: flex;
       gap: 4px;
+      flex-wrap: wrap;
     }
 
-    .itab-btn {
-      padding: 3px 8px;
-      font-size: 0.72rem;
+    .timecode-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: #07090d;
+      border: 1px solid var(--border);
+      padding: 4px 8px;
       border-radius: 5px;
-      background: #11151d;
-      color: var(--muted);
     }
 
-    .itab-btn.active {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: #fff;
+    /* Right Pane: Tabs */
+    .tab-strip {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #0f131b;
+    }
+    .tab-strip button {
+      flex: 1;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 4px;
+      font-size: 0.71rem;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-strip button.active {
+      color: var(--text);
+      border-bottom-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.08);
     }
 
     .prop-grid {
       display: grid;
-      gap: 8px;
-      font-size: 0.79rem;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
     }
+    .prop-field { display: flex; flex-direction: column; gap: 3px; }
+    .prop-field label { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+    .prop-field input[type="range"] { padding: 0; accent-color: var(--cyan); }
 
-    .prop-row {
-      display: grid;
-      grid-template-columns: 102px 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .prop-row label {
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .prop-row input, .prop-row select {
-      width: 100%;
-    }
-
-    .slider-val-wrap {
+    .vault-preset-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 6px;
-    }
-
-    .slider-val-wrap input[type="range"] {
-      flex: 1;
-    }
-
-    .val-pill {
-      font-family: monospace;
       font-size: 0.74rem;
-      min-width: 44px;
-      text-align: right;
-      color: #93c5fd;
     }
 
-    .fx-section-title {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #fcd34d;
-      margin-top: 4px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .vu-meter-track {
-      height: 8px;
-      background: #090c10;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-
-    .vu-meter-fill {
-      height: 100%;
-      width: 15%;
-      background: linear-gradient(90deg, #10b981 0%, #f59e0b 75%, #ef4444 100%);
-      transition: width 0.08s linear;
-    }
-
-    /* Bottom Multi-Track Timeline */
+    /* Bottom Multi-Track Interactive Timeline */
     .timeline-dock {
+      height: 240px;
       background: var(--panel);
       border-top: 1px solid var(--border);
-      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
     }
 
     .timeline-toolbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 8px;
+      padding: 6px 12px;
+      background: #0f131b;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.76rem;
     }
+
+    .timeline-workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .track-headers {
+      width: 165px;
+      background: #0e121a;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .ruler-corner {
+      height: 24px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.68rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      font-weight: 700;
+    }
+
+    .track-label {
+      flex: 1;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .track-label small { font-size: 0.65rem; color: var(--muted); font-weight: 500; }
 
     .timeline-scroll {
+      flex: 1;
       overflow-x: auto;
-      background: #090b0f;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      overflow-y: hidden;
       position: relative;
+      background: #090c10;
     }
 
-    .timeline-canvas-area {
+    .timeline-canvas-inner {
       position: relative;
+      height: 100%;
       min-width: 100%;
     }
 
-    .ruler-bar {
-      height: 26px;
-      background: #11151d;
+    .time-ruler {
+      height: 24px;
+      background: #111622;
       border-bottom: 1px solid var(--border);
       position: relative;
-      cursor: pointer;
-      user-select: none;
+      cursor: ew-resize;
     }
 
     .ruler-tick {
       position: absolute;
       top: 0;
       bottom: 0;
-      border-left: 1px solid #2e3748;
-      font-size: 0.68rem;
+      border-left: 1px solid #2b3548;
+      font-size: 0.64rem;
       color: var(--muted);
-      padding-left: 4px;
-      padding-top: 3px;
-      font-family: monospace;
+      padding-left: 3px;
+      padding-top: 2px;
+      pointer-events: none;
     }
 
     .ab-loop-zone {
       position: absolute;
       top: 0;
       bottom: 0;
-      background: rgba(245, 158, 11, 0.22);
-      border-left: 2px solid var(--amber);
-      border-right: 2px solid var(--amber);
+      background: rgba(255, 122, 0, 0.22);
+      border-left: 2px solid var(--vlc-orange);
+      border-right: 2px solid var(--vlc-orange);
       pointer-events: none;
-      display: none;
+    }
+
+    .tracks-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100% - 24px);
+      position: relative;
     }
 
     .track-lane {
-      height: 46px;
-      border-bottom: 1px solid #1e2430;
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .track-label {
-      position: sticky;
-      left: 0;
-      z-index: 15;
-      width: 145px;
-      height: 100%;
-      background: #131720;
-      border-right: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      padding: 0 10px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .track-clips {
-      position: relative;
-      height: 100%;
       flex: 1;
+      border-bottom: 1px solid #1d2432;
+      position: relative;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px);
     }
 
     .tl-clip {
       position: absolute;
       top: 5px;
-      height: 36px;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.74rem;
+      bottom: 5px;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
       font-weight: 700;
-      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       overflow: hidden;
       white-space: nowrap;
-      text-overflow: ellipsis;
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      user-select: none;
+      cursor: grab;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .tl-clip:active { cursor: grabbing; }
+    .tl-clip.selected {
+      outline: 2px solid #fff;
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.45);
+      z-index: 5;
     }
 
-    .tl-clip.t3 { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
-    .tl-clip.t2 { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-    .tl-clip.t1 { background: linear-gradient(135deg, #059669, #047857); }
-    .tl-clip.selected { outline: 2px solid #fbbf24; z-index: 10; }
+    .clip-t3 { background: linear-gradient(135deg, #6d28d9, #4c1d95); color: #ede9fe; }
+    .clip-t2 { background: linear-gradient(135deg, #0284c7, #0369a1); color: #e0f2fe; }
+    .clip-t1 { background: linear-gradient(135deg, #059669, #065f46); color: #d1fae5; }
 
-    .playhead-line {
+    .trim-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 7px;
+      cursor: ew-resize;
+      background: rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .tl-clip:hover .trim-handle,
+    .tl-clip.selected .trim-handle { opacity: 1; }
+    .trim-handle:hover { background: var(--cyan); }
+    .trim-left { left: 0; border-right: 1px solid rgba(255,255,255,0.4); }
+    .trim-right { right: 0; border-left: 1px solid rgba(255,255,255,0.4); }
+
+    .playhead {
       position: absolute;
       top: 0;
       bottom: 0;
       width: 2px;
       background: var(--accent);
-      z-index: 25;
+      z-index: 20;
       pointer-events: none;
     }
-
-    .playhead-cap {
+    .playhead::before {
+      content: "";
       position: absolute;
       top: 0;
       left: -5px;
-      width: 12px;
-      height: 12px;
-      background: var(--accent);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-    }
-
-    /* VLC Ctrl+J Media Info Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      width: 100%;
-      max-width: 480px;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    }
-
-    .meta-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 12px 0;
-      font-size: 0.82rem;
-    }
-
-    .meta-table td {
-      padding: 7px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .meta-table td:first-child {
-      color: var(--muted);
-      font-weight: 600;
-      width: 40%;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid var(--accent);
     }
 
     .toast {
       position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: #111827;
-      border: 1px solid var(--emerald);
+      bottom: 250px;
+      right: 16px;
+      background: #0f172a;
+      border: 1px solid var(--cyan);
       color: var(--text);
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-size: 0.8rem;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 0.78rem;
       font-weight: 600;
+      z-index: 999;
       opacity: 0;
       pointer-events: none;
       transition: 0.2s ease;
-      z-index: 300;
     }
-
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -546,286 +552,269 @@
   <nav class="studio-nav">
     <div class="brand">
       CORONA <span>CUT</span> // EDIT BAY
-      <span class="badge-v12">v1.2.0 VLC DECK</span>
+      <span class="badge-ver">v1.3.0 · PLAYLIST &amp; VAULT SYNC</span>
     </div>
     <div class="nav-links">
       <a href="./index.html">Forge Pipeline</a>
-      <a href="./edit-bay.html" class="active">Edit Bay (NLE)</a>
+      <a href="./edit-bay.html" class="active">Edit Bay</a>
       <a href="./studio-ad.html">Studio AD &amp; RBAC</a>
       <a href="./scene-vault.html">Scene Vault</a>
     </div>
-    <div class="session-pill" id="session-pill">Session: Studio Editor (GG-Senior-Editors)</div>
+    <div class="session-pill">
+      <span id="session-user">Studio Editor</span>
+      <span class="rbac-tag" id="rbac-badge">GG-Senior-Editors</span>
+    </div>
   </nav>
 
-  <!-- OpenShot 3-Pane Top Dock -->
-  <section class="nle-top-dock">
-    <!-- Left Pane: Project Files Bin -->
-    <div class="dock-pane">
+  <!-- 3-Pane OpenShot + VLC Top Dock -->
+  <div class="nle-top-dock">
+
+    <!-- Pane 1: Project Files Bin / VLC Playlist Batch Queue -->
+    <section class="pane">
+      <div class="left-mode-tabs">
+        <button type="button" class="active" id="tab-btn-bin" onclick="switchLeftPane('bin')">1. Media Bin</button>
+        <button type="button" id="tab-btn-playlist" onclick="switchLeftPane('playlist')" title="VLC Playlist Dock (Ctrl+L)">VLC Playlist (Ctrl+L)</button>
+      </div>
+
+      <!-- Mode A: Media Bin -->
+      <div class="pane-body" id="left-pane-bin">
+        <div style="display:flex; gap:5px;">
+          <button type="button" class="btn-cyan" style="flex:1; font-size:0.72rem;" onclick="document.getElementById('media-upload').click()">+ Import Files</button>
+          <button type="button" class="btn-emerald" style="flex:1; font-size:0.72rem;" onclick="importForgeBlueprint()">↓ Forge Blueprint</button>
+          <input type="file" id="media-upload" hidden multiple accept="video/*,image/*,audio/*" onchange="handleMediaImport(event)" />
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button type="button" style="flex:1; font-size:0.72rem;" onclick="addProceduralClip('video')">+ PiP B-Roll</button>
+          <button type="button" style="flex:1; font-size:0.72rem;" onclick="addProceduralClip('overlay')">+ Lower-Third</button>
+        </div>
+        <div id="bin-items" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <!-- Mode B: VLC Playlist & Batch Render Queue -->
+      <div class="pane-body" id="left-pane-playlist" style="display:none;">
+        <div style="display:flex; gap:5px;">
+          <input type="text" id="pl-seq-name" placeholder="Sequence name (e.g., Reel Cut A)" style="flex:1;" />
+          <button type="button" class="btn-vlc" onclick="queueCurrentTimeline()">+ Queue</button>
+        </div>
+
+        <div class="pl-toggle-strip">
+          <button type="button" id="pl-auto-btn" class="on" onclick="togglePlaylistFlag('autoAdvance')">Auto-Advance: ON</button>
+          <button type="button" id="pl-loop-btn" class="on" onclick="togglePlaylistFlag('loopAll')">Loop All: ON</button>
+          <button type="button" id="pl-shuf-btn" onclick="togglePlaylistFlag('shuffle')">Shuffle: OFF</button>
+        </div>
+
+        <button type="button" class="btn-emerald" id="btn-batch-render" onclick="runBatchWebMQueue()">⚡ Batch Render All (.WebM)</button>
+        <div id="playlist-items" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- Pane 2: Interactive 1280x720 Preview Monitor -->
+    <section class="pane">
       <div class="pane-header">
-        <span>1. Project Files Bin</span>
-        <button type="button" onclick="openMediaInspector()" title="VLC Media Information (Ctrl+J)">ⓘ Ctrl+J</button>
+        <span>2. Preview Monitor (1280×720 · Click &amp; Drag PiP / Overlays)</span>
+        <span id="active-reel-indicator" style="font-size:0.68rem; color:var(--vlc-orange);">Reel: Active Timeline</span>
       </div>
-      <div class="pane-body">
-        <div class="bin-actions">
-          <button type="button" class="btn-primary" onclick="document.getElementById('media-file-input').click()">+ Import Media</button>
-          <button type="button" onclick="addProceduralAsset()">+ Title Card</button>
-          <button type="button" class="btn-purple" onclick="document.getElementById('srt-file-input').click()">+ Import .SRT</button>
-          <button type="button" onclick="loadSampleSRT()" title="Load sample timed captions">Sample .SRT</button>
-          <button type="button" class="btn-emerald" style="grid-column: span 2;" onclick="importForgeBlueprint()">↓ Pull Forge Blueprint</button>
-        </div>
-        <input type="file" id="media-file-input" accept="video/*,audio/*,image/*" multiple style="display:none;" onchange="handleFileImport(event)" />
-        <input type="file" id="srt-file-input" accept=".srt,.vtt,text/plain" style="display:none;" onchange="handleSRTImport(event)" />
-
-        <div id="srt-status-bar" style="font-size:0.74rem; color:#c4b5fd; background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.3); border-radius:6px; padding:6px 8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-          <span id="srt-status-text">Captions: 0 cues loaded</span>
-          <button type="button" style="padding:2px 6px; font-size:0.7rem;" onclick="clearSubtitles()">Clear</button>
-        </div>
-
-        <div class="asset-list" id="asset-list"></div>
+      <div class="monitor-stage">
+        <canvas id="nle-canvas" width="1280" height="720"></canvas>
+        <div class="canvas-hud-pill" id="canvas-hud">Click a Track 2 PiP or Track 3 Lower-Third on canvas to drag/resize</div>
       </div>
-    </div>
-
-    <!-- Center Pane: Video Preview Monitor + VLC Deck -->
-    <div class="dock-pane">
-      <div class="pane-header">
-        <span>2. Preview Monitor (1280×720 @ 30fps)</span>
-        <span id="ab-loop-badge" style="color:var(--amber); font-size:0.74rem;">A–B Loop: OFF</span>
-      </div>
-      <div class="pane-body">
-        <div class="monitor-wrap">
-          <canvas id="nle-canvas" width="1280" height="720"></canvas>
+      <div class="transport-bar">
+        <div class="transport-group">
+          <button type="button" onclick="seekTo(0)" title="Jump to Start">|&lt;</button>
+          <button type="button" onclick="stepFrame(-1)" title="Previous Frame (,)">&lt;</button>
+          <button type="button" class="btn-primary" id="play-btn" onclick="togglePlay()">▶ Play</button>
+          <button type="button" onclick="stepFrame(1)" title="Next Frame (.)">&gt;</button>
+          <button type="button" onclick="playNextPlaylistItem()" title="Next Playlist Reel (N)">&gt;| Next</button>
+          <span class="timecode-readout" id="tc-readout">00:00:00:00</span>
         </div>
-
-        <!-- VLC Transport, Speed, A-B Loop & Snapshot Bar -->
-        <div class="vlc-transport-bar">
-          <div class="transport-group">
-            <button type="button" onclick="seekTo(0)" title="Jump to Start">|&lt;</button>
-            <button type="button" onclick="stepFrame(-1)" title="Previous Frame (,)">&lt;1f</button>
-            <button type="button" class="btn-primary" id="play-btn" onclick="togglePlay()" title="Play/Pause (Space)">▶ Play</button>
-            <button type="button" onclick="stepFrame(1)" title="Next Frame (.)">1f&gt;</button>
-            <button type="button" onclick="seekTo(getTimelineEnd())" title="Jump to End">&gt;|</button>
-          </div>
-
-          <div class="transport-group">
-            <select id="playback-speed" onchange="setPlaybackRate(parseFloat(this.value))" title="Playback Speed ([ / ])">
-              <option value="0.25">0.25× Slow</option>
-              <option value="0.5">0.50× Half</option>
-              <option value="1" selected>1.00× Normal</option>
-              <option value="1.5">1.50× Fast</option>
-              <option value="2">2.00× Double</option>
-              <option value="4">4.00× Turbo</option>
-            </select>
-
-            <button type="button" id="ab-loop-btn" onclick="cycleABLoop()" title="VLC A-B Loop Repeater (L)">A → B</button>
-            <button type="button" onclick="takeCanvasSnapshot()" title="Capture PNG Frame Snapshot (Shift+S)">📷 PNG</button>
-          </div>
-
-          <div class="tc-readout" id="tc-hud">00:00:00:00</div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;">
-          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--muted); cursor:pointer;">
-            <input type="checkbox" id="burn-srt-toggle" checked onchange="drawCompositeFrame()" />
-            Burn-In .SRT Subtitles
-          </label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" id="export-edl-btn" onclick="exportEDL()">Export .EDL</button>
-            <button type="button" class="btn-emerald" id="export-webm-btn" onclick="renderWebM()">Render .WebM Video</button>
-          </div>
+        <div class="transport-group">
+          <select id="playback-rate" onchange="setPlaybackRate(this.value)" title="VLC Playback Speed">
+            <option value="0.25">0.25x</option>
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2.0x</option>
+            <option value="4">4.0x</option>
+          </select>
+          <button type="button" class="btn-vlc" id="ab-btn" onclick="cycleABLoop()" title="VLC A-B Loop (L)">A→B</button>
+          <button type="button" onclick="takeSnapshot()" title="PNG Snapshot (Shift+S)">📷</button>
+          <button type="button" onclick="exportEDL()" id="btn-edl">EDL</button>
+          <button type="button" class="btn-emerald" onclick="exportWebM()" id="btn-webm">Render .WebM</button>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Right Pane: Clip Properties & VLC FX/Audio Inspector -->
-    <div class="dock-pane">
-      <div class="pane-header">
-        <span>3. Inspector</span>
-        <div class="inspector-tabs">
-          <button type="button" class="itab-btn active" id="tab-clip-btn" onclick="switchInspectorTab('clip')">Clip</button>
-          <button type="button" class="itab-btn" id="tab-vlc-btn" onclick="switchInspectorTab('vlc')">VLC FX &amp; Audio</button>
+    <!-- Pane 3: Inspector / VLC FX / Scene Vault Sync / SRT -->
+    <section class="pane">
+      <div class="tab-strip">
+        <button type="button" class="active" onclick="switchRightTab('props', this)">Props</button>
+        <button type="button" onclick="switchRightTab('vlcfx', this)">VLC FX</button>
+        <button type="button" onclick="switchRightTab('vault', this)">Scene Vault</button>
+        <button type="button" onclick="switchRightTab('srt', this)">.SRT</button>
+      </div>
+
+      <!-- Tab A: Clip Properties & Transform -->
+      <div class="pane-body" id="tab-props">
+        <div id="no-clip-msg" style="color:var(--muted); font-size:0.78rem;">Select any clip on the timeline or click a PiP / Lower-Third in the preview monitor.</div>
+        <div id="clip-inspector" style="display:none; flex-direction:column; gap:8px;">
+          <div class="prop-field">
+            <label>Clip Label</label>
+            <input type="text" id="prop-label" oninput="updateSelectedProp('label', this.value)" />
+          </div>
+          <div class="prop-field" id="prop-text-wrap">
+            <label>Overlay / Lower-Third Text</label>
+            <input type="text" id="prop-text" oninput="updateSelectedProp('text', this.value)" />
+          </div>
+          <div class="prop-grid">
+            <div class="prop-field">
+              <label>Start (sec)</label>
+              <input type="number" step="0.25" min="0" id="prop-start" oninput="updateSelectedProp('start', parseFloat(this.value)||0)" />
+            </div>
+            <div class="prop-field">
+              <label>Duration (sec)</label>
+              <input type="number" step="0.25" min="0.5" id="prop-duration" oninput="updateSelectedProp('duration', Math.max(0.5, parseFloat(this.value)||1))" />
+            </div>
+          </div>
+          <div class="prop-grid">
+            <div class="prop-field">
+              <label>Canvas X (px)</label>
+              <input type="number" step="1" id="prop-x" oninput="updateSelectedProp('x', parseFloat(this.value)||0)" />
+            </div>
+            <div class="prop-field">
+              <label>Canvas Y (px)</label>
+              <input type="number" step="1" id="prop-y" oninput="updateSelectedProp('y', parseFloat(this.value)||0)" />
+            </div>
+          </div>
+          <div class="prop-grid">
+            <div class="prop-field">
+              <label>Scale: <span id="lbl-scale">100%</span></label>
+              <input type="range" min="20" max="180" id="prop-scale" oninput="updateSelectedProp('scale', parseInt(this.value,10))" />
+            </div>
+            <div class="prop-field">
+              <label>Opacity: <span id="lbl-opacity">100%</span></label>
+              <input type="range" min="10" max="100" id="prop-opacity" oninput="updateSelectedProp('opacity', parseInt(this.value,10))" />
+            </div>
+          </div>
+          <div class="prop-grid">
+            <div class="prop-field">
+              <label>Color LUT</label>
+              <select id="prop-lut" onchange="updateSelectedProp('lut', this.value)">
+                <option value="Teal & Orange Cinematic">Teal &amp; Orange</option>
+                <option value="Rec.709 Clean">Rec.709 Clean</option>
+                <option value="Moody Noir">Moody Noir</option>
+                <option value="Vintage 16mm Film">Vintage 16mm</option>
+              </select>
+            </div>
+            <div class="prop-field">
+              <label>Transition</label>
+              <select id="prop-transition" onchange="updateSelectedProp('transition', this.value)">
+                <option value="Hard Cut">Hard Cut</option>
+                <option value="Fade In">Fade In</option>
+                <option value="Cross Dissolve">Cross Dissolve</option>
+                <option value="Fade Out">Fade Out</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" style="flex:1; font-size:0.72rem;" onclick="centerSelectedOnCanvas()">⊕ Center</button>
+            <button type="button" class="btn-purple" style="flex:1; font-size:0.72rem;" onclick="pushSelectedToSceneVault()">💾 Save to Scene Vault</button>
+          </div>
         </div>
       </div>
-      <div class="pane-body">
-        <!-- Tab 1: Per-Clip Properties -->
-        <div class="prop-grid" id="inspector-clip-panel">
-          <div class="prop-row">
-            <label for="prop-label">Clip Label</label>
-            <input type="text" id="prop-label" oninput="updateSelectedClip('label', this.value)" />
-          </div>
-          <div class="prop-row">
-            <label for="prop-title">Overlay Text</label>
-            <input type="text" id="prop-title" placeholder="Lower-third / title..." oninput="updateSelectedClip('titleText', this.value)" />
-          </div>
-          <div class="prop-row">
-            <label for="prop-start">Start (sec)</label>
-            <input type="number" id="prop-start" step="0.1" min="0" oninput="updateSelectedClip('start', parseFloat(this.value) || 0)" />
-          </div>
-          <div class="prop-row">
-            <label for="prop-dur">Duration (sec)</label>
-            <input type="number" id="prop-dur" step="0.1" min="0.5" oninput="updateSelectedClip('duration', Math.max(0.5, parseFloat(this.value) || 1))" />
-          </div>
-          <div class="prop-row">
-            <label for="prop-trans">Transition</label>
-            <select id="prop-trans" onchange="updateSelectedClip('transition', this.value)">
-              <option value="Hard Cut">Hard Cut</option>
-              <option value="Fade In">Fade In</option>
-              <option value="Cross Dissolve">Cross Dissolve</option>
-              <option value="Fade Out">Fade Out</option>
-            </select>
-          </div>
-          <div class="prop-row">
-            <label for="prop-lut">Color LUT</label>
-            <select id="prop-lut" onchange="updateSelectedClip('lut', this.value)">
-              <option value="Teal & Orange Cinematic">Teal &amp; Orange Cinematic</option>
-              <option value="Rec.709 Clean">Rec.709 Clean</option>
-              <option value="Moody Noir">Moody Noir</option>
-              <option value="Vintage 16mm Film">Vintage 16mm Film</option>
-            </select>
-          </div>
-          <div class="prop-row">
-            <label for="prop-scale">Scale (%)</label>
-            <input type="number" id="prop-scale" min="30" max="150" step="5" oninput="updateSelectedClip('scale', parseFloat(this.value) || 100)" />
-          </div>
-          <div class="prop-row">
-            <label for="prop-opacity">Opacity (%)</label>
-            <input type="number" id="prop-opacity" min="10" max="100" step="5" oninput="updateSelectedClip('opacity', parseFloat(this.value) || 100)" />
-          </div>
+
+      <!-- Tab B: VLC Video FX & 200% Audio EQ -->
+      <div class="pane-body" id="tab-vlcfx" style="display:none;">
+        <div class="prop-field">
+          <label>Brightness: <span id="fx-br-val">100%</span></label>
+          <input type="range" min="50" max="150" value="100" id="fx-brightness" oninput="updateVlcFx()" />
         </div>
-
-        <!-- Tab 2: VLC Live Image Filters & 200% Web Audio EQ -->
-        <div class="prop-grid" id="inspector-vlc-panel" style="display:none;">
-          <div class="fx-section-title">VLC Video Effects (Live Canvas Grade)</div>
-
-          <div class="prop-row">
-            <label for="fx-brightness">Brightness</label>
-            <div class="slider-val-wrap">
-              <input type="range" id="fx-brightness" min="50" max="150" value="100" oninput="updateVlcFx('brightness', this.value)" />
-              <span class="val-pill" id="val-brightness">100%</span>
-            </div>
-          </div>
-
-          <div class="prop-row">
-            <label for="fx-contrast">Contrast</label>
-            <div class="slider-val-wrap">
-              <input type="range" id="fx-contrast" min="50" max="180" value="100" oninput="updateVlcFx('contrast', this.value)" />
-              <span class="val-pill" id="val-contrast">100%</span>
-            </div>
-          </div>
-
-          <div class="prop-row">
-            <label for="fx-saturation">Saturation</label>
-            <div class="slider-val-wrap">
-              <input type="range" id="fx-saturation" min="0" max="200" value="100" oninput="updateVlcFx('saturation', this.value)" />
-              <span class="val-pill" id="val-saturation">100%</span>
-            </div>
-          </div>
-
-          <div class="prop-row">
-            <label for="fx-vignette">Vignette</label>
-            <div class="slider-val-wrap">
-              <input type="range" id="fx-vignette" min="0" max="80" value="0" oninput="updateVlcFx('vignette', this.value)" />
-              <span class="val-pill" id="val-vignette">0%</span>
-            </div>
-          </div>
-
-          <div class="fx-section-title" style="margin-top:6px;">VLC 200% Web Audio Gain &amp; 3-Band EQ</div>
-
-          <div class="prop-row">
-            <label for="audio-gain">Master Gain</label>
-            <div class="slider-val-wrap">
-              <input type="range" id="audio-gain" min="0" max="200" value="100" oninput="updateAudioGain(this.value)" />
-              <span class="val-pill" id="val-gain" style="color:#6ee7b7;">100%</span>
-            </div>
-          </div>
-
-          <div class="prop-row">
-            <label for="eq-preset">EQ Preset</label>
-            <select id="eq-preset" onchange="applyEqPreset(this.value)">
-              <option value="flat">Flat Studio Reference</option>
-              <option value="voice">Voice Clarity (+4dB Mid)</option>
-              <option value="bass">Bass Boost (+6dB Low)</option>
-              <option value="cinema">Cinema Punch (Smile Curve)</option>
-            </select>
-          </div>
-
-          <div>
-            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted);">
-              <span>Live Output Level</span>
-              <span id="audio-db-label">0.0 dB</span>
-            </div>
-            <div class="vu-meter-track">
-              <div class="vu-meter-fill" id="vu-meter-fill"></div>
-            </div>
-          </div>
-
-          <button type="button" style="margin-top:4px;" onclick="resetVlcFx()">↺ Reset VLC Video &amp; Audio FX</button>
+        <div class="prop-field">
+          <label>Contrast: <span id="fx-ct-val">100%</span></label>
+          <input type="range" min="50" max="180" value="100" id="fx-contrast" oninput="updateVlcFx()" />
+        </div>
+        <div class="prop-field">
+          <label>Saturation: <span id="fx-sat-val">100%</span></label>
+          <input type="range" min="0" max="200" value="100" id="fx-saturation" oninput="updateVlcFx()" />
+        </div>
+        <div class="prop-field">
+          <label>Radial Vignette: <span id="fx-vig-val">0%</span></label>
+          <input type="range" min="0" max="80" value="0" id="fx-vignette" oninput="updateVlcFx()" />
+        </div>
+        <hr style="border-color:var(--border);" />
+        <div class="prop-field">
+          <label>Master Audio Gain (VLC Overdrive): <span id="eq-gain-val">100%</span></label>
+          <input type="range" min="0" max="200" value="100" id="eq-gain" oninput="updateAudioEQ()" />
         </div>
       </div>
-    </div>
-  </section>
+
+      <!-- Tab C: Two-Way Scene Vault Drawer -->
+      <div class="pane-body" id="tab-vault" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.74rem; color:var(--muted);">Synced with <code>coronaforge_scene_vault_v1</code></span>
+          <button type="button" class="btn-purple" style="font-size:0.7rem; padding:3px 7px;" onclick="pushSelectedToSceneVault()">+ Save Clip</button>
+        </div>
+        <div id="vault-drawer-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <!-- Tab D: SRT Subtitles -->
+      <div class="pane-body" id="tab-srt" style="display:none;">
+        <div style="display:flex; gap:6px;">
+          <button type="button" style="flex:1; font-size:0.72rem;" onclick="loadSampleSRT()">Load Sample .SRT</button>
+          <button type="button" style="flex:1; font-size:0.72rem;" onclick="clearSRT()">Clear</button>
+        </div>
+        <textarea id="srt-input" rows="8" placeholder="1&#10;00:00:01,000 --> 00:00:05,000&#10;CORONA CUT v1.3.0" oninput="parseSRT(this.value)"></textarea>
+      </div>
+    </section>
+  </div>
 
   <!-- Bottom Multi-Track Interactive Timeline -->
   <section class="timeline-dock">
     <div class="timeline-toolbar">
-      <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
-        <button type="button" onclick="splitClipAtPlayhead()" title="Razor Split at Playhead">✂ Split at Playhead</button>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <button type="button" onclick="splitAtPlayhead()" title="Razor Split at Playhead (S)">✂ Split at Playhead</button>
         <button type="button" onclick="duplicateSelectedClip()">⧉ Duplicate</button>
-        <button type="button" onclick="deleteSelectedClip()">🗑 Delete Clip</button>
-        <button type="button" onclick="resetTimelineSeed()">↺ Reset Default 30s</button>
+        <button type="button" onclick="deleteSelectedClip()">🗑 Delete</button>
+        <span style="color:var(--muted); font-size:0.72rem; margin-left:6px;">Ctrl+L: VLC Playlist · Drag clip edges to trim</span>
       </div>
-      <div style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--muted);">
-        <span>Zoom:</span>
-        <input type="range" id="zoom-slider" min="20" max="90" value="36" oninput="setZoom(parseInt(this.value, 10))" />
-        <span id="zoom-label">36 px/s</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <label style="font-size:0.72rem; color:var(--muted);">Zoom:</label>
+        <input type="range" min="24" max="96" value="44" id="zoom-slider" oninput="setTimelineZoom(this.value)" />
       </div>
     </div>
 
-    <div class="timeline-scroll" id="timeline-scroll">
-      <div class="timeline-canvas-area" id="timeline-area">
-        <div class="ruler-bar" id="ruler-bar" onclick="handleRulerClick(event)">
-          <div class="ab-loop-zone" id="ab-loop-zone"></div>
-        </div>
+    <div class="timeline-workspace">
+      <div class="track-headers">
+        <div class="ruler-corner">TIMELINE (30 FPS)</div>
+        <div class="track-label">Track 3 · Overlay<small>Lower-Thirds &amp; Titles</small></div>
+        <div class="track-label">Track 2 · PiP / B-Roll<small>Draggable Picture-in-Picture</small></div>
+        <div class="track-label">Track 1 · Main Video<small>Primary Program &amp; Audio</small></div>
+      </div>
 
-        <div class="track-lane">
-          <div class="track-label">Track 3 · Overlay/SRT</div>
-          <div class="track-clips" id="track-3"></div>
-        </div>
-        <div class="track-lane">
-          <div class="track-label">Track 2 · Video / PiP</div>
-          <div class="track-clips" id="track-2"></div>
-        </div>
-        <div class="track-lane">
-          <div class="track-label">Track 1 · Main Video/Audio</div>
-          <div class="track-clips" id="track-1"></div>
-        </div>
-
-        <div class="playhead-line" id="playhead-line" style="left: 145px;">
-          <div class="playhead-cap"></div>
+      <div class="timeline-scroll" id="timeline-scroll">
+        <div class="timeline-canvas-inner" id="timeline-inner">
+          <div class="time-ruler" id="time-ruler">
+            <div class="ab-loop-zone" id="ab-loop-zone" style="display:none;"></div>
+          </div>
+          <div class="tracks-container" id="tracks-container">
+            <div class="track-lane" data-track="3" id="lane-3"></div>
+            <div class="track-lane" data-track="2" id="lane-2"></div>
+            <div class="track-lane" data-track="1" id="lane-1"></div>
+          </div>
+          <div class="playhead" id="playhead" style="left:0px;"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- VLC Ctrl+J Codec & Media Information HUD Modal -->
-  <div class="modal-backdrop" id="media-info-modal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px;">
-        <strong style="font-size:0.95rem;">ⓘ VLC Codec &amp; Media Information (Ctrl+J)</strong>
-        <button type="button" onclick="closeMediaInspector()">✕</button>
-      </div>
-      <table class="meta-table" id="media-info-table"></table>
-      <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn-emerald" id="extract-audio-btn" onclick="extractAudioToTrack1()">🔊 Extract Audio to Track 1</button>
-        <button type="button" onclick="closeMediaInspector()">Close</button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
+    const CANVAS_W = 1280;
+    const CANVAS_H = 720;
+    const FPS = 30;
     const STORAGE_CLIPS = "coronaforge_nle_clips_v1";
-    const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
+    const STORAGE_PLAYLIST = "coronaforge_vlc_playlist_v1";
+    const STORAGE_VAULT = "coronaforge_scene_vault_v1";
 
     let session = {
       name: "Studio Editor",
@@ -835,40 +824,34 @@
       status: "Enabled"
     };
 
-    let assets = [];
-    let clips = [];
-    let subtitles = [];
-    let selectedClipId = null;
-    let selectedAssetId = null;
-
+    let pxPerSec = 44;
     let currentTime = 0;
     let isPlaying = false;
     let playbackRate = 1.0;
-    let pxPerSec = 36;
-    let lastFrameTs = 0;
-    let rafHandle = null;
+    let rafId = null;
+    let lastTick = 0;
 
-    // Phase 1 VLC A-B Loop State
-    let abState = 0;
-    let loopA = null;
-    let loopB = null;
+    let abLoop = { a: null, b: null };
+    let vlcFx = { brightness: 100, contrast: 100, saturation: 100, vignette: 0 };
+    let srtCues = [];
 
-    // Phase 2 VLC Live Video FX State
-    let vlcFx = {
-      brightness: 100,
-      contrast: 100,
-      saturation: 100,
-      vignette: 0
-    };
+    let clips = [];
+    let selectedClipId = null;
 
-    // Phase 2 Web Audio API 200% Gain & 3-Band EQ Graph
-    let audioCtx = null;
-    let masterGainNode = null;
-    let lowEqNode = null;
-    let midEqNode = null;
-    let highEqNode = null;
-    let analyserNode = null;
-    let audioGainPercent = 100;
+    // VLC Playlist State
+    let playlist = [];
+    let activePlaylistIdx = -1;
+    let playlistFlags = { autoAdvance: true, loopAll: true, shuffle: false };
+    let isBatchRendering = false;
+
+    // Interactive Canvas Drag/Resize State
+    let canvasDrag = null;
+    let activeSnapGuides = { v: null, h: null };
+
+    // Interactive Timeline Drag/Trim State
+    let tlDrag = null;
+
+    const mediaElements = {};
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -883,992 +866,980 @@
         const raw = localStorage.getItem("coronacut_active_session");
         if (raw) session = { ...session, ...JSON.parse(raw) };
       } catch (e) {}
-
-      document.getElementById("session-pill").textContent = `Session: ${session.name} (${session.role})`;
+      document.getElementById("session-user").textContent = `${session.name} (${session.username})`;
+      const badge = document.getElementById("rbac-badge");
       const canExport = session.status === "Enabled" && session.role !== "GG-Client-Reviewers";
-      document.getElementById("export-edl-btn").disabled = !canExport;
-      document.getElementById("export-webm-btn").disabled = !canExport;
-    }
-
-    /* Web Audio API Setup (200% Gain + 3-Band EQ + VU Meter) */
-    function ensureAudioGraph() {
-      if (audioCtx) {
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        return;
-      }
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-
-      audioCtx = new AudioContextClass();
-      lowEqNode = audioCtx.createBiquadFilter();
-      lowEqNode.type = "lowshelf";
-      lowEqNode.frequency.value = 180;
-
-      midEqNode = audioCtx.createBiquadFilter();
-      midEqNode.type = "peaking";
-      midEqNode.frequency.value = 1600;
-      midEqNode.Q.value = 1.1;
-
-      highEqNode = audioCtx.createBiquadFilter();
-      highEqNode.type = "highshelf";
-      highEqNode.frequency.value = 6500;
-
-      masterGainNode = audioCtx.createGain();
-      masterGainNode.gain.value = audioGainPercent / 100;
-
-      analyserNode = audioCtx.createAnalyser();
-      analyserNode.fftSize = 128;
-
-      lowEqNode.connect(midEqNode);
-      midEqNode.connect(highEqNode);
-      highEqNode.connect(masterGainNode);
-      masterGainNode.connect(analyserNode);
-      analyserNode.connect(audioCtx.destination);
-
-      // Attach any already-imported media elements
-      assets.forEach(attachMediaToAudioGraph);
-    }
-
-    function attachMediaToAudioGraph(asset) {
-      if (!audioCtx || !asset.mediaEl || asset._audioConnected) return;
-      if (asset.kind !== "video" && asset.kind !== "audio") return;
-      try {
-        const src = audioCtx.createMediaElementSource(asset.mediaEl);
-        src.connect(lowEqNode);
-        asset._audioConnected = true;
-      } catch (e) {}
-    }
-
-    function updateAudioGain(val) {
-      audioGainPercent = parseInt(val, 10) || 100;
-      const db = audioGainPercent === 0 ? "-∞ dB" : `${(20 * Math.log10(audioGainPercent / 100)).toFixed(1)} dB`;
-      document.getElementById("val-gain").textContent = `${audioGainPercent}%`;
-      document.getElementById("audio-db-label").textContent = db;
-      ensureAudioGraph();
-      if (masterGainNode) {
-        masterGainNode.gain.value = audioGainPercent / 100;
+      badge.textContent = canExport ? session.role : `${session.role} (Read-Only)`;
+      if (!canExport) {
+        badge.classList.add("readonly");
+        document.getElementById("btn-edl").disabled = true;
+        document.getElementById("btn-webm").disabled = true;
+        document.getElementById("btn-batch-render").disabled = true;
       }
     }
 
-    function applyEqPreset(preset) {
-      ensureAudioGraph();
-      if (!lowEqNode || !midEqNode || !highEqNode) return;
-      const presets = {
-        flat: [0, 0, 0],
-        voice: [-2, 4.5, 2],
-        bass: [6.5, -1, 1],
-        cinema: [4.5, -2, 4.5]
-      };
-      const [l, m, h] = presets[preset] || [0, 0, 0];
-      lowEqNode.gain.value = l;
-      midEqNode.gain.value = m;
-      highEqNode.gain.value = h;
-      showToast(`Applied VLC Audio EQ: ${preset.toUpperCase()}`);
-    }
-
-    function updateVuMeter() {
-      const fill = document.getElementById("vu-meter-fill");
-      if (!fill) return;
-      if (analyserNode && isPlaying) {
-        const data = new Uint8Array(analyserNode.frequencyBinCount);
-        analyserNode.getByteFrequencyData(data);
-        const avg = data.reduce((a, b) => a + b, 0) / data.length;
-        const pct = Math.min(100, Math.max(8, (avg / 140) * (audioGainPercent / 100) * 100));
-        fill.style.width = `${pct.toFixed(0)}%`;
-      } else if (isPlaying) {
-        // Fallback animated meter for procedural tracks
-        const sim = Math.min(100, (25 + Math.abs(Math.sin(currentTime * 7)) * 45) * (audioGainPercent / 100));
-        fill.style.width = `${sim.toFixed(0)}%`;
-      } else {
-        fill.style.width = "4%";
-      }
-    }
-
-    /* Right Inspector Tabs & VLC Video FX */
-    function switchInspectorTab(tab) {
-      const isClip = tab === "clip";
-      document.getElementById("inspector-clip-panel").style.display = isClip ? "grid" : "none";
-      document.getElementById("inspector-vlc-panel").style.display = isClip ? "none" : "grid";
-      document.getElementById("tab-clip-btn").classList.toggle("active", isClip);
-      document.getElementById("tab-vlc-btn").classList.toggle("active", !isClip);
-    }
-
-    function updateVlcFx(key, val) {
-      vlcFx[key] = parseInt(val, 10) || 0;
-      document.getElementById(`val-${key}`).textContent = `${vlcFx[key]}%`;
-      drawCompositeFrame();
-    }
-
-    function resetVlcFx() {
-      vlcFx = { brightness: 100, contrast: 100, saturation: 100, vignette: 0 };
-      ["brightness", "contrast", "saturation", "vignette"].forEach(k => {
-        document.getElementById(`fx-${k}`).value = vlcFx[k];
-        document.getElementById(`val-${k}`).textContent = `${vlcFx[k]}%`;
-      });
-      document.getElementById("audio-gain").value = 100;
-      updateAudioGain(100);
-      document.getElementById("eq-preset").value = "flat";
-      applyEqPreset("flat");
-      drawCompositeFrame();
-      showToast("Reset VLC Video & Audio FX to flat defaults.");
-    }
-
-    /* .SRT Subtitle Parser & Burn-In */
-    function parseSRTTime(tc) {
-      const clean = tc.trim().replace(",", ".");
-      const parts = clean.split(":");
-      if (parts.length !== 3) return 0;
-      return parseInt(parts[0], 10) * 3600 + parseInt(parts[1], 10) * 60 + parseFloat(parts[2]);
-    }
-
-    function parseSRTContent(raw) {
-      const blocks = raw.replace(/\r/g, "").trim().split(/\n\n+/);
-      const parsed = [];
-      blocks.forEach(block => {
-        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
-        const timeLineIdx = lines.findIndex(l => l.includes("-->"));
-        if (timeLineIdx !== -1) {
-          const [startStr, endStr] = lines[timeLineIdx].split("-->");
-          const text = lines.slice(timeLineIdx + 1).join(" ");
-          if (text) {
-            parsed.push({
-              start: parseSRTTime(startStr),
-              end: parseSRTTime(endStr),
-              text
-            });
-          }
+    function getSeedClips() {
+      const studioTitle = `${(session.studio || "CORONA CUT STUDIO").toUpperCase()} // ${session.name.toUpperCase()}`;
+      return [
+        {
+          id: "c1", track: 1, type: "procedural-video", label: "01 · Cyber Grid Opener",
+          start: 0, duration: 7, x: 0, y: 0, scale: 100, opacity: 100,
+          lut: "Teal & Orange Cinematic", transition: "Fade In", colorA: "#071e2b", colorB: "#183347"
+        },
+        {
+          id: "c2", track: 1, type: "procedural-video", label: "02 · Kinetic Studio B-Roll",
+          start: 7, duration: 7, x: 0, y: 0, scale: 100, opacity: 100,
+          lut: "Rec.709 Clean", transition: "Cross Dissolve", colorA: "#161b26", colorB: "#283247"
+        },
+        {
+          id: "c3", track: 2, type: "procedural-pip", label: "PiP · Camera B Angle",
+          start: 1.5, duration: 9, x: 860, y: 70, scale: 30, opacity: 95,
+          lut: "Teal & Orange Cinematic", transition: "Fade In", colorA: "#1e1b4b", colorB: "#312e81"
+        },
+        {
+          id: "c4", track: 3, type: "overlay", label: "Lower-Third · Studio ID",
+          text: studioTitle, start: 1, duration: 11, x: 64, y: 580, scale: 100, opacity: 95,
+          lut: "Rec.709 Clean", transition: "Fade In"
         }
-      });
-      return parsed;
-    }
-
-    function handleSRTImport(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        subtitles = parseSRTContent(String(reader.result || ""));
-        document.getElementById("srt-status-text").textContent = `Captions: ${subtitles.length} cues (${file.name})`;
-        drawCompositeFrame();
-        showToast(`Imported ${subtitles.length} subtitle cues from ${file.name}.`);
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    function loadSampleSRT() {
-      const sample = [
-        "1\n00:00:00,500 --> 00:00:07,200\nCORONA CUT v1.2.0 — Standalone Multi-Track NLE & VLC Media Deck",
-        "2\n00:00:07,500 --> 00:00:14,800\nReal-Time Canvas Grading, 200% Audio Boost & Frame-Accurate Scrubbing",
-        "3\n00:00:15,000 --> 00:00:22,200\nZero Backend Dependencies · Instant .EDL & .WebM Master Export",
-        "4\n00:00:22,500 --> 00:00:29,500\nBuilt for Creators · Powered by CORONA FORGE"
-      ].join("\n\n");
-      subtitles = parseSRTContent(sample);
-      document.getElementById("srt-status-text").textContent = `Captions: ${subtitles.length} cues (Sample .SRT)`;
-      drawCompositeFrame();
-      showToast("Loaded 4 timed .SRT subtitle cues onto preview.");
-    }
-
-    function clearSubtitles() {
-      subtitles = [];
-      document.getElementById("srt-status-text").textContent = "Captions: 0 cues loaded";
-      drawCompositeFrame();
-      showToast("Cleared .SRT subtitles.");
-    }
-
-    /* Seed Data & Project Bin */
-    function buildSeedData() {
-      const studioTitle = `${(session.studio || "CORONA CUT STUDIO").toUpperCase()} // ${(session.name || "STUDIO EDITOR").toUpperCase()}`;
-      assets = [
-        { id: "ast-1", name: "Cyber Grid Opener (Procedural)", kind: "procedural", pattern: "grid", duration: 7.5, width: 1280, height: 720, sizeBytes: 0, mime: "video/procedural" },
-        { id: "ast-2", name: "Kinetic Wave B-Roll (Procedural)", kind: "procedural", pattern: "wave", duration: 7.5, width: 1280, height: 720, sizeBytes: 0, mime: "video/procedural" },
-        { id: "ast-3", name: "Neon Pulse Highlights (Procedural)", kind: "procedural", pattern: "pulse", duration: 7.5, width: 1280, height: 720, sizeBytes: 0, mime: "video/procedural" },
-        { id: "ast-4", name: "Studio Lower-Third Card", kind: "title", pattern: "title", duration: 10.0, width: 1280, height: 720, sizeBytes: 0, mime: "overlay/lower-third" }
       ];
-      selectedAssetId = assets[0].id;
+    }
 
-      const saved = localStorage.getItem(STORAGE_CLIPS);
-      if (saved) {
-        try {
+    function loadClips() {
+      try {
+        const saved = localStorage.getItem(STORAGE_CLIPS);
+        if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length) {
             clips = parsed;
-            selectedClipId = clips[0].id;
             return;
           }
-        } catch (e) {}
-      }
-
-      clips = [
-        { id: "clip-1", assetId: "ast-1", track: 1, label: "Clip 01 · Cyber Grid", titleText: "", start: 0, duration: 7.5, transition: "Hard Cut", lut: "Teal & Orange Cinematic", scale: 100, opacity: 100 },
-        { id: "clip-2", assetId: "ast-2", track: 1, label: "Clip 02 · Kinetic Wave", titleText: "", start: 7.5, duration: 7.5, transition: "Cross Dissolve", lut: "Teal & Orange Cinematic", scale: 100, opacity: 100 },
-        { id: "clip-3", assetId: "ast-3", track: 1, label: "Clip 03 · Neon Pulse", titleText: "", start: 15.0, duration: 7.5, transition: "Fade In", lut: "Teal & Orange Cinematic", scale: 100, opacity: 100 },
-        { id: "clip-4", assetId: "ast-1", track: 1, label: "Clip 04 · Outro Slate", titleText: "", start: 22.5, duration: 7.5, transition: "Fade Out", lut: "Moody Noir", scale: 100, opacity: 100 },
-        { id: "clip-5", assetId: "ast-4", track: 3, label: "Lower-Third ID", titleText: studioTitle, start: 1.0, duration: 8.0, transition: "Fade In", lut: "Rec.709 Clean", scale: 100, opacity: 100 }
-      ];
-      selectedClipId = clips[0].id;
+        }
+      } catch (e) {}
+      clips = getSeedClips();
       saveClips();
     }
 
     function saveClips() {
-      localStorage.setItem(STORAGE_CLIPS, JSON.stringify(clips.map(c => ({ ...c }))));
+      try { localStorage.setItem(STORAGE_CLIPS, JSON.stringify(clips)); } catch (e) {}
     }
 
-    function resetTimelineSeed() {
-      localStorage.removeItem(STORAGE_CLIPS);
-      buildSeedData();
-      renderAll();
-      showToast("Reset timeline to default 30s multi-track showcase.");
+    /* ---------------- VLC Playlist & Batch Render Queue ---------------- */
+    function switchLeftPane(mode) {
+      document.getElementById("tab-btn-bin").classList.toggle("active", mode === "bin");
+      document.getElementById("tab-btn-playlist").classList.toggle("active", mode === "playlist");
+      document.getElementById("left-pane-bin").style.display = mode === "bin" ? "flex" : "none";
+      document.getElementById("left-pane-playlist").style.display = mode === "playlist" ? "flex" : "none";
     }
 
-    function handleFileImport(event) {
-      const files = Array.from(event.target.files || []);
-      files.forEach(file => {
-        const url = URL.createObjectURL(file);
-        const isVideo = file.type.startsWith("video/");
-        const isAudio = file.type.startsWith("audio/");
-        const isImage = file.type.startsWith("image/");
-
-        const asset = {
-          id: "ast-" + Math.random().toString(36).slice(2, 8),
-          name: file.name,
-          kind: isVideo ? "video" : (isAudio ? "audio" : "image"),
-          url,
-          duration: 8.0,
-          width: 1280,
-          height: 720,
-          sizeBytes: file.size,
-          mime: file.type || "application/octet-stream",
-          mediaEl: null
-        };
-
-        if (isVideo) {
-          const vid = document.createElement("video");
-          vid.src = url;
-          vid.muted = false;
-          vid.playsInline = true;
-          vid.preload = "auto";
-          vid.onloadedmetadata = () => {
-            asset.duration = Math.max(1, Number(vid.duration.toFixed(2)));
-            asset.width = vid.videoWidth || 1280;
-            asset.height = vid.videoHeight || 720;
-            renderAssets();
-          };
-          asset.mediaEl = vid;
-          if (audioCtx) attachMediaToAudioGraph(asset);
-        } else if (isAudio) {
-          const aud = document.createElement("audio");
-          aud.src = url;
-          aud.preload = "auto";
-          aud.onloadedmetadata = () => {
-            asset.duration = Math.max(1, Number(aud.duration.toFixed(2)));
-            renderAssets();
-          };
-          asset.mediaEl = aud;
-          if (audioCtx) attachMediaToAudioGraph(asset);
-        } else if (isImage) {
-          const img = new Image();
-          img.src = url;
-          img.onload = () => {
-            asset.width = img.naturalWidth || 1280;
-            asset.height = img.naturalHeight || 720;
-            renderAssets();
-          };
-          asset.mediaEl = img;
+    function loadPlaylist() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_PLAYLIST) || "null");
+        if (Array.isArray(saved) && saved.length) {
+          playlist = saved;
+        } else {
+          playlist = [
+            {
+              id: "pl-1",
+              name: "Reel 01 · Main Showreel Cut",
+              vlcFx: { ...vlcFx },
+              clips: JSON.parse(JSON.stringify(clips))
+            },
+            {
+              id: "pl-2",
+              name: "Reel 02 · Moody Noir Teaser Cut",
+              vlcFx: { brightness: 95, contrast: 122, saturation: 55, vignette: 35 },
+              clips: getSeedClips().map(c => ({ ...c, lut: "Moody Noir", duration: Math.max(4, c.duration - 2) }))
+            }
+          ];
+          savePlaylist();
         }
+      } catch (e) { playlist = []; }
+      renderPlaylist();
+    }
 
-        assets.unshift(asset);
-        selectedAssetId = asset.id;
+    function savePlaylist() {
+      try { localStorage.setItem(STORAGE_PLAYLIST, JSON.stringify(playlist)); } catch (e) {}
+    }
+
+    function queueCurrentTimeline() {
+      const input = document.getElementById("pl-seq-name");
+      const name = input.value.trim() || `Reel 0${playlist.length + 1} · Custom Sequence`;
+      playlist.push({
+        id: "pl-" + Date.now(),
+        name,
+        vlcFx: { ...vlcFx },
+        clips: JSON.parse(JSON.stringify(clips))
       });
-
-      event.target.value = "";
-      renderAssets();
-      showToast(`Imported ${files.length} media file(s) into Project Bin.`);
+      input.value = "";
+      savePlaylist();
+      renderPlaylist();
+      showToast(`Queued "${name}" into VLC Playlist.`);
     }
 
-    function addProceduralAsset() {
-      const id = "ast-" + Math.random().toString(36).slice(2, 7);
-      const asset = {
-        id,
-        name: `Custom Title Card #${assets.length + 1}`,
-        kind: "title",
-        pattern: "title",
-        duration: 5.0,
-        width: 1280,
-        height: 720,
-        sizeBytes: 0,
-        mime: "overlay/lower-third"
-      };
-      assets.unshift(asset);
-      selectedAssetId = id;
-      renderAssets();
-      showToast("Added custom title card to Project Bin.");
-    }
-
-    function addAssetToTimeline(assetId, trackNum = null) {
-      const asset = assets.find(a => a.id === assetId);
-      if (!asset) return;
-      const targetTrack = trackNum || (asset.kind === "title" ? 3 : 1);
-      const trackClips = clips.filter(c => c.track === targetTrack);
-      const start = trackClips.reduce((max, c) => Math.max(max, c.start + c.duration), 0);
-
-      const newClip = {
-        id: "clip-" + Math.random().toString(36).slice(2, 7),
-        assetId: asset.id,
-        track: targetTrack,
-        label: asset.name.slice(0, 26),
-        titleText: asset.kind === "title" ? `${(session.studio || "CORONA CUT").toUpperCase()} // TITLE` : "",
-        start: Number(start.toFixed(2)),
-        duration: Math.min(15, asset.duration || 5),
-        transition: "Hard Cut",
-        lut: "Teal & Orange Cinematic",
-        scale: targetTrack === 2 ? 45 : 100,
-        opacity: 100
-      };
-      clips.push(newClip);
-      selectedClipId = newClip.id;
+    function loadPlaylistItem(idx) {
+      const item = playlist[idx];
+      if (!item) return;
+      activePlaylistIdx = idx;
+      clips = JSON.parse(JSON.stringify(item.clips));
+      if (item.vlcFx) {
+        vlcFx = { ...item.vlcFx };
+        document.getElementById("fx-brightness").value = vlcFx.brightness;
+        document.getElementById("fx-contrast").value = vlcFx.contrast;
+        document.getElementById("fx-saturation").value = vlcFx.saturation;
+        document.getElementById("fx-vignette").value = vlcFx.vignette;
+        updateVlcFx();
+      }
+      selectedClipId = null;
       saveClips();
-      renderAll();
-      showToast(`Added "${newClip.label}" to Track ${targetTrack}.`);
+      syncInspectorFields();
+      renderTimeline();
+      seekTo(0);
+      document.getElementById("active-reel-indicator").textContent = `Playlist [${idx + 1}/${playlist.length}]: ${item.name}`;
+      renderPlaylist();
     }
 
-    function importForgeBlueprint() {
-      const raw = localStorage.getItem("coronaforge_handoff_blueprint");
-      if (!raw) {
-        showToast("No Forge Pipeline blueprint found in localStorage.");
+    function removePlaylistItem(idx) {
+      playlist.splice(idx, 1);
+      if (activePlaylistIdx >= playlist.length) activePlaylistIdx = playlist.length - 1;
+      savePlaylist();
+      renderPlaylist();
+    }
+
+    function togglePlaylistFlag(flag) {
+      playlistFlags[flag] = !playlistFlags[flag];
+      document.getElementById("pl-auto-btn").classList.toggle("on", playlistFlags.autoAdvance);
+      document.getElementById("pl-auto-btn").textContent = `Auto-Advance: ${playlistFlags.autoAdvance ? "ON" : "OFF"}`;
+      document.getElementById("pl-loop-btn").classList.toggle("on", playlistFlags.loopAll);
+      document.getElementById("pl-loop-btn").textContent = `Loop All: ${playlistFlags.loopAll ? "ON" : "OFF"}`;
+      document.getElementById("pl-shuf-btn").classList.toggle("on", playlistFlags.shuffle);
+      document.getElementById("pl-shuf-btn").textContent = `Shuffle: ${playlistFlags.shuffle ? "ON" : "OFF"}`;
+    }
+
+    function playNextPlaylistItem() {
+      if (!playlist.length) return false;
+      let nextIdx = activePlaylistIdx + 1;
+      if (playlistFlags.shuffle && playlist.length > 1) {
+        nextIdx = Math.floor(Math.random() * playlist.length);
+      } else if (nextIdx >= playlist.length) {
+        if (!playlistFlags.loopAll) return false;
+        nextIdx = 0;
+      }
+      loadPlaylistItem(nextIdx);
+      startPlay();
+      return true;
+    }
+
+    function renderPlaylist() {
+      const box = document.getElementById("playlist-items");
+      if (!playlist.length) {
+        box.innerHTML = `<div style="color:var(--muted); font-size:0.76rem;">Playlist empty. Click + Queue to add your current timeline.</div>`;
         return;
       }
-      try {
-        const bp = JSON.parse(raw);
-        clips.forEach(c => { if (bp.lut) c.lut = bp.lut; });
-        const titleClip = clips.find(c => c.track === 3);
-        if (titleClip && bp.title) titleClip.titleText = bp.title.toUpperCase();
-        saveClips();
-        renderAll();
-        showToast(`Applied Forge Blueprint "${bp.title}" & LUT (${bp.lut}).`);
-      } catch (e) {}
-    }
-
-    function renderAssets() {
-      const list = document.getElementById("asset-list");
-      list.innerHTML = assets.map(a => `
-        <div class="asset-card ${a.id === selectedAssetId ? "selected" : ""}" onclick="selectAsset('${a.id}')">
-          <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${a.name}</div>
-            <div style="color:var(--muted); font-size:0.72rem;">
-              <span class="asset-tag">${a.kind}</span> · ${a.duration.toFixed(1)}s · ${a.width}×${a.height}
+      box.innerHTML = playlist.map((item, idx) => {
+        const dur = Math.max(5, ...item.clips.map(c => c.start + c.duration));
+        return `
+          <div class="playlist-row ${idx === activePlaylistIdx ? "active-item" : ""}">
+            <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <strong>#${idx + 1}</strong> ${item.name}
+              <div style="font-size:0.68rem; color:var(--muted);">${item.clips.length} clips · ${dur.toFixed(1)}s</div>
+            </div>
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+              <button type="button" class="btn-vlc" style="padding:3px 7px; font-size:0.7rem;" onclick="loadPlaylistItem(${idx}); startPlay();">▶</button>
+              <button type="button" style="padding:3px 6px; font-size:0.7rem;" onclick="removePlaylistItem(${idx})">✕</button>
             </div>
           </div>
-          <div style="display:flex; gap:4px;">
-            <button type="button" onclick="event.stopPropagation(); addAssetToTimeline('${a.id}', 1)" title="Add to Track 1">+T1</button>
-            <button type="button" onclick="event.stopPropagation(); addAssetToTimeline('${a.id}', 2)" title="Add to Track 2 (PiP)">+T2</button>
+        `;
+      }).join("");
+    }
+
+    async function runBatchWebMQueue() {
+      const canvas = document.getElementById("nle-canvas");
+      if (!playlist.length) {
+        showToast("Add at least 1 sequence to the VLC Playlist first.");
+        return;
+      }
+      if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+        showToast("MediaRecorder .WebM not supported in this browser.");
+        return;
+      }
+      if (isBatchRendering) return;
+      isBatchRendering = true;
+      pausePlay();
+
+      for (let i = 0; i < playlist.length; i++) {
+        loadPlaylistItem(i);
+        selectedClipId = null;
+        const durSec = Math.min(20, Math.max(4, ...clips.map(c => c.start + c.duration)));
+        showToast(`Batch Rendering [${i + 1}/${playlist.length}]: ${playlist[i].name} (${durSec.toFixed(1)}s)...`);
+
+        await new Promise((resolve) => {
+          const stream = canvas.captureStream(FPS);
+          const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+          const chunks = [];
+          recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: "video/webm" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            const safeSlug = playlist[i].name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+            a.download = `batch-${i + 1}-${safeSlug}.webm`;
+            a.click();
+            resolve();
+          };
+          recorder.start();
+          startPlay();
+          setTimeout(() => {
+            pausePlay();
+            recorder.stop();
+          }, durSec * 1000);
+        });
+      }
+
+      isBatchRendering = false;
+      showToast(`Batch Render Complete! Exported ${playlist.length} .WebM reels.`);
+    }
+
+    /* ---------------- Two-Way Scene Vault Sync ---------------- */
+    function getVaultPresets() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_VAULT) || "null");
+        if (Array.isArray(raw) && raw.length) return raw;
+      } catch (e) {}
+      const defLower = `${(session.studio || "CORONA CUT STUDIO").toUpperCase()} // ${session.name.toUpperCase()}`;
+      return [
+        { code: "SCN-001", title: "Cyber Grid Opening Hook", lut: "Teal & Orange Cinematic", lower: defLower, x: 64, y: 580, scale: 100 },
+        { code: "SCN-002", title: "Kinetic Wave B-Roll", lut: "Rec.709 Clean", lower: defLower, x: 860, y: 70, scale: 32 }
+      ];
+    }
+
+    function renderVaultDrawer() {
+      const presets = getVaultPresets();
+      const box = document.getElementById("vault-drawer-list");
+      box.innerHTML = presets.map((p, idx) => `
+        <div class="vault-preset-card">
+          <div style="overflow:hidden;">
+            <strong>${p.code} · ${p.title}</strong>
+            <div style="font-size:0.68rem; color:var(--muted);">LUT: ${p.lut} ${p.x !== undefined ? `· (${p.x}, ${p.y})` : ""}</div>
           </div>
+          <button type="button" class="btn-purple" style="padding:3px 7px; font-size:0.7rem; flex-shrink:0;" onclick="applyVaultPresetToSelected(${idx})">Apply</button>
         </div>
       `).join("");
     }
 
-    function selectAsset(id) {
-      selectedAssetId = id;
-      renderAssets();
-    }
-
-    /* Phase 1 VLC Transport, Speed, A-B Loop & Snapshot */
-    function setPlaybackRate(rate) {
-      playbackRate = rate;
-      document.getElementById("playback-speed").value = String(rate);
-      assets.forEach(a => {
-        if (a.mediaEl && (a.kind === "video" || a.kind === "audio")) {
-          a.mediaEl.playbackRate = rate;
-        }
-      });
-      showToast(`Playback speed: ${rate}×`);
-    }
-
-    function stepSpeed(delta) {
-      const idx = SPEEDS.indexOf(playbackRate);
-      const nextIdx = Math.max(0, Math.min(SPEEDS.length - 1, (idx === -1 ? 2 : idx) + delta));
-      setPlaybackRate(SPEEDS[nextIdx]);
-    }
-
-    function stepFrame(dir) {
-      pausePlay();
-      seekTo(Math.max(0, currentTime + dir * (1 / 30)));
-    }
-
-    function cycleABLoop() {
-      const btn = document.getElementById("ab-loop-btn");
-      const badge = document.getElementById("ab-loop-badge");
-      if (abState === 0) {
-        loopA = Number(currentTime.toFixed(2));
-        loopB = null;
-        abState = 1;
-        btn.classList.add("btn-amber");
-        btn.textContent = `A (${loopA}s) → ?`;
-        badge.textContent = `A–B Loop: Point A set @ ${loopA.toFixed(1)}s`;
-        showToast(`VLC A–B Loop: Point A marked at ${loopA.toFixed(2)}s`);
-      } else if (abState === 1) {
-        if (currentTime <= loopA + 0.2) {
-          showToast("Move playhead past Point A before setting Point B.");
-          return;
-        }
-        loopB = Number(currentTime.toFixed(2));
-        abState = 2;
-        btn.textContent = `🔁 ${loopA.toFixed(1)}s–${loopB.toFixed(1)}s`;
-        badge.textContent = `A–B Loop: ${loopA.toFixed(1)}s → ${loopB.toFixed(1)}s`;
-        seekTo(loopA);
-        showToast(`VLC A–B Loop active (${loopA.toFixed(1)}s to ${loopB.toFixed(1)}s)`);
-      } else {
-        abState = 0;
-        loopA = null;
-        loopB = null;
-        btn.classList.remove("btn-amber");
-        btn.textContent = "A → B";
-        badge.textContent = "A–B Loop: OFF";
-        showToast("VLC A–B Loop cleared.");
-      }
-      renderRuler();
-    }
-
-    function takeCanvasSnapshot() {
-      const canvas = document.getElementById("nle-canvas");
-      const dataUrl = canvas.toDataURL("image/png");
-
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = `corona-cut-snapshot-${currentTime.toFixed(2)}s.png`;
-      a.click();
-
-      const img = new Image();
-      img.src = dataUrl;
-      const snapAsset = {
-        id: "ast-snap-" + Math.random().toString(36).slice(2, 6),
-        name: `Snapshot @ ${currentTime.toFixed(1)}s.png`,
-        kind: "image",
-        url: dataUrl,
-        duration: 4.0,
-        width: 1280,
-        height: 720,
-        sizeBytes: Math.round((dataUrl.length * 3) / 4),
-        mime: "image/png",
-        mediaEl: img
-      };
-      assets.unshift(snapAsset);
-      selectedAssetId = snapAsset.id;
-      renderAssets();
-      showToast(`Captured PNG snapshot @ ${currentTime.toFixed(2)}s & added to Bin.`);
-    }
-
-    /* VLC Ctrl+J Media Inspector */
-    function openMediaInspector() {
+    function pushSelectedToSceneVault() {
       const clip = clips.find(c => c.id === selectedClipId);
-      const asset = (clip && assets.find(a => a.id === clip.assetId)) || assets[0];
-      if (!asset) return;
-
-      const sizeLabel = asset.sizeBytes > 0
-        ? `${(asset.sizeBytes / (1024 * 1024)).toFixed(2)} MB`
-        : "Procedural / Generated";
-      const aspect = (asset.width / (asset.height || 1)).toFixed(2) + ":1 (16:9)";
-
-      document.getElementById("media-info-table").innerHTML = `
-        <tr><td>Stream / File Name</td><td><strong>${asset.name}</strong></td></tr>
-        <tr><td>Media Type / Codec</td><td>${asset.mime} (${asset.kind.toUpperCase()})</td></tr>
-        <tr><td>Resolution &amp; Aspect</td><td>${asset.width} × ${asset.height} · ${aspect}</td></tr>
-        <tr><td>Source Duration</td><td>${asset.duration.toFixed(2)} seconds @ 30.00 fps</td></tr>
-        <tr><td>Estimated Size</td><td>${sizeLabel}</td></tr>
-        <tr><td>Timeline Placement</td><td>${clip ? `Track ${clip.track} (${clip.start.toFixed(1)}s – ${(clip.start + clip.duration).toFixed(1)}s)` : "In Project Bin"}</td></tr>
-      `;
-
-      document.getElementById("extract-audio-btn").disabled = asset.kind !== "video";
-      document.getElementById("media-info-modal").classList.add("open");
-    }
-
-    function closeMediaInspector() {
-      document.getElementById("media-info-modal").classList.remove("open");
-    }
-
-    function extractAudioToTrack1() {
-      const clip = clips.find(c => c.id === selectedClipId);
-      const asset = (clip && assets.find(a => a.id === clip.assetId)) || assets[0];
-      if (!asset || asset.kind !== "video") return;
-
-      const audioAsset = {
-        ...asset,
-        id: "ast-aud-" + Math.random().toString(36).slice(2, 6),
-        name: `[Audio] ${asset.name}`,
-        kind: "audio",
-        mime: "audio/extracted-pcm"
-      };
-      assets.unshift(audioAsset);
-      renderAssets();
-      addAssetToTimeline(audioAsset.id, 1);
-      closeMediaInspector();
-      showToast(`Extracted audio track from "${asset.name}" onto Track 1.`);
-    }
-
-    /* Playback Engine & Multi-Track Canvas Compositor */
-    function getTimelineEnd() {
-      return Math.max(30, clips.reduce((m, c) => Math.max(m, c.start + c.duration), 0));
-    }
-
-    function togglePlay() {
-      if (isPlaying) pausePlay();
-      else startPlay();
-    }
-
-    function startPlay() {
-      if (isPlaying) return;
-      ensureAudioGraph();
-      isPlaying = true;
-      document.getElementById("play-btn").textContent = "❚❚ Pause";
-      lastFrameTs = performance.now();
-
-      const tick = (now) => {
-        if (!isPlaying) return;
-        const dt = ((now - lastFrameTs) / 1000) * playbackRate;
-        lastFrameTs = now;
-        currentTime += dt;
-
-        if (abState === 2 && loopA !== null && loopB !== null && currentTime >= loopB) {
-          currentTime = loopA;
-        } else if (currentTime >= getTimelineEnd()) {
-          currentTime = 0;
-        }
-
-        syncMediaElements();
-        drawCompositeFrame();
-        updatePlayheadUI();
-        updateVuMeter();
-        rafHandle = requestAnimationFrame(tick);
-      };
-      rafHandle = requestAnimationFrame(tick);
-    }
-
-    function pausePlay() {
-      isPlaying = false;
-      document.getElementById("play-btn").textContent = "▶ Play";
-      if (rafHandle) cancelAnimationFrame(rafHandle);
-      assets.forEach(a => {
-        if (a.mediaEl && typeof a.mediaEl.pause === "function") a.mediaEl.pause();
-      });
-      updateVuMeter();
-    }
-
-    function seekTo(t) {
-      currentTime = Math.max(0, Math.min(getTimelineEnd(), t));
-      syncMediaElements(true);
-      drawCompositeFrame();
-      updatePlayheadUI();
-    }
-
-    function syncMediaElements(forceSeek = false) {
-      assets.forEach(asset => {
-        if (!asset.mediaEl || (asset.kind !== "video" && asset.kind !== "audio")) return;
-        attachMediaToAudioGraph(asset);
-        const activeClip = clips.find(c => c.assetId === asset.id && currentTime >= c.start && currentTime < c.start + c.duration);
-        if (activeClip) {
-          const targetLocal = Math.max(0, currentTime - activeClip.start);
-          asset.mediaEl.playbackRate = playbackRate;
-          if (forceSeek || Math.abs(asset.mediaEl.currentTime - targetLocal) > 0.25) {
-            try { asset.mediaEl.currentTime = targetLocal; } catch (e) {}
-          }
-          if (isPlaying && asset.mediaEl.paused) {
-            asset.mediaEl.play().catch(() => {});
-          }
-        } else if (!asset.mediaEl.paused) {
-          asset.mediaEl.pause();
-        }
-      });
-    }
-
-    function buildCombinedCssFilter(lut) {
-      const parts = [];
-      if (lut === "Moody Noir") parts.push("grayscale(90%) contrast(135%) brightness(90%)");
-      else if (lut === "Vintage 16mm Film") parts.push("sepia(45%) contrast(112%) saturate(120%)");
-      else if (lut === "Teal & Orange Cinematic") parts.push("contrast(112%) saturate(125%)");
-
-      if (vlcFx.brightness !== 100) parts.push(`brightness(${vlcFx.brightness}%)`);
-      if (vlcFx.contrast !== 100) parts.push(`contrast(${vlcFx.contrast}%)`);
-      if (vlcFx.saturation !== 100) parts.push(`saturate(${vlcFx.saturation}%)`);
-      return parts.length ? parts.join(" ") : "none";
-    }
-
-    function drawCompositeFrame() {
-      const canvas = document.getElementById("nle-canvas");
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = "#07090d";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Composite Tracks 1 -> 2 -> 3
-      [1, 2, 3].forEach(trackNum => {
-        const active = clips.filter(c => c.track === trackNum && currentTime >= c.start && currentTime < c.start + c.duration);
-        active.forEach(clip => {
-          const asset = assets.find(a => a.id === clip.assetId);
-          if (!asset) return;
-
-          const localT = currentTime - clip.start;
-          let alpha = (clip.opacity || 100) / 100;
-          if ((clip.transition === "Fade In" || clip.transition === "Cross Dissolve") && localT < 0.8) {
-            alpha *= localT / 0.8;
-          }
-          if (clip.transition === "Fade Out" && clip.duration - localT < 0.8) {
-            alpha *= Math.max(0, (clip.duration - localT) / 0.8);
-          }
-
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-          ctx.filter = buildCombinedCssFilter(clip.lut);
-
-          const scale = (clip.scale || 100) / 100;
-          const drawW = canvas.width * scale;
-          const drawH = canvas.height * scale;
-          const drawX = trackNum === 2 ? canvas.width - drawW - 40 : (canvas.width - drawW) / 2;
-          const drawY = trackNum === 2 ? 40 : (canvas.height - drawH) / 2;
-
-          if (asset.kind === "video" && asset.mediaEl && asset.mediaEl.readyState >= 2) {
-            ctx.drawImage(asset.mediaEl, drawX, drawY, drawW, drawH);
-          } else if (asset.kind === "image" && asset.mediaEl && asset.mediaEl.complete) {
-            ctx.drawImage(asset.mediaEl, drawX, drawY, drawW, drawH);
-          } else if (asset.kind === "audio") {
-            drawAudioWaveform(ctx, drawX, drawY, drawW, drawH, currentTime, asset.name);
-          } else if (asset.kind === "procedural") {
-            drawProceduralClip(ctx, drawX, drawY, drawW, drawH, currentTime, asset.pattern, clip.lut);
-          }
-
-          // Track 3 lower-third overlay
-          if (clip.titleText || asset.kind === "title") {
-            const text = clip.titleText || `${(session.studio || "CORONA CUT STUDIO").toUpperCase()} // ${session.name.toUpperCase()}`;
-            ctx.filter = "none";
-            ctx.fillStyle = "rgba(10, 13, 18, 0.86)";
-            ctx.fillRect(54, canvas.height - 155, 760, 68);
-            ctx.fillStyle = "#ef4444";
-            ctx.fillRect(54, canvas.height - 155, 8, 68);
-            ctx.fillStyle = "#f9fafb";
-            ctx.font = "bold 26px sans-serif";
-            ctx.fillText(text, 80, canvas.height - 112);
-          }
-
-          ctx.restore();
-        });
-      });
-
-      // VLC Vignette Edge Overlay
-      if (vlcFx.vignette > 0) {
-        const vig = ctx.createRadialGradient(
-          canvas.width / 2, canvas.height / 2, canvas.width * 0.25,
-          canvas.width / 2, canvas.height / 2, canvas.width * 0.72
-        );
-        vig.addColorStop(0, "rgba(0,0,0,0)");
-        vig.addColorStop(1, `rgba(0,0,0,${(vlcFx.vignette / 100) * 0.92})`);
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-
-      // .SRT Subtitle Burn-In Overlay
-      if (document.getElementById("burn-srt-toggle").checked && subtitles.length > 0) {
-        const cue = subtitles.find(s => currentTime >= s.start && currentTime <= s.end);
-        if (cue) {
-          ctx.font = "bold 26px sans-serif";
-          const textW = Math.min(canvas.width - 120, ctx.measureText(cue.text).width + 48);
-          const boxX = (canvas.width - textW) / 2;
-          const boxY = canvas.height - 74;
-          ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
-          ctx.fillRect(boxX, boxY, textW, 48);
-          ctx.fillStyle = "#ffffff";
-          ctx.textAlign = "center";
-          ctx.fillText(cue.text, canvas.width / 2, boxY + 33, canvas.width - 140);
-          ctx.textAlign = "left";
-        }
-      }
-
-      // Broadcast Timecode, Speed & Gain HUD
-      const tc = formatTimecode(currentTime);
-      document.getElementById("tc-hud").textContent = `${tc} (${playbackRate}×)`;
-      ctx.fillStyle = "rgba(0,0,0,0.55)";
-      ctx.fillRect(24, 20, 420, 34);
-      ctx.fillStyle = "#38bdf8";
-      ctx.font = "bold 17px monospace";
-      ctx.fillText(`TC ${tc}  |  ${playbackRate.toFixed(2)}×  |  VOL ${audioGainPercent}%`, 36, 43);
-    }
-
-    function drawProceduralClip(ctx, x, y, w, h, t, pattern, lut) {
-      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
-      if (lut === "Teal & Orange Cinematic") {
-        grad.addColorStop(0, "#08202b");
-        grad.addColorStop(1, "#2a1810");
-      } else {
-        grad.addColorStop(0, "#0f172a");
-        grad.addColorStop(1, "#1e293b");
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(x, y, w, h);
-
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.3)";
-      ctx.lineWidth = 2;
-      if (pattern === "grid") {
-        for (let gx = x; gx < x + w; gx += 80) {
-          ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke();
-        }
-      } else if (pattern === "wave") {
-        ctx.beginPath();
-        for (let wx = 0; wx <= w; wx += 20) {
-          const wy = y + h / 2 + Math.sin(wx * 0.01 + t * 4) * 90;
-          if (wx === 0) ctx.moveTo(x + wx, wy); else ctx.lineTo(x + wx, wy);
-        }
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(x + w / 2, y + h / 2, 110 + Math.sin(t * 5) * 35, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-
-    function drawAudioWaveform(ctx, x, y, w, h, t, label) {
-      ctx.fillStyle = "#0b131e";
-      ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = "#10b981";
-      for (let i = 0; i < 48; i++) {
-        const barH = 30 + Math.abs(Math.sin(t * 6 + i * 0.45)) * 160 * (audioGainPercent / 100);
-        ctx.fillRect(x + 120 + i * 22, y + h / 2 - barH / 2, 12, barH);
-      }
-      ctx.fillStyle = "#d1fae5";
-      ctx.font = "bold 22px monospace";
-      ctx.fillText(`AUDIO STREAM: ${label} (${audioGainPercent}% GAIN)`, x + 120, y + 120);
-    }
-
-    function formatTimecode(sec) {
-      const hrs = String(Math.floor(sec / 3600)).padStart(2, "0");
-      const mins = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
-      const secs = String(Math.floor(sec % 60)).padStart(2, "0");
-      const frames = String(Math.floor((sec % 1) * 30)).padStart(2, "0");
-      return `${hrs}:${mins}:${secs}:${frames}`;
-    }
-
-    /* Timeline & Inspector */
-    function renderTimeline() {
-      const totalSec = getTimelineEnd() + 4;
-      const widthPx = 145 + totalSec * pxPerSec;
-      const area = document.getElementById("timeline-area");
-      area.style.width = `${widthPx}px`;
-
-      renderRuler(totalSec);
-
-      [1, 2, 3].forEach(trackNum => {
-        const container = document.getElementById(`track-${trackNum}`);
-        const trackClips = clips.filter(c => c.track === trackNum);
-        container.innerHTML = trackClips.map(c => `
-          <div class="tl-clip t${trackNum} ${c.id === selectedClipId ? "selected" : ""}"
-               style="left:${c.start * pxPerSec}px; width:${Math.max(24, c.duration * pxPerSec)}px;"
-               onclick="selectClip('${c.id}')"
-               title="${c.label} (${c.start.toFixed(1)}s – ${(c.start + c.duration).toFixed(1)}s)">
-            ${c.label}
-          </div>
-        `).join("");
-      });
-
-      updatePlayheadUI();
-    }
-
-    function renderRuler(totalSec = getTimelineEnd() + 4) {
-      const ruler = document.getElementById("ruler-bar");
-      let ticksHtml = "";
-      for (let s = 0; s <= totalSec; s += 2) {
-        ticksHtml += `<div class="ruler-tick" style="left:${145 + s * pxPerSec}px;">${s}s</div>`;
-      }
-
-      const zone = document.getElementById("ab-loop-zone");
-      ruler.innerHTML = ticksHtml;
-      ruler.appendChild(zone);
-
-      if (abState >= 1 && loopA !== null) {
-        const endSec = loopB !== null ? loopB : Math.max(loopA + 0.3, currentTime);
-        zone.style.display = "block";
-        zone.style.left = `${145 + loopA * pxPerSec}px`;
-        zone.style.width = `${Math.max(6, (endSec - loopA) * pxPerSec)}px`;
-      } else {
-        zone.style.display = "none";
-      }
-    }
-
-    function handleRulerClick(event) {
-      const rect = document.getElementById("ruler-bar").getBoundingClientRect();
-      const x = event.clientX - rect.left - 145;
-      if (x >= 0) {
-        seekTo(x / pxPerSec);
-        if (abState === 1) renderRuler();
-      }
-    }
-
-    function updatePlayheadUI() {
-      document.getElementById("playhead-line").style.left = `${145 + currentTime * pxPerSec}px`;
-      if (abState === 1) renderRuler();
-    }
-
-    function setZoom(val) {
-      pxPerSec = val;
-      document.getElementById("zoom-label").textContent = `${val} px/s`;
-      renderTimeline();
-    }
-
-    function selectClip(id) {
-      selectedClipId = id;
-      renderTimeline();
-      populateInspector();
-    }
-
-    function populateInspector() {
-      const clip = clips.find(c => c.id === selectedClipId);
-      if (!clip) return;
-      document.getElementById("prop-label").value = clip.label || "";
-      document.getElementById("prop-title").value = clip.titleText || "";
-      document.getElementById("prop-start").value = clip.start;
-      document.getElementById("prop-dur").value = clip.duration;
-      document.getElementById("prop-trans").value = clip.transition || "Hard Cut";
-      document.getElementById("prop-lut").value = clip.lut || "Teal & Orange Cinematic";
-      document.getElementById("prop-scale").value = clip.scale || 100;
-      document.getElementById("prop-opacity").value = clip.opacity || 100;
-    }
-
-    function updateSelectedClip(field, value) {
-      const clip = clips.find(c => c.id === selectedClipId);
-      if (!clip) return;
-      clip[field] = value;
-      saveClips();
-      renderTimeline();
-      drawCompositeFrame();
-    }
-
-    function splitClipAtPlayhead() {
-      const clip = clips.find(c => c.id === selectedClipId && currentTime > c.start + 0.2 && currentTime < c.start + c.duration - 0.2);
       if (!clip) {
-        showToast("Place playhead inside the selected clip to split.");
+        showToast("Select a clip first to save its preset to Scene Vault.");
         return;
       }
-      const firstDur = Number((currentTime - clip.start).toFixed(2));
-      const secondDur = Number((clip.duration - firstDur).toFixed(2));
-      clip.duration = firstDur;
-
-      const rightClip = {
-        ...clip,
-        id: "clip-" + Math.random().toString(36).slice(2, 7),
-        label: clip.label + " (B)",
-        start: Number(currentTime.toFixed(2)),
-        duration: secondDur
+      const presets = getVaultPresets();
+      const entry = {
+        code: `SCN-${String(presets.length + 1).padStart(3, "0")}`,
+        title: clip.label,
+        lut: clip.lut || "Rec.709 Clean",
+        lower: clip.text || `${(session.studio || "CORONA CUT").toUpperCase()} // ${clip.label.toUpperCase()}`,
+        x: clip.x,
+        y: clip.y,
+        scale: clip.scale,
+        opacity: clip.opacity,
+        vlcFx: { ...vlcFx }
       };
-      clips.push(rightClip);
-      selectedClipId = rightClip.id;
+      presets.unshift(entry);
+      localStorage.setItem(STORAGE_VAULT, JSON.stringify(presets));
+      renderVaultDrawer();
+      showToast(`Saved "${entry.title}" (${entry.code}) to Scene Vault!`);
+    }
+
+    function applyVaultPresetToSelected(idx) {
+      const presets = getVaultPresets();
+      const p = presets[idx];
+      if (!p) return;
+      const clip = clips.find(c => c.id === selectedClipId);
+      if (!clip) {
+        showToast("Select a timeline clip first, then click Apply.");
+        return;
+      }
+      clip.lut = p.lut || clip.lut;
+      if (p.lower && (clip.track === 3 || clip.type === "overlay")) clip.text = p.lower;
+      if (typeof p.x === "number") clip.x = p.x;
+      if (typeof p.y === "number") clip.y = p.y;
+      if (typeof p.scale === "number") clip.scale = p.scale;
+      if (typeof p.opacity === "number") clip.opacity = p.opacity;
+      if (p.vlcFx) {
+        vlcFx = { ...vlcFx, ...p.vlcFx };
+        document.getElementById("fx-brightness").value = vlcFx.brightness;
+        document.getElementById("fx-contrast").value = vlcFx.contrast;
+        document.getElementById("fx-saturation").value = vlcFx.saturation;
+        document.getElementById("fx-vignette").value = vlcFx.vignette;
+        updateVlcFx();
+      }
       saveClips();
-      renderAll();
-      showToast(`Split clip at ${currentTime.toFixed(2)}s.`);
+      syncInspectorFields();
+      renderTimeline();
+      renderFrame();
+      showToast(`Applied Scene Vault preset ${p.code} to "${clip.label}".`);
+    }
+
+    /* ---------------- Canvas Geometry & Interactive Bounding-Box ---------------- */
+    function getClipCanvasRect(clip) {
+      const s = (clip.scale || 100) / 100;
+      if (clip.track === 3 || clip.type === "overlay") {
+        return { x: clip.x ?? 64, y: clip.y ?? 580, w: Math.round(680 * s), h: Math.round(84 * s) };
+      }
+      return { x: clip.x ?? 0, y: clip.y ?? 0, w: Math.round(CANVAS_W * s), h: Math.round(CANVAS_H * s) };
+    }
+
+    function getActiveClipsAtTime(t) {
+      return clips.filter(c => t >= c.start && t <= c.start + c.duration).sort((a, b) => a.track - b.track);
+    }
+
+    function getHandlePositions(rect) {
+      const { x, y, w, h } = rect;
+      const mx = x + w / 2, my = y + h / 2;
+      return {
+        nw: { x, y }, n: { x: mx, y }, ne: { x: x + w, y },
+        e: { x: x + w, y: my }, se: { x: x + w, y: y + h },
+        s: { x: mx, y: y + h }, sw: { x, y: y + h }, w: { x, y: my }
+      };
+    }
+
+    function hitTestCanvas(cx, cy) {
+      const active = getActiveClipsAtTime(currentTime);
+      if (selectedClipId) {
+        const sel = active.find(c => c.id === selectedClipId && (c.track === 2 || c.track === 3));
+        if (sel) {
+          const handles = getHandlePositions(getClipCanvasRect(sel));
+          for (const [name, pt] of Object.entries(handles)) {
+            if (Math.hypot(cx - pt.x, cy - pt.y) <= 16) return { clip: sel, mode: name };
+          }
+        }
+      }
+      for (let i = active.length - 1; i >= 0; i--) {
+        const c = active[i];
+        if (c.track !== 2 && c.track !== 3) continue;
+        const r = getClipCanvasRect(c);
+        if (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h) return { clip: c, mode: "move" };
+      }
+      return null;
+    }
+
+    function clientToCanvasCoords(clientX, clientY) {
+      const bounds = document.getElementById("nle-canvas").getBoundingClientRect();
+      return {
+        x: (clientX - bounds.left) * (CANVAS_W / bounds.width),
+        y: (clientY - bounds.top) * (CANVAS_H / bounds.height)
+      };
+    }
+
+    function applyMagneticSnap(x, y, w, h) {
+      const SNAP_DIST = 14;
+      let snappedX = x, snappedY = y, guideV = null, guideH = null;
+      const cx = x + w / 2, cy = y + h / 2;
+
+      for (const vt of [
+        { target: 64, current: x, apply: () => 64 },
+        { target: CANVAS_W / 2, current: cx, apply: () => CANVAS_W / 2 - w / 2 },
+        { target: CANVAS_W - 64, current: x + w, apply: () => CANVAS_W - 64 - w }
+      ]) {
+        if (Math.abs(vt.current - vt.target) <= SNAP_DIST) { snappedX = vt.apply(); guideV = vt.target; break; }
+      }
+
+      for (const ht of [
+        { target: 48, current: y, apply: () => 48 },
+        { target: CANVAS_H / 2, current: cy, apply: () => CANVAS_H / 2 - h / 2 },
+        { target: CANVAS_H - 48, current: y + h, apply: () => CANVAS_H - 48 - h }
+      ]) {
+        if (Math.abs(ht.current - ht.target) <= SNAP_DIST) { snappedY = ht.apply(); guideH = ht.target; break; }
+      }
+
+      activeSnapGuides = { v: guideV, h: guideH };
+      return { x: Math.round(snappedX), y: Math.round(snappedY) };
+    }
+
+    function setupCanvasInteractions() {
+      const canvas = document.getElementById("nle-canvas");
+      canvas.addEventListener("pointerdown", (e) => {
+        const pt = clientToCanvasCoords(e.clientX, e.clientY);
+        const hit = hitTestCanvas(pt.x, pt.y);
+        if (!hit) { activeSnapGuides = { v: null, h: null }; renderFrame(); return; }
+        selectClip(hit.clip.id);
+        const rect = getClipCanvasRect(hit.clip);
+        canvasDrag = {
+          mode: hit.mode, clipId: hit.clip.id, startMouseX: pt.x, startMouseY: pt.y,
+          origX: rect.x, origY: rect.y, origW: rect.w, origH: rect.h
+        };
+        canvas.setPointerCapture(e.pointerId);
+        renderFrame();
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        const pt = clientToCanvasCoords(e.clientX, e.clientY);
+        if (!canvasDrag) {
+          const hit = hitTestCanvas(pt.x, pt.y);
+          const cursorMap = { nw: "nwse-resize", se: "nwse-resize", ne: "nesw-resize", sw: "nesw-resize", n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize" };
+          canvas.style.cursor = !hit ? "default" : (hit.mode === "move" ? "move" : (cursorMap[hit.mode] || "pointer"));
+          return;
+        }
+        const clip = clips.find(c => c.id === canvasDrag.clipId);
+        if (!clip) return;
+        const dx = pt.x - canvasDrag.startMouseX, dy = pt.y - canvasDrag.startMouseY;
+
+        if (canvasDrag.mode === "move") {
+          const snapped = applyMagneticSnap(canvasDrag.origX + dx, canvasDrag.origY + dy, canvasDrag.origW, canvasDrag.origH);
+          clip.x = snapped.x; clip.y = snapped.y;
+        } else {
+          activeSnapGuides = { v: null, h: null };
+          const baseW = (clip.track === 3 || clip.type === "overlay") ? 680 : CANVAS_W;
+          let newW = canvasDrag.origW, newX = canvasDrag.origX, newY = canvasDrag.origY;
+          if (canvasDrag.mode.includes("e")) newW = Math.max(120, canvasDrag.origW + dx);
+          if (canvasDrag.mode.includes("w")) { newW = Math.max(120, canvasDrag.origW - dx); newX = canvasDrag.origX + (canvasDrag.origW - newW); }
+          if (canvasDrag.mode === "n" || canvasDrag.mode === "s") {
+            const baseH = (clip.track === 3 || clip.type === "overlay") ? 84 : CANVAS_H;
+            const deltaH = canvasDrag.mode === "s" ? dy : -dy;
+            const newH = Math.max(36, canvasDrag.origH + deltaH);
+            newW = (newH / baseH) * baseW;
+            if (canvasDrag.mode === "n") newY = canvasDrag.origY + (canvasDrag.origH - newH);
+          }
+          clip.scale = Math.min(180, Math.max(15, Math.round((newW / baseW) * 100)));
+          clip.x = Math.round(newX); clip.y = Math.round(newY);
+        }
+        syncInspectorFields();
+        renderFrame();
+      });
+
+      canvas.addEventListener("pointerup", () => {
+        if (!canvasDrag) return;
+        canvasDrag = null; activeSnapGuides = { v: null, h: null };
+        saveClips(); renderFrame();
+      });
+    }
+
+    function renderFrame() {
+      const ctx = document.getElementById("nle-canvas").getContext("2d");
+      ctx.save();
+      ctx.fillStyle = "#06080c";
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      ctx.filter = `brightness(${vlcFx.brightness}%) contrast(${vlcFx.contrast}%) saturate(${vlcFx.saturation}%)`;
+
+      const active = getActiveClipsAtTime(currentTime);
+      for (const clip of active) {
+        const localT = currentTime - clip.start;
+        let alpha = (clip.opacity ?? 100) / 100;
+        if (clip.transition === "Fade In" && localT < 0.75) alpha *= (localT / 0.75);
+        if (clip.transition === "Fade Out" && clip.duration - localT < 0.75) alpha *= Math.max(0, (clip.duration - localT) / 0.75);
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        const rect = getClipCanvasRect(clip);
+
+        if (clip.track === 3 || clip.type === "overlay") {
+          ctx.fillStyle = "rgba(10, 14, 22, 0.88)";
+          ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(rect.x, rect.y, Math.max(6, rect.w * 0.012), rect.h);
+          ctx.fillStyle = "#f9fafb";
+          ctx.font = `bold ${Math.max(14, Math.round(rect.h * 0.34))}px sans-serif`;
+          ctx.textBaseline = "middle";
+          ctx.fillText(clip.text || clip.label, rect.x + rect.w * 0.04, rect.y + rect.h * 0.52, rect.w * 0.92);
+        } else {
+          const mediaEl = mediaElements[clip.mediaId];
+          if (mediaEl && mediaEl.tagName === "VIDEO" && mediaEl.readyState >= 2) ctx.drawImage(mediaEl, rect.x, rect.y, rect.w, rect.h);
+          else if (mediaEl && mediaEl.tagName === "IMG" && mediaEl.complete) ctx.drawImage(mediaEl, rect.x, rect.y, rect.w, rect.h);
+          else {
+            const grad = ctx.createLinearGradient(rect.x, rect.y, rect.x + rect.w, rect.y + rect.h);
+            grad.addColorStop(0, clip.colorA || "#0f172a");
+            grad.addColorStop(1, clip.colorB || "#1e293b");
+            ctx.fillStyle = grad;
+            ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+            ctx.strokeStyle = "rgba(6, 182, 212, 0.24)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(rect.x + rect.w / 2, rect.y + rect.h / 2, Math.min(rect.w, rect.h) * 0.22 + Math.sin(currentTime * 3) * 14, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = "rgba(255,255,255,0.75)";
+            ctx.font = `bold ${Math.max(14, Math.round(rect.h * 0.045))}px monospace`;
+            ctx.fillText(`${clip.label} [${clip.lut || "Rec.709"}]`, rect.x + 24, rect.y + 38);
+          }
+          if (clip.track === 2) {
+            ctx.strokeStyle = "rgba(255,255,255,0.35)";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+          }
+        }
+        ctx.restore();
+      }
+      ctx.filter = "none";
+
+      if (vlcFx.vignette > 0) {
+        const vg = ctx.createRadialGradient(CANVAS_W / 2, CANVAS_H / 2, CANVAS_W * 0.25, CANVAS_W / 2, CANVAS_H / 2, CANVAS_W * 0.72);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(1, `rgba(0,0,0,${vlcFx.vignette / 100})`);
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      }
+
+      const activeCue = srtCues.find(c => currentTime >= c.start && currentTime <= c.end);
+      if (activeCue) {
+        ctx.font = "bold 28px sans-serif";
+        const tw = ctx.measureText(activeCue.text).width;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+        ctx.fillRect((CANVAS_W - tw - 44) / 2, CANVAS_H - 96, tw + 44, 48);
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.fillText(activeCue.text, CANVAS_W / 2, CANVAS_H - 63);
+        ctx.textAlign = "left";
+      }
+
+      if (activeSnapGuides.v !== null) {
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(activeSnapGuides.v, 0); ctx.lineTo(activeSnapGuides.v, CANVAS_H); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (activeSnapGuides.h !== null) {
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(0, activeSnapGuides.h); ctx.lineTo(CANVAS_W, activeSnapGuides.h); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      const sel = active.find(c => c.id === selectedClipId && (c.track === 2 || c.track === 3));
+      const hud = document.getElementById("canvas-hud");
+      if (sel) {
+        const rect = getClipCanvasRect(sel);
+        ctx.strokeStyle = "#06b6d4"; ctx.lineWidth = 3;
+        ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+        for (const pt of Object.values(getHandlePositions(rect))) {
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#06b6d4"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.rect(pt.x - 7, pt.y - 7, 14, 14); ctx.fill(); ctx.stroke();
+        }
+        hud.textContent = `${sel.label} · X:${rect.x} Y:${rect.y} · ${rect.w}×${rect.h} (${sel.scale || 100}%)`;
+      } else {
+        hud.textContent = "Click a Track 2 PiP or Track 3 Lower-Third on canvas to drag/resize";
+      }
+      ctx.restore();
+    }
+
+    /* ---------------- Timeline Rendering + Drag/Trim ---------------- */
+    function getTimelineEnd() {
+      return Math.max(16, ...clips.map(c => c.start + c.duration + 1));
+    }
+
+    function renderTimeline() {
+      const totalSec = getTimelineEnd();
+      document.getElementById("timeline-inner").style.width = `${Math.ceil(totalSec * pxPerSec)}px`;
+
+      const ruler = document.getElementById("time-ruler");
+      ruler.querySelectorAll(".ruler-tick").forEach(el => el.remove());
+      for (let s = 0; s <= totalSec; s += 1) {
+        const tick = document.createElement("div");
+        tick.className = "ruler-tick";
+        tick.style.left = `${s * pxPerSec}px`;
+        if (s % 2 === 0) tick.textContent = `${s}s`;
+        ruler.appendChild(tick);
+      }
+
+      [1, 2, 3].forEach(t => {
+        const lane = document.getElementById(`lane-${t}`);
+        lane.innerHTML = "";
+        lane.style.backgroundSize = `${pxPerSec}px 100%`;
+      });
+
+      for (const clip of clips) {
+        const lane = document.getElementById(`lane-${clip.track}`);
+        if (!lane) continue;
+        const el = document.createElement("div");
+        el.className = `tl-clip clip-t${clip.track} ${clip.id === selectedClipId ? "selected" : ""}`;
+        el.style.left = `${clip.start * pxPerSec}px`;
+        el.style.width = `${Math.max(18, clip.duration * pxPerSec)}px`;
+
+        const leftTrim = document.createElement("div");
+        leftTrim.className = "trim-handle trim-left";
+        leftTrim.dataset.trim = "trim-left";
+
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = `${clip.label} (${clip.duration.toFixed(1)}s)`;
+        labelSpan.style.pointerEvents = "none";
+
+        const rightTrim = document.createElement("div");
+        rightTrim.className = "trim-handle trim-right";
+        rightTrim.dataset.trim = "trim-right";
+
+        el.appendChild(leftTrim); el.appendChild(labelSpan); el.appendChild(rightTrim);
+        el.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          selectClip(clip.id);
+          tlDrag = {
+            mode: e.target.dataset.trim || "move", clipId: clip.id,
+            startClientX: e.clientX, origStart: clip.start, origDuration: clip.duration
+          };
+          el.setPointerCapture(e.pointerId);
+        });
+        lane.appendChild(el);
+      }
+      updatePlayheadUI();
+    }
+
+    function setupTimelineInteractions() {
+      const ruler = document.getElementById("time-ruler");
+      ruler.addEventListener("pointerdown", (e) => {
+        const rect = ruler.getBoundingClientRect();
+        seekTo(Math.max(0, e.clientX - rect.left) / pxPerSec);
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!tlDrag) return;
+        const clip = clips.find(c => c.id === tlDrag.clipId);
+        if (!clip) return;
+        const dxSec = (e.clientX - tlDrag.startClientX) / pxPerSec;
+        const snap = (val) => Math.round(val * 4) / 4;
+
+        if (tlDrag.mode === "move") {
+          clip.start = Math.max(0, snap(tlDrag.origStart + dxSec));
+          const elemUnder = document.elementFromPoint(e.clientX, e.clientY);
+          const lane = elemUnder && elemUnder.closest(".track-lane");
+          if (lane) {
+            const targetTrack = parseInt(lane.dataset.track, 10);
+            if (targetTrack && targetTrack !== clip.track) clip.track = targetTrack;
+          }
+        } else if (tlDrag.mode === "trim-right") {
+          clip.duration = Math.max(0.5, snap(tlDrag.origDuration + dxSec));
+        } else if (tlDrag.mode === "trim-left") {
+          const shift = Math.min(tlDrag.origDuration - 0.5, Math.max(-tlDrag.origStart, snap(dxSec)));
+          clip.start = snap(tlDrag.origStart + shift);
+          clip.duration = Math.max(0.5, snap(tlDrag.origDuration - shift));
+        }
+        syncInspectorFields(); renderTimeline(); renderFrame();
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!tlDrag) return;
+        tlDrag = null; saveClips();
+      });
+    }
+
+    /* ---------------- Clip Selection & Inspector ---------------- */
+    function selectClip(id) {
+      selectedClipId = id;
+      renderTimeline(); syncInspectorFields(); renderFrame();
+    }
+
+    function syncInspectorFields() {
+      const clip = clips.find(c => c.id === selectedClipId);
+      const noMsg = document.getElementById("no-clip-msg");
+      const form = document.getElementById("clip-inspector");
+      if (!clip) { noMsg.style.display = "block"; form.style.display = "none"; return; }
+      noMsg.style.display = "none"; form.style.display = "flex";
+
+      document.getElementById("prop-label").value = clip.label || "";
+      document.getElementById("prop-text-wrap").style.display = (clip.track === 3 || clip.type === "overlay") ? "flex" : "none";
+      document.getElementById("prop-text").value = clip.text || "";
+      document.getElementById("prop-start").value = clip.start;
+      document.getElementById("prop-duration").value = clip.duration;
+      document.getElementById("prop-x").value = clip.x ?? 0;
+      document.getElementById("prop-y").value = clip.y ?? 0;
+      document.getElementById("prop-scale").value = clip.scale ?? 100;
+      document.getElementById("lbl-scale").textContent = `${clip.scale ?? 100}%`;
+      document.getElementById("prop-opacity").value = clip.opacity ?? 100;
+      document.getElementById("lbl-opacity").textContent = `${clip.opacity ?? 100}%`;
+      document.getElementById("prop-lut").value = clip.lut || "Rec.709 Clean";
+      document.getElementById("prop-transition").value = clip.transition || "Hard Cut";
+    }
+
+    function updateSelectedProp(key, val) {
+      const clip = clips.find(c => c.id === selectedClipId);
+      if (!clip) return;
+      clip[key] = val;
+      if (key === "scale") document.getElementById("lbl-scale").textContent = `${val}%`;
+      if (key === "opacity") document.getElementById("lbl-opacity").textContent = `${val}%`;
+      saveClips(); renderTimeline(); renderFrame();
+    }
+
+    function centerSelectedOnCanvas() {
+      const clip = clips.find(c => c.id === selectedClipId);
+      if (!clip) return;
+      clip.scale = clip.track === 2 ? 40 : 100;
+      const rect = getClipCanvasRect(clip);
+      clip.x = Math.round((CANVAS_W - rect.w) / 2);
+      clip.y = clip.track === 3 ? 580 : Math.round((CANVAS_H - rect.h) / 2);
+      saveClips(); syncInspectorFields(); renderFrame();
+    }
+
+    function splitAtPlayhead() {
+      const target = clips.find(c => c.id === selectedClipId && currentTime > c.start + 0.25 && currentTime < c.start + c.duration - 0.25)
+        || clips.find(c => currentTime > c.start + 0.25 && currentTime < c.start + c.duration - 0.25);
+      if (!target) { showToast("Move playhead inside a clip to split."); return; }
+      const firstDur = Math.round((currentTime - target.start) * 4) / 4;
+      const secondDur = Math.round((target.duration - firstDur) * 4) / 4;
+      clips.push({ ...target, id: "c" + Date.now(), label: target.label + " (Part 2)", start: target.start + firstDur, duration: secondDur });
+      target.duration = firstDur;
+      saveClips(); renderTimeline();
     }
 
     function duplicateSelectedClip() {
       const clip = clips.find(c => c.id === selectedClipId);
       if (!clip) return;
-      const copy = {
-        ...clip,
-        id: "clip-" + Math.random().toString(36).slice(2, 7),
-        label: clip.label + " Copy",
-        start: Number((clip.start + clip.duration).toFixed(2))
-      };
-      clips.push(copy);
-      selectedClipId = copy.id;
-      saveClips();
-      renderAll();
+      const copy = { ...clip, id: "c" + Date.now(), label: clip.label + " (Copy)", start: clip.start + clip.duration };
+      clips.push(copy); saveClips(); selectClip(copy.id);
     }
 
     function deleteSelectedClip() {
       if (!selectedClipId) return;
       clips = clips.filter(c => c.id !== selectedClipId);
-      selectedClipId = clips[0] ? clips[0].id : null;
-      saveClips();
-      renderAll();
+      selectedClipId = null; saveClips(); syncInspectorFields(); renderTimeline(); renderFrame();
     }
 
-    /* Exports */
+    function setTimelineZoom(val) { pxPerSec = parseInt(val, 10); renderTimeline(); }
+
+    /* ---------------- Media Import & Blueprint ---------------- */
+    function handleMediaImport(e) {
+      const files = Array.from(e.target.files || []);
+      const bin = document.getElementById("bin-items");
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        const mediaId = "m" + Date.now() + idx;
+        const isImg = file.type.startsWith("image/");
+        if (isImg) { const img = new Image(); img.src = url; mediaElements[mediaId] = img; }
+        else { const vid = document.createElement("video"); vid.src = url; vid.muted = true; vid.playsInline = true; mediaElements[mediaId] = vid; }
+
+        const row = document.createElement("div");
+        row.className = "media-item";
+        row.innerHTML = `<span><span class="media-badge ${isImg ? "badge-img" : "badge-vid"}">${isImg ? "img" : "vid"}</span> ${file.name.slice(0, 18)}</span>`;
+        const addBtn = document.createElement("button");
+        addBtn.textContent = "+ Add";
+        addBtn.onclick = () => {
+          const track = isImg ? 2 : 1;
+          const nc = {
+            id: "c" + Date.now(), mediaId, track, type: isImg ? "image" : "video", label: file.name.slice(0, 22),
+            start: Math.round(currentTime * 4) / 4, duration: 6,
+            x: track === 2 ? 820 : 0, y: track === 2 ? 80 : 0, scale: track === 2 ? 32 : 100, opacity: 100,
+            lut: "Rec.709 Clean", transition: "Hard Cut"
+          };
+          clips.push(nc); saveClips(); selectClip(nc.id);
+        };
+        row.appendChild(addBtn);
+        bin.prepend(row);
+      });
+    }
+
+    function addProceduralClip(mode) {
+      const isOverlay = mode === "overlay";
+      const nc = {
+        id: "c" + Date.now(), track: isOverlay ? 3 : 2, type: isOverlay ? "overlay" : "procedural-pip",
+        label: isOverlay ? "Custom Lower-Third" : "PiP B-Roll Card",
+        text: isOverlay ? `${(session.studio || "CORONA CUT").toUpperCase()} // LIVE DEMO` : undefined,
+        start: Math.round(currentTime * 4) / 4, duration: 6,
+        x: isOverlay ? 64 : 840, y: isOverlay ? 580 : 72, scale: isOverlay ? 100 : 32, opacity: 95,
+        lut: "Teal & Orange Cinematic", transition: "Fade In", colorA: "#0f766e", colorB: "#115e59"
+      };
+      clips.push(nc); saveClips(); selectClip(nc.id);
+    }
+
+    function importForgeBlueprint() {
+      try {
+        const raw = localStorage.getItem("coronaforge_handoff_blueprint");
+        if (!raw) { showToast("No blueprint found in coronaforge_handoff_blueprint."); return; }
+        const bp = JSON.parse(raw);
+        clips.push({
+          id: "c" + Date.now(), track: 3, type: "overlay", label: `Blueprint: ${(bp.title || "Forge").slice(0, 20)}`,
+          text: (bp.title || "CORONA FORGE SEQUENCE").toUpperCase(), start: 0, duration: 8,
+          x: 64, y: 580, scale: 100, opacity: 100, lut: bp.lut || "Teal & Orange Cinematic", transition: "Fade In"
+        });
+        saveClips(); renderTimeline(); renderFrame();
+        showToast(`Loaded Forge blueprint: ${bp.title}`);
+      } catch (e) {}
+    }
+
+    /* ---------------- Transport & Export ---------------- */
+    function formatTimecode(sec) {
+      const totalFrames = Math.floor(sec * FPS);
+      const ff = String(totalFrames % FPS).padStart(2, "0");
+      const totalSec = Math.floor(sec);
+      return `${String(Math.floor(totalSec / 3600)).padStart(2, "0")}:${String(Math.floor(totalSec / 60) % 60).padStart(2, "0")}:${String(totalSec % 60).padStart(2, "0")}:${ff}`;
+    }
+
+    function updatePlayheadUI() {
+      document.getElementById("playhead").style.left = `${currentTime * pxPerSec}px`;
+      document.getElementById("tc-readout").textContent = formatTimecode(currentTime);
+    }
+
+    function syncVideoElements() {
+      for (const c of clips) {
+        const el = mediaElements[c.mediaId];
+        if (el && el.tagName === "VIDEO") {
+          if (currentTime >= c.start && currentTime <= c.start + c.duration) {
+            const targetTime = Math.max(0, currentTime - c.start);
+            if (Math.abs(el.currentTime - targetTime) > 0.25) el.currentTime = targetTime;
+            el.playbackRate = playbackRate;
+            if (isPlaying && el.paused) el.play().catch(() => {});
+            if (!isPlaying && !el.paused) el.pause();
+          } else if (!el.paused) el.pause();
+        }
+      }
+    }
+
+    function seekTo(sec) {
+      currentTime = Math.max(0, Math.min(getTimelineEnd(), sec));
+      syncVideoElements(); updatePlayheadUI(); renderFrame();
+    }
+
+    function stepFrame(dir) { pausePlay(); seekTo(currentTime + dir * (1 / FPS)); }
+    function togglePlay() { isPlaying ? pausePlay() : startPlay(); }
+
+    function startPlay() {
+      if (isPlaying) return;
+      isPlaying = true;
+      document.getElementById("play-btn").textContent = "❚❚ Pause";
+      lastTick = performance.now();
+      const loop = (now) => {
+        if (!isPlaying) return;
+        currentTime += ((now - lastTick) / 1000) * playbackRate;
+        lastTick = now;
+
+        if (abLoop.a !== null && abLoop.b !== null && currentTime >= abLoop.b) {
+          currentTime = abLoop.a;
+        } else if (currentTime >= getTimelineEnd()) {
+          if (!isBatchRendering && playlist.length > 0 && playlistFlags.autoAdvance) {
+            pausePlay();
+            if (playNextPlaylistItem()) return;
+          }
+          currentTime = 0;
+        }
+        syncVideoElements(); updatePlayheadUI(); renderFrame();
+        rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function pausePlay() {
+      isPlaying = false;
+      document.getElementById("play-btn").textContent = "▶ Play";
+      if (rafId) cancelAnimationFrame(rafId);
+      syncVideoElements();
+    }
+
+    function setPlaybackRate(val) { playbackRate = parseFloat(val) || 1.0; syncVideoElements(); }
+
+    function cycleABLoop() {
+      const zone = document.getElementById("ab-loop-zone"), btn = document.getElementById("ab-btn");
+      if (abLoop.a === null) { abLoop.a = currentTime; btn.textContent = `A:${abLoop.a.toFixed(1)}s → B?`; }
+      else if (abLoop.b === null) {
+        abLoop.b = Math.max(abLoop.a + 0.5, currentTime);
+        zone.style.display = "block"; zone.style.left = `${abLoop.a * pxPerSec}px`;
+        zone.style.width = `${(abLoop.b - abLoop.a) * pxPerSec}px`; btn.textContent = "Loop ON";
+      } else { abLoop = { a: null, b: null }; zone.style.display = "none"; btn.textContent = "A→B"; }
+    }
+
+    function takeSnapshot() {
+      const prevSel = selectedClipId; selectedClipId = null; renderFrame();
+      const dataUrl = document.getElementById("nle-canvas").toDataURL("image/png");
+      selectedClipId = prevSel; renderFrame();
+      const a = document.createElement("a"); a.href = dataUrl; a.download = `corona-cut-frame-${Date.now()}.png`; a.click();
+    }
+
+    function switchRightTab(tab, btn) {
+      document.querySelectorAll(".tab-strip button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-props").style.display = tab === "props" ? "flex" : "none";
+      document.getElementById("tab-vlcfx").style.display = tab === "vlcfx" ? "flex" : "none";
+      document.getElementById("tab-vault").style.display = tab === "vault" ? "flex" : "none";
+      document.getElementById("tab-srt").style.display = tab === "srt" ? "flex" : "none";
+      if (tab === "vault") renderVaultDrawer();
+    }
+
+    function updateVlcFx() {
+      vlcFx.brightness = parseInt(document.getElementById("fx-brightness").value, 10);
+      vlcFx.contrast = parseInt(document.getElementById("fx-contrast").value, 10);
+      vlcFx.saturation = parseInt(document.getElementById("fx-saturation").value, 10);
+      vlcFx.vignette = parseInt(document.getElementById("fx-vignette").value, 10);
+      document.getElementById("fx-br-val").textContent = `${vlcFx.brightness}%`;
+      document.getElementById("fx-ct-val").textContent = `${vlcFx.contrast}%`;
+      document.getElementById("fx-sat-val").textContent = `${vlcFx.saturation}%`;
+      document.getElementById("fx-vig-val").textContent = `${vlcFx.vignette}%`;
+      renderFrame();
+    }
+
+    function updateAudioEQ() {
+      document.getElementById("eq-gain-val").textContent = `${document.getElementById("eq-gain").value}%`;
+    }
+
+    function parseSRT(raw) {
+      const blocks = raw.trim().split(/\n\s*\n/);
+      srtCues = [];
+      const toSec = (ts) => {
+        const [hms, ms] = ts.trim().split(",");
+        const [h, m, s] = hms.split(":").map(Number);
+        return h * 3600 + m * 60 + s + (Number(ms) || 0) / 1000;
+      };
+      for (const b of blocks) {
+        const lines = b.split("\n");
+        const timeLine = lines.find(l => l.includes("-->"));
+        if (!timeLine) continue;
+        const [a, z] = timeLine.split("-->");
+        srtCues.push({ start: toSec(a), end: toSec(z), text: lines.slice(lines.indexOf(timeLine) + 1).join(" ").trim() });
+      }
+      renderFrame();
+    }
+
+    function loadSampleSRT() {
+      const sample = `1\n00:00:00,500 --> 00:00:06,000\nCORONA CUT v1.3.0 // VLC Playlist & Scene Vault Sync`;
+      document.getElementById("srt-input").value = sample;
+      parseSRT(sample);
+    }
+
+    function clearSRT() { document.getElementById("srt-input").value = ""; srtCues = []; renderFrame(); }
+
     function exportEDL() {
-      const lines = [
-        `TITLE: ${(session.studio || "CORONA CUT STUDIO")} NLE MASTER`,
-        `FCM: NON-DROP FRAME`,
-        ...clips.sort((a, b) => a.start - b.start).map((c, idx) =>
-          `${String(idx + 1).padStart(3, "0")}  AX  T${c.track}  C  ${formatTimecode(c.start)} ${formatTimecode(c.start + c.duration)}  | ${c.label} [${c.lut}]`
-        )
-      ];
+      const lines = [`TITLE: ${(session.studio || "CORONA CUT").toUpperCase()} MASTER EDL`, `FCM: NON-DROP FRAME`];
+      clips.slice().sort((a, b) => a.start - b.start).forEach((c, i) => {
+        lines.push(`${String(i + 1).padStart(3, "0")}  AX  V${c.track}  C  ${formatTimecode(c.start)} ${formatTimecode(c.start + c.duration)}`);
+      });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain" }));
-      a.download = "corona-cut-v120-master.edl";
-      a.click();
-      showToast("Exported .EDL cut sheet.");
+      a.download = "corona-cut-v1.3.0.edl"; a.click();
     }
 
-    function renderWebM() {
+    function exportWebM() {
       const canvas = document.getElementById("nle-canvas");
-      if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
-        showToast("MediaRecorder .WebM export is not supported in this browser.");
-        return;
-      }
-      pausePlay();
-      seekTo(0);
-      const stream = canvas.captureStream(30);
+      if (!canvas.captureStream || typeof MediaRecorder === "undefined") { showToast("MediaRecorder not supported."); return; }
+      const prevSel = selectedClipId; selectedClipId = null; seekTo(0);
+      const stream = canvas.captureStream(FPS);
       const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
       const chunks = [];
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: "video/webm" });
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `corona-cut-v120-render.webm`;
-        a.click();
-        showToast("Rendered standalone .WebM video file!");
+        a.href = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
+        a.download = `corona-cut-render-${Date.now()}.webm`; a.click();
+        selectedClipId = prevSel; renderFrame();
       };
-
-      const endSec = Math.min(30, getTimelineEnd());
-      recorder.start();
-      startPlay();
-      showToast(`Rendering ${endSec.toFixed(1)}s .WebM video...`);
-      setTimeout(() => {
-        pausePlay();
-        recorder.stop();
-      }, (endSec / playbackRate) * 1000);
+      recorder.start(); startPlay();
+      setTimeout(() => { pausePlay(); recorder.stop(); }, Math.min(getTimelineEnd(), 25) * 1000);
     }
 
-    /* Keyboard Shortcuts */
-    document.addEventListener("keydown", e => {
-      if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-
-      if (e.code === "Space") {
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") {
         e.preventDefault();
-        togglePlay();
-      } else if (e.key === "[") {
-        stepSpeed(-1);
-      } else if (e.key === "]") {
-        stepSpeed(1);
-      } else if (e.key === ",") {
-        stepFrame(-1);
-      } else if (e.key === ".") {
-        stepFrame(1);
-      } else if (e.key.toLowerCase() === "l" && !e.ctrlKey) {
-        cycleABLoop();
-      } else if (e.shiftKey && e.key.toLowerCase() === "s") {
-        e.preventDefault();
-        takeCanvasSnapshot();
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "j") {
-        e.preventDefault();
-        openMediaInspector();
+        const isPl = document.getElementById("left-pane-playlist").style.display === "flex";
+        switchLeftPane(isPl ? "bin" : "playlist");
+        return;
       }
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+      else if (e.key === ",") stepFrame(-1);
+      else if (e.key === ".") stepFrame(1);
+      else if (e.key.toLowerCase() === "n") playNextPlaylistItem();
+      else if (e.key.toLowerCase() === "s" && e.shiftKey) takeSnapshot();
+      else if (e.key.toLowerCase() === "s") splitAtPlayhead();
+      else if (e.key.toLowerCase() === "l") cycleABLoop();
+      else if (e.key === "Delete" || e.key === "Backspace") deleteSelectedClip();
     });
 
-    function renderAll() {
-      renderAssets();
-      renderTimeline();
-      populateInspector();
-      drawCompositeFrame();
-    }
-
+    // Boot
     initSession();
-    buildSeedData();
-    renderAll();
+    loadClips();
+    loadPlaylist();
+    renderVaultDrawer();
+    setupCanvasInteractions();
+    setupTimelineInteractions();
+    renderTimeline();
+    renderFrame();
   </script>
 </body>
 </html>
