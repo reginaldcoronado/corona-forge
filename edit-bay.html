@@ -3,143 +3,555 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA CUT // Standalone Edit Bay</title>
+  <title>CORONA CUT // OpenShot-Style Multi-Track NLE Edit Bay (v1.1.0)</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #171a21;
-      --panel-alt: #1e232d;
-      --border: #2a303c;
+      --bg: #0b0d11;
+      --panel: #141820;
+      --panel-alt: #1b202b;
+      --track-bg: #10131a;
+      --border: #2a3140;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #ef4444;
       --accent-hover: #dc2626;
-      --emerald: #10b981;
       --blue: #3b82f6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
+
+    /* Top Studio Bar */
     .studio-nav {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      padding: 14px 24px; background: #0b0d10; border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 16px;
+      background: #080a0d;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
-    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.06em; }
+
+    .brand {
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .brand span { color: var(--accent); }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
     .nav-links a {
-      color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600;
-      padding: 6px 10px; border-radius: 6px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
     }
     .nav-links a:hover, .nav-links a.active {
-      color: var(--text); background: var(--panel-alt); border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
     }
-    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
-    .session-bar {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-      background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--emerald);
-      border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;
+
+    .rbac-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
-    .rbac-badge {
-      background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);
-      font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 6px;
+
+    /* OpenShot 3-Pane Top Dock: Project Files | Video Preview | Clip Properties */
+    .top-dock {
+      display: grid;
+      grid-template-columns: 300px 1fr 290px;
+      gap: 8px;
+      padding: 8px;
+      height: 54vh;
+      min-height: 310px;
+      flex-shrink: 0;
     }
-    .grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+
+    @media (max-width: 1024px) {
+      body { height: auto; overflow: auto; }
+      .top-dock { grid-template-columns: 1fr; height: auto; }
     }
-    .card h2 { font-size: 1.05rem; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-    canvas {
-      width: 100%; aspect-ratio: 16 / 9; background: #080a0d; border: 1px solid var(--border);
-      border-radius: 8px; display: block; margin-bottom: 12px;
+
+    .pane {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .pane-body {
+      padding: 10px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Buttons & Inputs */
     button, select, input {
-      background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 13px; font-size: 0.85rem; font-weight: 600;
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
     }
-    button { cursor: pointer; }
+
+    button { cursor: pointer; transition: 0.12s ease; }
+    button:hover:not(:disabled) { border-color: #4b5563; background: #262d3d; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-emerald { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
-    .timer-display { font-size: 2.8rem; font-weight: 800; text-align: center; margin: 12px 0; font-variant-numeric: tabular-nums; }
-    .handoff-box {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
-      font-family: monospace; font-size: 0.78rem; color: var(--muted); white-space: pre-wrap; margin-top: 10px;
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+
+    /* Project Files Bin */
+    .bin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
     }
-    .clip-list { display: grid; gap: 8px; margin-top: 10px; }
-    .clip-row {
-      display: flex; justify-content: space-between; align-items: center; background: var(--panel-alt);
-      border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 0.82rem;
+
+    .media-item {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
     }
+
+    .media-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .badge-video { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .badge-title { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
+    .badge-proc  { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .badge-audio { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+    /* Center Video Monitor */
+    .monitor-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #060709;
+      flex: 1;
+      padding: 8px;
+      position: relative;
+    }
+
+    canvas#nle-canvas {
+      max-width: 100%;
+      max-height: calc(54vh - 96px);
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--panel-alt);
+      border-top: 1px solid var(--border);
+    }
+
+    .timecode-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    /* Right Inspector */
+    .prop-group { margin-bottom: 9px; }
+    .prop-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .prop-group input[type="range"] { padding: 0; width: 100%; }
+    .prop-group input[type="text"], .prop-group input[type="number"], .prop-group select { width: 100%; }
+
+    /* Bottom Multi-Track Timeline (OpenShot Style) */
+    .timeline-dock {
+      flex: 1;
+      margin: 0 8px 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 220px;
+    }
+
+    .timeline-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .timeline-scroll {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      background: var(--track-bg);
+    }
+
+    .timeline-canvas-area {
+      position: relative;
+      min-width: 100%;
+    }
+
+    /* Time Ruler */
+    .ruler-row {
+      display: flex;
+      height: 26px;
+      background: #0d1017;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .track-header-spacer {
+      width: 155px;
+      flex-shrink: 0;
+      background: #0d1017;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      position: sticky;
+      left: 0;
+      z-index: 25;
+    }
+
+    .ruler-ticks {
+      position: relative;
+      flex: 1;
+      cursor: ew-resize;
+      user-select: none;
+    }
+
+    .tick-mark {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid #2d3545;
+      font-size: 0.67rem;
+      color: var(--muted);
+      padding-left: 3px;
+      padding-top: 2px;
+      font-family: monospace;
+    }
+
+    /* Tracks */
+    .track-row {
+      display: flex;
+      height: 54px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .track-label {
+      width: 155px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: sticky;
+      left: 0;
+      z-index: 15;
+    }
+
+    .track-label strong { font-size: 0.78rem; }
+    .track-label span { font-size: 0.68rem; color: var(--muted); }
+
+    .track-lane {
+      position: relative;
+      flex: 1;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px);
+    }
+
+    /* Timeline Clips */
+    .tl-clip {
+      position: absolute;
+      top: 5px;
+      height: 43px;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      cursor: grab;
+      border: 1px solid rgba(255,255,255,0.22);
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .tl-clip.selected {
+      outline: 2px solid #facc15;
+      z-index: 10;
+    }
+
+    .clip-video { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+    .clip-title { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+    .clip-proc  { background: linear-gradient(135deg, #047857, #059669); }
+    .clip-audio { background: linear-gradient(135deg, #b45309, #d97706); }
+
+    .tl-clip small {
+      font-size: 0.64rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    /* Red Playhead Line */
+    .playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--accent);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .playhead::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -6px;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 10px solid var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #111827;
+      border: 1px solid var(--emerald);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
+  <!-- Top Navigation -->
   <nav class="studio-nav">
-    <div class="brand">CORONA <span>CUT</span> // EDIT BAY</div>
+    <div class="brand">CORONA <span>CUT</span> // OPENSHOT NLE EDIT BAY <span style="font-size:0.72rem; color:#9ca3af;">v1.1.0</span></div>
     <div class="nav-links">
       <a href="./index.html">Forge Pipeline</a>
-      <a href="./edit-bay.html" class="active">Edit Bay</a>
+      <a href="./edit-bay.html" class="active">Edit Bay (NLE)</a>
       <a href="./studio-ad.html">Studio AD &amp; RBAC</a>
       <a href="./scene-vault.html">Scene Vault</a>
     </div>
+    <div class="rbac-pill" id="session-pill">Session: Studio Editor</div>
   </nav>
 
-  <main class="container">
-    <section class="session-bar">
-      <div>
-        <div style="font-size: 0.92rem;">Active Session: <strong id="session-user">Studio Editor (editor)</strong></div>
-        <div style="font-size: 0.78rem; color: var(--muted);" id="session-ou">OU=Post-Production Editors · Status: Enabled · DC=coronacut,DC=studio</div>
+  <!-- OpenShot 3-Pane Top Dock -->
+  <section class="top-dock">
+    <!-- Left Pane: Project Files Bin -->
+    <div class="pane">
+      <div class="pane-header">
+        <span>Project Files</span>
+        <span id="media-count">4 items</span>
       </div>
-      <div class="rbac-badge" id="rbac-badge">RBAC: FULL EDIT &amp; EXPORT</div>
-    </section>
-
-    <div class="grid">
-      <div class="card">
-        <h2>30-Second Showcase Reel Canvas &amp; Stitcher</h2>
-        <canvas id="preview-canvas" width="960" height="540"></canvas>
-
-        <div class="controls">
-          <button type="button" class="btn-primary" onclick="togglePlay()">▶ Play / Pause 30s Preview</button>
-          <select id="lut-select" onchange="drawFrame(currentTime)">
-            <option value="Teal & Orange Cinematic">LUT: Teal &amp; Orange Cinematic</option>
-            <option value="Rec.709 Clean">LUT: Rec.709 Clean</option>
-            <option value="Moody Noir">LUT: Moody Noir</option>
-            <option value="Vintage 16mm Film">LUT: Vintage 16mm Film</option>
-          </select>
-          <button type="button" class="btn-emerald" id="export-edl-btn" onclick="exportEDL()">Export EDL Cut Sheet</button>
+      <div class="pane-body">
+        <div class="bin-actions">
+          <input type="file" id="media-file-input" accept="video/*,image/*,audio/*" multiple hidden onchange="handleMediaImport(event)" />
+          <button type="button" class="btn-blue" onclick="document.getElementById('media-file-input').click()">+ Import Media</button>
+          <button type="button" onclick="addTitleAsset()">+ Title Card</button>
+          <button type="button" onclick="importForgeBlueprint()">Import Forge EDL</button>
         </div>
-
-        <div class="clip-list">
-          <div class="clip-row"><span><strong>00:00.0 – 00:07.5</strong> | Clip 01: Cyber Grid Opener</span><span>Hard Cut</span></div>
-          <div class="clip-row"><span><strong>00:07.5 – 00:15.0</strong> | Clip 02: Kinetic Wave B-Roll</span><span>Cross Dissolve</span></div>
-          <div class="clip-row"><span><strong>00:15.0 – 00:22.5</strong> | Clip 03: Neon Pulse Highlights</span><span>Whip Slide</span></div>
-          <div class="clip-row"><span><strong>00:22.5 – 00:30.0</strong> | Clip 04: Studio Outro Slate</span><span>Dip to Black</span></div>
-        </div>
-
-        <div class="handoff-box" id="forge-handoff-box">No active blueprint received from Forge Pipeline yet.</div>
-      </div>
-
-      <div class="card">
-        <h2>Edit Bay Focus Timer &amp; Cut Log</h2>
-        <input type="text" id="cut-name" style="width:100%;" placeholder="Enter Scene / Edit Cut Name (e.g., Intro Color Grade)" />
-        <div class="timer-display" id="cut-timer">25:00</div>
-        <div class="controls" style="justify-content:center;">
-          <button type="button" class="btn-primary" onclick="startCutTimer()">Start Cut</button>
-          <button type="button" onclick="pauseCutTimer()">Pause</button>
-          <button type="button" onclick="resetCutTimer()">Reset</button>
-          <button type="button" onclick="exportLogsCSV()">Export CSV Log</button>
-        </div>
-        <div id="cut-log-list" style="margin-top:14px; display:grid; gap:6px; font-size:0.8rem; color:var(--muted);"></div>
+        <div id="media-bin-list"></div>
       </div>
     </div>
-  </main>
+
+    <!-- Center Pane: Video Preview Monitor -->
+    <div class="pane">
+      <div class="pane-header">
+        <span>Video Preview Monitor (1280&times;720 &bull; 30fps)</span>
+        <span id="render-status">Ready</span>
+      </div>
+      <div class="monitor-wrap">
+        <canvas id="nle-canvas" width="1280" height="720"></canvas>
+      </div>
+      <div class="transport-bar">
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button type="button" onclick="seekTo(0)" title="Jump to Start">|&lt;</button>
+          <button type="button" onclick="stepFrame(-1)" title="Previous Frame">&lt;</button>
+          <button type="button" class="btn-primary" id="play-btn" onclick="togglePlay()">▶ Play</button>
+          <button type="button" onclick="stepFrame(1)" title="Next Frame">&gt;</button>
+          <button type="button" onclick="seekTo(getTimelineDuration())" title="Jump to End">&gt;|</button>
+        </div>
+        <div class="timecode-readout" id="tc-display">00:00:00.0 / 00:00:30.0</div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-emerald" id="export-edl-btn" onclick="exportEDL()">Export .EDL</button>
+          <button type="button" class="btn-primary" id="render-webm-btn" onclick="renderWebMVideo()">🎬 Export .WebM</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Pane: Clip Properties Inspector -->
+    <div class="pane">
+      <div class="pane-header">
+        <span>Clip Properties</span>
+        <span id="selected-clip-tag">None</span>
+      </div>
+      <div class="pane-body" id="inspector-body">
+        <div style="font-size:0.8rem; color:var(--muted);">
+          Click any clip on the timeline below to inspect or edit its Start Time, Duration, Overlay Text, Scale, Position, Opacity, Transition, or LUT Color Grade.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Multi-Track Timeline -->
+  <section class="timeline-dock">
+    <div class="timeline-toolbar">
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <strong style="font-size:0.8rem;">Timeline Tools:</strong>
+        <button type="button" onclick="splitSelectedAtPlayhead()" title="Razor Tool: Split selected clip at playhead">✂ Split at Playhead</button>
+        <button type="button" onclick="duplicateSelectedClip()">⧉ Duplicate</button>
+        <button type="button" onclick="deleteSelectedClip()" style="color:#fca5a5;">🗑 Delete Clip</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <label style="font-size:0.75rem; color:var(--muted);">Zoom:</label>
+        <input type="range" id="zoom-slider" min="20" max="90" value="36" oninput="setZoom(this.value)" style="width:110px;" />
+        <button type="button" onclick="resetTimelineSeed()">Reset Demo Project</button>
+      </div>
+    </div>
+
+    <div class="timeline-scroll" id="timeline-scroll">
+      <div class="timeline-canvas-area" id="timeline-area">
+        <!-- Time Ruler -->
+        <div class="ruler-row">
+          <div class="track-header-spacer">TIMELINE (30s+)</div>
+          <div class="ruler-ticks" id="ruler-ticks" onmousedown="scrubRuler(event)"></div>
+        </div>
+
+        <!-- Track 3: Titles & Lower Thirds -->
+        <div class="track-row" data-track="3">
+          <div class="track-label">
+            <strong>Track 3 &bull; Overlay</strong>
+            <span>Titles &amp; Lower-Thirds</span>
+          </div>
+          <div class="track-lane" id="lane-3" ondragover="event.preventDefault()" ondrop="dropOnTrack(event, 3)"></div>
+        </div>
+
+        <!-- Track 2: B-Roll & PIP Video -->
+        <div class="track-row" data-track="2">
+          <div class="track-label">
+            <strong>Track 2 &bull; Video</strong>
+            <span>B-Roll &amp; Picture-in-Pic</span>
+          </div>
+          <div class="track-lane" id="lane-2" ondragover="event.preventDefault()" ondrop="dropOnTrack(event, 2)"></div>
+        </div>
+
+        <!-- Track 1: Main Video & Audio -->
+        <div class="track-row" data-track="1">
+          <div class="track-label">
+            <strong>Track 1 &bull; Main</strong>
+            <span>Primary Video / Audio</span>
+          </div>
+          <div class="track-lane" id="lane-1" ondragover="event.preventDefault()" ondrop="dropOnTrack(event, 1)"></div>
+        </div>
+
+        <!-- Red Playhead -->
+        <div class="playhead" id="playhead" style="left: 155px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     const DEFAULT_SESSION = {
@@ -147,173 +559,694 @@
       username: "editor",
       studio: "CORONA CUT STUDIO",
       role: "GG-Senior-Editors",
-      ou: "OU=Post-Production Editors",
       status: "Enabled"
     };
 
     let session = { ...DEFAULT_SESSION };
+    let pxPerSec = 36;
+    let playheadTime = 0;
     let isPlaying = false;
-    let currentTime = 0;
     let rafId = null;
-    let lastTick = 0;
+    let lastTimestamp = 0;
+    let selectedClipId = null;
+    let draggedAssetId = null;
 
-    let cutSeconds = 25 * 60;
-    let cutTimer = null;
-    let cutLogs = JSON.parse(localStorage.getItem("coronaforge_cut_logs") || "[]");
+    // Media Bin Assets
+    let mediaAssets = [
+      { id: "m-grid", name: "Cyber Grid Opener (Procedural)", type: "proc", preset: "grid", duration: 7.5 },
+      { id: "m-wave", name: "Kinetic Wave B-Roll (Procedural)", type: "proc", preset: "wave", duration: 7.5 },
+      { id: "m-pulse", name: "Neon Pulse Highlights (Procedural)", type: "proc", preset: "pulse", duration: 7.5 },
+      { id: "m-outro", name: "Studio Outro Slate (Procedural)", type: "proc", preset: "outro", duration: 7.5 }
+    ];
 
-    function loadSessionAndHandoff() {
+    // Multi-Track Timeline Clips
+    let clips = [];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._id);
+      t._id = setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function initSession() {
       try {
         const raw = localStorage.getItem("coronacut_active_session");
         if (raw) session = { ...DEFAULT_SESSION, ...JSON.parse(raw) };
       } catch (e) {}
 
-      document.getElementById("session-user").textContent = `${session.name} (${session.username})`;
-      document.getElementById("session-ou").textContent = `${session.ou || "OU=Studio"} · Status: ${session.status} · DC=coronacut,DC=studio`;
-
       const canExport = session.status === "Enabled" && session.role !== "GG-Client-Reviewers";
-      document.getElementById("rbac-badge").textContent = canExport
-        ? `RBAC: ${session.role} (FULL EDIT & EXPORT)`
-        : `RBAC: ${session.role} (READ-ONLY REVIEW)`;
+      document.getElementById("session-pill").textContent =
+        `👤 ${session.name} (${session.username}) · ${session.role}`;
       document.getElementById("export-edl-btn").disabled = !canExport;
+      document.getElementById("render-webm-btn").disabled = !canExport;
+    }
 
-      try {
-        const handoffRaw = localStorage.getItem("coronaforge_handoff_blueprint");
-        if (handoffRaw) {
-          const h = JSON.parse(handoffRaw);
-          document.getElementById("forge-handoff-box").textContent =
-            `IMPORTED FROM FORGE PIPELINE (${h.title}):\n\n${h.blueprint}`;
-          if (h.lut) {
-            const sel = document.getElementById("lut-select");
-            for (const opt of sel.options) {
-              if (opt.value === h.lut) sel.value = h.lut;
-            }
-          }
+    function buildDefaultTimeline() {
+      const studioTitle = (session.studio || "CORONA CUT STUDIO").toUpperCase();
+      const editorTitle = (session.name || "STUDIO EDITOR").toUpperCase();
+      clips = [
+        {
+          id: "c-101", assetId: "m-grid", track: 1, start: 0, duration: 7.5,
+          name: "Clip 01: Cyber Grid Opener", type: "proc", preset: "grid",
+          lut: "Teal & Orange Cinematic", transition: "Fade In", opacity: 1, scale: 100, x: 0, y: 0, overlayText: ""
+        },
+        {
+          id: "c-102", assetId: "m-wave", track: 1, start: 7.5, duration: 7.5,
+          name: "Clip 02: Kinetic Wave B-Roll", type: "proc", preset: "wave",
+          lut: "Teal & Orange Cinematic", transition: "Cross Dissolve", opacity: 1, scale: 100, x: 0, y: 0, overlayText: ""
+        },
+        {
+          id: "c-103", assetId: "m-pulse", track: 1, start: 15.0, duration: 7.5,
+          name: "Clip 03: Neon Pulse Highlights", type: "proc", preset: "pulse",
+          lut: "Moody Noir", transition: "Cross Dissolve", opacity: 1, scale: 100, x: 0, y: 0, overlayText: ""
+        },
+        {
+          id: "c-104", assetId: "m-outro", track: 1, start: 22.5, duration: 7.5,
+          name: "Clip 04: Studio Outro Slate", type: "proc", preset: "outro",
+          lut: "Rec.709 Clean", transition: "Fade Out", opacity: 1, scale: 100, x: 0, y: 0, overlayText: ""
+        },
+        {
+          id: "c-201", assetId: "title-1", track: 3, start: 1.0, duration: 6.0,
+          name: "Lower-Third: Studio & Editor", type: "title", preset: "lower-third",
+          lut: "Rec.709 Clean", transition: "Fade In", opacity: 0.95, scale: 100, x: 0, y: 0,
+          overlayText: `${studioTitle} // ${editorTitle}`
         }
+      ];
+      selectedClipId = "c-101";
+    }
+
+    function loadSavedTimeline() {
+      const saved = localStorage.getItem("coronaforge_nle_clips_v1");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length) {
+            clips = parsed;
+            selectedClipId = clips[0].id;
+            return;
+          }
+        } catch (e) {}
+      }
+      buildDefaultTimeline();
+    }
+
+    function persistTimeline() {
+      const serializable = clips.filter(c => !c.isLocalBlob);
+      localStorage.setItem("coronaforge_nle_clips_v1", JSON.stringify(serializable));
+    }
+
+    function resetTimelineSeed() {
+      localStorage.removeItem("coronaforge_nle_clips_v1");
+      buildDefaultTimeline();
+      persistTimeline();
+      renderTimeline();
+      renderInspector();
+      renderFrame(playheadTime);
+      showToast("Reset timeline to 30s multi-track showcase.");
+    }
+
+    // Media Bin Import (Real Local Video, Image, Audio)
+    function handleMediaImport(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        const isVideo = file.type.startsWith("video/");
+        const isImage = file.type.startsWith("image/");
+        const isAudio = file.type.startsWith("audio/");
+        const assetId = "m-" + Math.random().toString(36).slice(2, 8);
+
+        if (isVideo) {
+          const vid = document.createElement("video");
+          vid.src = url;
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.preload = "auto";
+          vid.onloadedmetadata = () => {
+            const dur = Math.max(2, Math.min(30, vid.duration || 6));
+            mediaAssets.unshift({
+              id: assetId, name: file.name, type: "video", url, videoEl: vid, duration: Number(dur.toFixed(1)), isLocalBlob: true
+            });
+            renderMediaBin();
+          };
+        } else if (isImage) {
+          const img = new Image();
+          img.src = url;
+          img.onload = () => {
+            mediaAssets.unshift({
+              id: assetId, name: file.name, type: "image", url, imageEl: img, duration: 5.0, isLocalBlob: true
+            });
+            renderMediaBin();
+          };
+        } else if (isAudio) {
+          mediaAssets.unshift({
+            id: assetId, name: file.name, type: "audio", url, duration: 10.0, isLocalBlob: true
+          });
+          renderMediaBin();
+        }
+      });
+
+      event.target.value = "";
+      showToast(`Imported ${files.length} local media file(s) into Project Files.`);
+    }
+
+    function addTitleAsset() {
+      const titleText = prompt("Enter Title / Lower-Third Overlay Text:", `${(session.studio || "CORONA CUT").toUpperCase()} // SCENE TITLE`);
+      if (!titleText) return;
+      const assetId = "t-" + Math.random().toString(36).slice(2, 7);
+      mediaAssets.unshift({
+        id: assetId, name: `Title: ${titleText}`, type: "title", preset: "lower-third", overlayText: titleText, duration: 5.0
+      });
+      renderMediaBin();
+      addAssetToTrack(assetId, 3);
+    }
+
+    function importForgeBlueprint() {
+      const raw = localStorage.getItem("coronaforge_handoff_blueprint");
+      if (!raw) {
+        showToast("No active blueprint found from Forge Pipeline.");
+        return;
+      }
+      try {
+        const bp = JSON.parse(raw);
+        clips.forEach(c => {
+          if (c.track === 1 && bp.lut) c.lut = bp.lut;
+        });
+        const titleClip = clips.find(c => c.track === 3);
+        if (titleClip && bp.title) titleClip.overlayText = bp.title.toUpperCase();
+        persistTimeline();
+        renderTimeline();
+        renderInspector();
+        renderFrame(playheadTime);
+        showToast(`Applied Forge Blueprint "${bp.title}" (${bp.lut}).`);
       } catch (e) {}
     }
 
-    function drawFrame(t) {
-      const canvas = document.getElementById("preview-canvas");
-      const ctx = canvas.getContext("2d");
-      const lut = document.getElementById("lut-select").value;
-
-      const bgMap = {
-        "Teal & Orange Cinematic": ["#071b24", "#1b2836"],
-        "Rec.709 Clean": ["#11151c", "#1f2937"],
-        "Moody Noir": ["#09090b", "#18181b"],
-        "Vintage 16mm Film": ["#1f1812", "#2d241b"]
-      };
-      const [c1, c2] = bgMap[lut] || bgMap["Teal & Orange Cinematic"];
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, c1);
-      grad.addColorStop(1, c2);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(480, 270, 70 + Math.sin(t * 3) * 20, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = "#38bdf8";
-      ctx.font = "bold 18px monospace";
-      ctx.fillText(`TC 00:00:${t.toFixed(1).padStart(4, "0")} / 00:30.0  |  LUT: ${lut.toUpperCase()}`, 36, 44);
-
-      ctx.fillStyle = "rgba(11, 13, 16, 0.85)";
-      ctx.fillRect(36, 430, 560, 64);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(36, 430, 6, 64);
-      ctx.fillStyle = "#f3f4f6";
-      ctx.font = "bold 22px sans-serif";
-      ctx.fillText(`${(session.studio || "CORONA CUT STUDIO").toUpperCase()} // ${session.name.toUpperCase()}`, 56, 469);
+    function renderMediaBin() {
+      const list = document.getElementById("media-bin-list");
+      document.getElementById("media-count").textContent = `${mediaAssets.length} items`;
+      list.innerHTML = mediaAssets.map(a => {
+        const badgeCls = a.type === "video" || a.type === "image" ? "badge-video" : (a.type === "title" ? "badge-title" : (a.type === "audio" ? "badge-audio" : "badge-proc"));
+        return `
+          <div class="media-item" draggable="true" ondragstart="draggedAssetId='${a.id}'">
+            <div style="overflow:hidden;">
+              <div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;" title="${a.name}">${a.name}</div>
+              <div style="margin-top:2px;">
+                <span class="media-badge ${badgeCls}">${a.type}</span>
+                <span style="font-size:0.7rem; color:var(--muted); margin-left:4px;">${a.duration}s</span>
+              </div>
+            </div>
+            <button type="button" onclick="addAssetToTrack('${a.id}', ${a.type === 'title' ? 3 : 1})" title="Add to Timeline">+ Track</button>
+          </div>
+        `;
+      }).join("");
     }
 
+    function addAssetToTrack(assetId, trackNum) {
+      const asset = mediaAssets.find(a => a.id === assetId);
+      if (!asset) return;
+      const trackClips = clips.filter(c => c.track === trackNum);
+      const endPos = trackClips.reduce((max, c) => Math.max(max, c.start + c.duration), 0);
+
+      const newClip = {
+        id: "c-" + Math.random().toString(36).slice(2, 7),
+        assetId: asset.id,
+        track: trackNum,
+        start: Number(endPos.toFixed(1)),
+        duration: asset.duration,
+        name: asset.name,
+        type: asset.type,
+        preset: asset.preset || "grid",
+        videoEl: asset.videoEl || null,
+        imageEl: asset.imageEl || null,
+        isLocalBlob: !!asset.isLocalBlob,
+        lut: "Teal & Orange Cinematic",
+        transition: "Cross Dissolve",
+        opacity: 1,
+        scale: 100,
+        x: 0,
+        y: 0,
+        overlayText: asset.overlayText || asset.name
+      };
+
+      clips.push(newClip);
+      selectedClipId = newClip.id;
+      persistTimeline();
+      renderTimeline();
+      renderInspector();
+      renderFrame(playheadTime);
+      showToast(`Added "${asset.name}" to Track ${trackNum}.`);
+    }
+
+    function dropOnTrack(event, trackNum) {
+      event.preventDefault();
+      if (!draggedAssetId) return;
+      addAssetToTrack(draggedAssetId, trackNum);
+      draggedAssetId = null;
+    }
+
+    // Timeline Rendering & Interaction
+    function getTimelineDuration() {
+      const maxEnd = clips.reduce((m, c) => Math.max(m, c.start + c.duration), 30);
+      return Math.max(30, Math.ceil(maxEnd));
+    }
+
+    function setZoom(val) {
+      pxPerSec = Number(val);
+      renderTimeline();
+    }
+
+    function renderTimeline() {
+      const totalSec = getTimelineDuration();
+      const laneWidth = totalSec * pxPerSec;
+      const area = document.getElementById("timeline-area");
+      area.style.width = `${155 + laneWidth + 60}px`;
+
+      // Render Ruler Ticks
+      const ruler = document.getElementById("ruler-ticks");
+      let ticksHtml = "";
+      for (let s = 0; s <= totalSec; s += 2) {
+        ticksHtml += `<div class="tick-mark" style="left:${s * pxPerSec}px;">00:${String(s).padStart(2, "0")}</div>`;
+      }
+      ruler.innerHTML = ticksHtml;
+
+      // Render Clips per Track
+      [1, 2, 3].forEach(trackNum => {
+        const lane = document.getElementById(`lane-${trackNum}`);
+        lane.style.backgroundSize = `${pxPerSec}px 100%`;
+        const trackClips = clips.filter(c => c.track === trackNum);
+        lane.innerHTML = trackClips.map(c => {
+          const cls = c.type === "title" ? "clip-title" : (c.type === "proc" ? "clip-proc" : (c.type === "audio" ? "clip-audio" : "clip-video"));
+          const sel = c.id === selectedClipId ? "selected" : "";
+          return `
+            <div class="tl-clip ${cls} ${sel}"
+                 style="left:${c.start * pxPerSec}px; width:${Math.max(24, c.duration * pxPerSec)}px;"
+                 onmousedown="startClipDrag(event, '${c.id}')">
+              <div>${c.name}</div>
+              <small>${c.start.toFixed(1)}s – ${(c.start + c.duration).toFixed(1)}s (${c.transition})</small>
+            </div>
+          `;
+        }).join("");
+      });
+
+      updatePlayheadUI();
+    }
+
+    function startClipDrag(event, clipId) {
+      event.stopPropagation();
+      selectedClipId = clipId;
+      renderTimeline();
+      renderInspector();
+
+      const clip = clips.find(c => c.id === clipId);
+      if (!clip) return;
+      const startX = event.clientX;
+      const origStart = clip.start;
+
+      const onMove = (e) => {
+        const dx = e.clientX - startX;
+        const deltaSec = dx / pxPerSec;
+        clip.start = Math.max(0, Number((origStart + deltaSec).toFixed(1)));
+        renderTimeline();
+        renderFrame(playheadTime);
+      };
+
+      const onUp = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        persistTimeline();
+        renderInspector();
+      };
+
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    }
+
+    function scrubRuler(event) {
+      const ruler = document.getElementById("ruler-ticks");
+      const updateFromEvent = (e) => {
+        const rect = ruler.getBoundingClientRect();
+        const x = Math.max(0, e.clientX - rect.left);
+        seekTo(Number((x / pxPerSec).toFixed(2)));
+      };
+      updateFromEvent(event);
+
+      const onMove = (e) => updateFromEvent(e);
+      const onUp = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+      };
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    }
+
+    function updatePlayheadUI() {
+      document.getElementById("playhead").style.left = `${155 + playheadTime * pxPerSec}px`;
+      const total = getTimelineDuration();
+      document.getElementById("tc-display").textContent =
+        `${formatTC(playheadTime)} / ${formatTC(total)}`;
+    }
+
+    function formatTC(sec) {
+      const mins = Math.floor(sec / 60);
+      const rem = (sec % 60).toFixed(1).padStart(4, "0");
+      return `00:${String(mins).padStart(2, "0")}:${rem}`;
+    }
+
+    function seekTo(sec) {
+      playheadTime = Math.max(0, Math.min(getTimelineDuration(), sec));
+      updatePlayheadUI();
+      renderFrame(playheadTime);
+    }
+
+    function stepFrame(dir) {
+      seekTo(Number((playheadTime + dir * 0.1).toFixed(1)));
+    }
+
+    // OpenShot Razor / Split Tool
+    function splitSelectedAtPlayhead() {
+      const clip = clips.find(c => c.id === selectedClipId);
+      if (!clip) {
+        showToast("Select a clip on the timeline first.");
+        return;
+      }
+      if (playheadTime <= clip.start + 0.2 || playheadTime >= clip.start + clip.duration - 0.2) {
+        showToast("Move the red playhead inside the selected clip to split it.");
+        return;
+      }
+
+      const firstDur = Number((playheadTime - clip.start).toFixed(1));
+      const secondDur = Number((clip.duration - firstDur).toFixed(1));
+
+      const rightClip = {
+        ...clip,
+        id: "c-" + Math.random().toString(36).slice(2, 7),
+        name: clip.name + " (Part 2)",
+        start: Number(playheadTime.toFixed(1)),
+        duration: secondDur
+      };
+
+      clip.duration = firstDur;
+      clips.push(rightClip);
+      selectedClipId = rightClip.id;
+      persistTimeline();
+      renderTimeline();
+      renderInspector();
+      showToast("Split clip at playhead (Razor Tool).");
+    }
+
+    function duplicateSelectedClip() {
+      const clip = clips.find(c => c.id === selectedClipId);
+      if (!clip) return;
+      const copy = {
+        ...clip,
+        id: "c-" + Math.random().toString(36).slice(2, 7),
+        name: clip.name + " (Copy)",
+        start: Number((clip.start + clip.duration).toFixed(1))
+      };
+      clips.push(copy);
+      selectedClipId = copy.id;
+      persistTimeline();
+      renderTimeline();
+      renderInspector();
+    }
+
+    function deleteSelectedClip() {
+      if (!selectedClipId) return;
+      clips = clips.filter(c => c.id !== selectedClipId);
+      selectedClipId = clips[0] ? clips[0].id : null;
+      persistTimeline();
+      renderTimeline();
+      renderInspector();
+      renderFrame(playheadTime);
+    }
+
+    // Clip Properties Inspector
+    function renderInspector() {
+      const box = document.getElementById("inspector-body");
+      const tag = document.getElementById("selected-clip-tag");
+      const clip = clips.find(c => c.id === selectedClipId);
+
+      if (!clip) {
+        tag.textContent = "None";
+        box.innerHTML = `<div style="font-size:0.8rem; color:var(--muted);">Select a clip on any timeline track to edit properties.</div>`;
+        return;
+      }
+
+      tag.textContent = `Track ${clip.track}`;
+      box.innerHTML = `
+        <div class="prop-group">
+          <label>Clip Label</label>
+          <input type="text" value="${clip.name}" oninput="updateClipProp('name', this.value)" />
+        </div>
+        ${clip.type === "title" ? `
+        <div class="prop-group">
+          <label>Lower-Third / Title Text</label>
+          <input type="text" value="${clip.overlayText || ""}" oninput="updateClipProp('overlayText', this.value)" />
+        </div>` : ""}
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <div class="prop-group">
+            <label>Start (sec)</label>
+            <input type="number" step="0.5" min="0" value="${clip.start}" oninput="updateClipProp('start', Math.max(0, Number(this.value)))" />
+          </div>
+          <div class="prop-group">
+            <label>Duration (sec)</label>
+            <input type="number" step="0.5" min="0.5" value="${clip.duration}" oninput="updateClipProp('duration', Math.max(0.5, Number(this.value)))" />
+          </div>
+        </div>
+        <div class="prop-group">
+          <label>Transition</label>
+          <select onchange="updateClipProp('transition', this.value)">
+            ${["Hard Cut", "Fade In", "Cross Dissolve", "Fade Out"].map(tr =>
+              `<option value="${tr}" ${clip.transition === tr ? "selected" : ""}>${tr}</option>`
+            ).join("")}
+          </select>
+        </div>
+        <div class="prop-group">
+          <label>Color LUT Grade</label>
+          <select onchange="updateClipProp('lut', this.value)">
+            ${["Teal & Orange Cinematic", "Rec.709 Clean", "Moody Noir", "Vintage 16mm Film"].map(l =>
+              `<option value="${l}" ${clip.lut === l ? "selected" : ""}>${l}</option>`
+            ).join("")}
+          </select>
+        </div>
+        <div class="prop-group">
+          <label><span>Scale</span><span>${clip.scale}%</span></label>
+          <input type="range" min="30" max="150" value="${clip.scale}" oninput="updateClipProp('scale', Number(this.value)); renderInspector();" />
+        </div>
+        <div class="prop-group">
+          <label><span>Opacity</span><span>${Math.round(clip.opacity * 100)}%</span></label>
+          <input type="range" min="10" max="100" value="${Math.round(clip.opacity * 100)}" oninput="updateClipProp('opacity', Number(this.value)/100); renderInspector();" />
+        </div>
+      `;
+    }
+
+    function updateClipProp(key, val) {
+      const clip = clips.find(c => c.id === selectedClipId);
+      if (!clip) return;
+      clip[key] = val;
+      persistTimeline();
+      renderTimeline();
+      renderFrame(playheadTime);
+    }
+
+    // Real-Time Multi-Track Canvas Compositor (Track 1 -> Track 2 -> Track 3)
+    function renderFrame(t) {
+      const canvas = document.getElementById("nle-canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#05070a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      [1, 2, 3].forEach(trackNum => {
+        const active = clips.find(c => c.track === trackNum && t >= c.start && t <= c.start + c.duration);
+        if (!active) return;
+
+        const localT = t - active.start;
+        let alpha = active.opacity ?? 1;
+        if (active.transition === "Fade In" || active.transition === "Cross Dissolve") {
+          if (localT < 0.8) alpha *= (localT / 0.8);
+        }
+        if (active.transition === "Fade Out" && (active.duration - localT) < 0.8) {
+          alpha *= Math.max(0, (active.duration - localT) / 0.8);
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+        const scaleFactor = (active.scale || 100) / 100;
+        const w = canvas.width * scaleFactor;
+        const h = canvas.height * scaleFactor;
+        const dx = (canvas.width - w) / 2 + (active.x || 0);
+        const dy = (canvas.height - h) / 2 + (active.y || 0);
+
+        // Apply LUT filter approximation
+        const filterMap = {
+          "Teal & Orange Cinematic": "contrast(1.12) saturate(1.25)",
+          "Rec.709 Clean": "none",
+          "Moody Noir": "grayscale(0.85) contrast(1.3)",
+          "Vintage 16mm Film": "sepia(0.35) contrast(1.08)"
+        };
+        ctx.filter = filterMap[active.lut] || "none";
+
+        if (active.type === "video" && active.videoEl && active.videoEl.readyState >= 2) {
+          if (Math.abs(active.videoEl.currentTime - localT) > 0.25) {
+            active.videoEl.currentTime = localT % (active.videoEl.duration || 10);
+          }
+          ctx.drawImage(active.videoEl, dx, dy, w, h);
+        } else if (active.type === "image" && active.imageEl) {
+          ctx.drawImage(active.imageEl, dx, dy, w, h);
+        } else if (active.type === "proc") {
+          drawProceduralLayer(ctx, active.preset, t, dx, dy, w, h);
+        } else if (active.type === "title") {
+          ctx.filter = "none";
+          const barW = 780 * scaleFactor;
+          const barH = 82 * scaleFactor;
+          const bx = 56 + (active.x || 0);
+          const by = canvas.height - 135 + (active.y || 0);
+          ctx.fillStyle = "rgba(11, 13, 18, 0.88)";
+          ctx.fillRect(bx, by, barW, barH);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(bx, by, 8, barH);
+          ctx.fillStyle = "#f3f4f6";
+          ctx.font = `bold ${Math.round(28 * scaleFactor)}px sans-serif`;
+          ctx.fillText(active.overlayText || active.name, bx + 26, by + barH * 0.63);
+        }
+
+        ctx.restore();
+      });
+
+      // Subtle Broadcast Timecode Overlay
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.fillRect(24, 20, 250, 32);
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 16px monospace";
+      ctx.fillText(`NLE TC ${formatTC(t)}`, 36, 41);
+    }
+
+    function drawProceduralLayer(ctx, preset, t, dx, dy, w, h) {
+      const grad = ctx.createLinearGradient(dx, dy, dx + w, dy + h);
+      if (preset === "grid") {
+        grad.addColorStop(0, "#081c28");
+        grad.addColorStop(1, "#1e293b");
+      } else if (preset === "wave") {
+        grad.addColorStop(0, "#0f172a");
+        grad.addColorStop(1, "#1d4ed8");
+      } else if (preset === "pulse") {
+        grad.addColorStop(0, "#18181b");
+        grad.addColorStop(1, "#7f1d1d");
+      } else {
+        grad.addColorStop(0, "#090d16");
+        grad.addColorStop(1, "#111827");
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(dx, dy, w, h);
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(dx + w / 2, dy + h / 2, 95 + Math.sin(t * 3.5) * 28, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Playback Loop
     function togglePlay() {
       isPlaying = !isPlaying;
+      document.getElementById("play-btn").textContent = isPlaying ? "⏸ Pause" : "▶ Play";
       if (isPlaying) {
-        lastTick = performance.now();
-        const step = (now) => {
+        lastTimestamp = performance.now();
+        const loop = (now) => {
           if (!isPlaying) return;
-          currentTime += (now - lastTick) / 1000;
-          lastTick = now;
-          if (currentTime >= 30) currentTime = 0;
-          drawFrame(currentTime);
-          rafId = requestAnimationFrame(step);
+          const dt = (now - lastTimestamp) / 1000;
+          lastTimestamp = now;
+          playheadTime += dt;
+          if (playheadTime >= getTimelineDuration()) {
+            playheadTime = 0;
+          }
+          updatePlayheadUI();
+          renderFrame(playheadTime);
+          rafId = requestAnimationFrame(loop);
         };
-        rafId = requestAnimationFrame(step);
+        rafId = requestAnimationFrame(loop);
       } else if (rafId) {
         cancelAnimationFrame(rafId);
       }
     }
 
-    function exportEDL() {
-      const edl = [
-        `TITLE: ${(session.studio || "CORONA CUT STUDIO")} 30S MASTER`,
-        `EDITOR: ${session.name} (${session.username})`,
-        `LUT: ${document.getElementById("lut-select").value}`,
-        `001  AX       V     C        00:00:00:00 00:00:07:15 00:00:00:00 00:00:07:15`,
-        `002  AX       V     D    015 00:00:07:15 00:00:15:00 00:00:07:15 00:00:15:00`,
-        `003  AX       V     W001 015 00:00:15:00 00:00:22:15 00:00:15:00 00:00:22:15`,
-        `004  AX       V     C        00:00:22:15 00:00:30:00 00:00:22:15 00:00:30:00`
-      ].join("\n");
-      const blob = new Blob([edl], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "corona-cut-30s-master.edl";
-      a.click();
-    }
+    // Real .WebM Video Export via MediaRecorder
+    function renderWebMVideo() {
+      const canvas = document.getElementById("nle-canvas");
+      if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+        showToast("MediaRecorder is not supported in this browser.");
+        return;
+      }
 
-    function updateCutDisplay() {
-      const m = String(Math.floor(cutSeconds / 60)).padStart(2, "0");
-      const s = String(cutSeconds % 60).padStart(2, "0");
-      document.getElementById("cut-timer").textContent = `${m}:${s}`;
-    }
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+      const chunks = [];
 
-    function startCutTimer() {
-      if (cutTimer) return;
-      cutTimer = setInterval(() => {
-        if (cutSeconds > 0) {
-          cutSeconds--;
-          updateCutDisplay();
-        } else {
-          clearInterval(cutTimer);
-          cutTimer = null;
-          cutLogs.unshift({
-            scene: document.getElementById("cut-name").value.trim() || "Timeline Assembly",
-            minutes: 25,
-            editor: session.username,
-            at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          });
-          localStorage.setItem("coronaforge_cut_logs", JSON.stringify(cutLogs));
-          cutSeconds = 25 * 60;
-          updateCutDisplay();
-          renderCutLogs();
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `corona-cut-nle-export-${new Date().toISOString().slice(0, 10)}.webm`;
+        a.click();
+        document.getElementById("render-status").textContent = "Export Complete";
+        showToast("Rendered & downloaded .WebM video file!");
+      };
+
+      isPlaying = false;
+      document.getElementById("play-btn").textContent = "▶ Play";
+      seekTo(0);
+      document.getElementById("render-status").textContent = "Rendering .WebM...";
+      recorder.start();
+
+      const total = getTimelineDuration();
+      let renderT = 0;
+      const stepMs = 33;
+      const renderTimer = setInterval(() => {
+        renderT += 0.033;
+        seekTo(renderT);
+        if (renderT >= total) {
+          clearInterval(renderTimer);
+          recorder.stop();
         }
-      }, 1000);
+      }, stepMs);
     }
 
-    function pauseCutTimer() { clearInterval(cutTimer); cutTimer = null; }
-    function resetCutTimer() { pauseCutTimer(); cutSeconds = 25 * 60; updateCutDisplay(); }
-
-    function renderCutLogs() {
-      const el = document.getElementById("cut-log-list");
-      el.innerHTML = cutLogs.length
-        ? cutLogs.slice(0, 6).map(l => `<div>• <strong>${l.minutes}m</strong> — ${l.scene} (${l.editor} @ ${l.at})</div>`).join("")
-        : "<div>No cut sessions logged yet.</div>";
-    }
-
-    function exportLogsCSV() {
-      const rows = ["Scene,Minutes,Editor,Time", ...cutLogs.map(l => `"${l.scene}",${l.minutes},${l.editor},${l.at}`)];
+    function exportEDL() {
+      const lines = [
+        `TITLE: ${(session.studio || "CORONA CUT STUDIO")} MULTI-TRACK NLE`,
+        `EDITOR: ${session.name} (${session.username})`,
+        ...clips.map((c, idx) =>
+          `${String(idx + 1).padStart(3, "0")}  TRK${c.track}     V     C        ${formatTC(c.start)} ${formatTC(c.start + c.duration)} | ${c.name} [${c.lut}]`
+        )
+      ];
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
-      a.download = "corona-cut-logs.csv";
+      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain" }));
+      a.download = "corona-cut-nle-master.edl";
       a.click();
+      showToast("Exported multi-track .EDL cut sheet.");
     }
 
-    loadSessionAndHandoff();
-    drawFrame(0);
-    renderCutLogs();
+    // Keyboard Shortcut: Spacebar Play/Pause
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    // Boot
+    initSession();
+    loadSavedTimeline();
+    renderMediaBin();
+    renderTimeline();
+    renderInspector();
+    renderFrame(0);
   </script>
 </body>
 </html>
