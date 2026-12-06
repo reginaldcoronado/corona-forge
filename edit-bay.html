@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA CUT v1.2.0 // OpenShot-Style Multi-Track NLE &amp; VLC Media Deck</title>
+  <title>CORONA CUT v1.2.0 // OpenShot-Style Multi-Track NLE &amp; VLC Creative Deck</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -99,13 +99,13 @@
     /* OpenShot 3-Pane Top Dock */
     .nle-top-dock {
       display: grid;
-      grid-template-columns: 290px 1fr 310px;
+      grid-template-columns: 295px 1fr 330px;
       gap: 10px;
       padding: 10px;
       flex: 1;
     }
 
-    @media (max-width: 1120px) {
+    @media (max-width: 1140px) {
       .nle-top-dock { grid-template-columns: 1fr; }
     }
 
@@ -122,10 +122,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 12px;
+      padding: 8px 12px;
       background: var(--panel-alt);
       border-bottom: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -150,6 +150,11 @@
       font-family: inherit;
     }
 
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--blue);
+    }
+
     button { cursor: pointer; transition: 0.12s ease; }
     button:hover:not(:disabled) { border-color: var(--blue); background: #242b3a; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -158,7 +163,7 @@
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-emerald { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
     .btn-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
-    .btn-active { background: var(--blue) !important; border-color: var(--blue) !important; color: #fff !important; }
+    .btn-purple { background: rgba(139, 92, 246, 0.18); color: #ddd6fe; border-color: rgba(139, 92, 246, 0.45); }
 
     /* Left Pane: Project Files Bin */
     .bin-actions {
@@ -171,7 +176,7 @@
     .asset-list {
       display: grid;
       gap: 6px;
-      max-height: 290px;
+      max-height: 295px;
       overflow-y: auto;
     }
 
@@ -253,16 +258,35 @@
       border: 1px solid var(--border);
     }
 
-    /* Right Pane: Clip Properties Inspector */
+    /* Right Pane Tabs & Inspector */
+    .inspector-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .itab-btn {
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      border-radius: 5px;
+      background: #11151d;
+      color: var(--muted);
+    }
+
+    .itab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
     .prop-grid {
       display: grid;
-      gap: 9px;
-      font-size: 0.8rem;
+      gap: 8px;
+      font-size: 0.79rem;
     }
 
     .prop-row {
       display: grid;
-      grid-template-columns: 105px 1fr;
+      grid-template-columns: 102px 1fr;
       align-items: center;
       gap: 8px;
     }
@@ -274,6 +298,51 @@
 
     .prop-row input, .prop-row select {
       width: 100%;
+    }
+
+    .slider-val-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slider-val-wrap input[type="range"] {
+      flex: 1;
+    }
+
+    .val-pill {
+      font-family: monospace;
+      font-size: 0.74rem;
+      min-width: 44px;
+      text-align: right;
+      color: #93c5fd;
+    }
+
+    .fx-section-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fcd34d;
+      margin-top: 4px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .vu-meter-track {
+      height: 8px;
+      background: #090c10;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .vu-meter-fill {
+      height: 100%;
+      width: 15%;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 75%, #ef4444 100%);
+      transition: width 0.08s linear;
     }
 
     /* Bottom Multi-Track Timeline */
@@ -499,10 +568,19 @@
       <div class="pane-body">
         <div class="bin-actions">
           <button type="button" class="btn-primary" onclick="document.getElementById('media-file-input').click()">+ Import Media</button>
-          <button type="button" onclick="addProceduralAsset()">+ B-Roll / Title</button>
+          <button type="button" onclick="addProceduralAsset()">+ Title Card</button>
+          <button type="button" class="btn-purple" onclick="document.getElementById('srt-file-input').click()">+ Import .SRT</button>
+          <button type="button" onclick="loadSampleSRT()" title="Load sample timed captions">Sample .SRT</button>
           <button type="button" class="btn-emerald" style="grid-column: span 2;" onclick="importForgeBlueprint()">↓ Pull Forge Blueprint</button>
         </div>
         <input type="file" id="media-file-input" accept="video/*,audio/*,image/*" multiple style="display:none;" onchange="handleFileImport(event)" />
+        <input type="file" id="srt-file-input" accept=".srt,.vtt,text/plain" style="display:none;" onchange="handleSRTImport(event)" />
+
+        <div id="srt-status-bar" style="font-size:0.74rem; color:#c4b5fd; background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.3); border-radius:6px; padding:6px 8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+          <span id="srt-status-text">Captions: 0 cues loaded</span>
+          <button type="button" style="padding:2px 6px; font-size:0.7rem;" onclick="clearSubtitles()">Clear</button>
+        </div>
+
         <div class="asset-list" id="asset-list"></div>
       </div>
     </div>
@@ -545,21 +623,31 @@
           <div class="tc-readout" id="tc-hud">00:00:00:00</div>
         </div>
 
-        <div style="display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:10px;">
-          <button type="button" id="export-edl-btn" onclick="exportEDL()">Export .EDL</button>
-          <button type="button" class="btn-emerald" id="export-webm-btn" onclick="renderWebM()">Render .WebM Video</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--muted); cursor:pointer;">
+            <input type="checkbox" id="burn-srt-toggle" checked onchange="drawCompositeFrame()" />
+            Burn-In .SRT Subtitles
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="export-edl-btn" onclick="exportEDL()">Export .EDL</button>
+            <button type="button" class="btn-emerald" id="export-webm-btn" onclick="renderWebM()">Render .WebM Video</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Right Pane: Clip Properties Inspector -->
+    <!-- Right Pane: Clip Properties & VLC FX/Audio Inspector -->
     <div class="dock-pane">
       <div class="pane-header">
-        <span>3. Clip Properties</span>
-        <span id="selected-clip-id" style="color:#93c5fd;">None</span>
+        <span>3. Inspector</span>
+        <div class="inspector-tabs">
+          <button type="button" class="itab-btn active" id="tab-clip-btn" onclick="switchInspectorTab('clip')">Clip</button>
+          <button type="button" class="itab-btn" id="tab-vlc-btn" onclick="switchInspectorTab('vlc')">VLC FX &amp; Audio</button>
+        </div>
       </div>
       <div class="pane-body">
-        <div class="prop-grid" id="inspector-form">
+        <!-- Tab 1: Per-Clip Properties -->
+        <div class="prop-grid" id="inspector-clip-panel">
           <div class="prop-row">
             <label for="prop-label">Clip Label</label>
             <input type="text" id="prop-label" oninput="updateSelectedClip('label', this.value)" />
@@ -603,6 +691,75 @@
             <input type="number" id="prop-opacity" min="10" max="100" step="5" oninput="updateSelectedClip('opacity', parseFloat(this.value) || 100)" />
           </div>
         </div>
+
+        <!-- Tab 2: VLC Live Image Filters & 200% Web Audio EQ -->
+        <div class="prop-grid" id="inspector-vlc-panel" style="display:none;">
+          <div class="fx-section-title">VLC Video Effects (Live Canvas Grade)</div>
+
+          <div class="prop-row">
+            <label for="fx-brightness">Brightness</label>
+            <div class="slider-val-wrap">
+              <input type="range" id="fx-brightness" min="50" max="150" value="100" oninput="updateVlcFx('brightness', this.value)" />
+              <span class="val-pill" id="val-brightness">100%</span>
+            </div>
+          </div>
+
+          <div class="prop-row">
+            <label for="fx-contrast">Contrast</label>
+            <div class="slider-val-wrap">
+              <input type="range" id="fx-contrast" min="50" max="180" value="100" oninput="updateVlcFx('contrast', this.value)" />
+              <span class="val-pill" id="val-contrast">100%</span>
+            </div>
+          </div>
+
+          <div class="prop-row">
+            <label for="fx-saturation">Saturation</label>
+            <div class="slider-val-wrap">
+              <input type="range" id="fx-saturation" min="0" max="200" value="100" oninput="updateVlcFx('saturation', this.value)" />
+              <span class="val-pill" id="val-saturation">100%</span>
+            </div>
+          </div>
+
+          <div class="prop-row">
+            <label for="fx-vignette">Vignette</label>
+            <div class="slider-val-wrap">
+              <input type="range" id="fx-vignette" min="0" max="80" value="0" oninput="updateVlcFx('vignette', this.value)" />
+              <span class="val-pill" id="val-vignette">0%</span>
+            </div>
+          </div>
+
+          <div class="fx-section-title" style="margin-top:6px;">VLC 200% Web Audio Gain &amp; 3-Band EQ</div>
+
+          <div class="prop-row">
+            <label for="audio-gain">Master Gain</label>
+            <div class="slider-val-wrap">
+              <input type="range" id="audio-gain" min="0" max="200" value="100" oninput="updateAudioGain(this.value)" />
+              <span class="val-pill" id="val-gain" style="color:#6ee7b7;">100%</span>
+            </div>
+          </div>
+
+          <div class="prop-row">
+            <label for="eq-preset">EQ Preset</label>
+            <select id="eq-preset" onchange="applyEqPreset(this.value)">
+              <option value="flat">Flat Studio Reference</option>
+              <option value="voice">Voice Clarity (+4dB Mid)</option>
+              <option value="bass">Bass Boost (+6dB Low)</option>
+              <option value="cinema">Cinema Punch (Smile Curve)</option>
+            </select>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted);">
+              <span>Live Output Level</span>
+              <span id="audio-db-label">0.0 dB</span>
+            </div>
+            <div class="vu-meter-track">
+              <div class="vu-meter-fill" id="vu-meter-fill"></div>
+            </div>
+          </div>
+
+          <button type="button" style="margin-top:4px;" onclick="resetVlcFx()">↺ Reset VLC Video &amp; Audio FX</button>
+        </div>
       </div>
     </div>
   </section>
@@ -630,7 +787,7 @@
         </div>
 
         <div class="track-lane">
-          <div class="track-label">Track 3 · Overlay/Titles</div>
+          <div class="track-label">Track 3 · Overlay/SRT</div>
           <div class="track-clips" id="track-3"></div>
         </div>
         <div class="track-lane">
@@ -680,6 +837,7 @@
 
     let assets = [];
     let clips = [];
+    let subtitles = [];
     let selectedClipId = null;
     let selectedAssetId = null;
 
@@ -690,10 +848,27 @@
     let lastFrameTs = 0;
     let rafHandle = null;
 
-    // VLC A-B Loop State: 0 = off, 1 = A set (waiting for B), 2 = A & B active loop
+    // Phase 1 VLC A-B Loop State
     let abState = 0;
     let loopA = null;
     let loopB = null;
+
+    // Phase 2 VLC Live Video FX State
+    let vlcFx = {
+      brightness: 100,
+      contrast: 100,
+      saturation: 100,
+      vignette: 0
+    };
+
+    // Phase 2 Web Audio API 200% Gain & 3-Band EQ Graph
+    let audioCtx = null;
+    let masterGainNode = null;
+    let lowEqNode = null;
+    let midEqNode = null;
+    let highEqNode = null;
+    let analyserNode = null;
+    let audioGainPercent = 100;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -715,6 +890,193 @@
       document.getElementById("export-webm-btn").disabled = !canExport;
     }
 
+    /* Web Audio API Setup (200% Gain + 3-Band EQ + VU Meter) */
+    function ensureAudioGraph() {
+      if (audioCtx) {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return;
+      }
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      audioCtx = new AudioContextClass();
+      lowEqNode = audioCtx.createBiquadFilter();
+      lowEqNode.type = "lowshelf";
+      lowEqNode.frequency.value = 180;
+
+      midEqNode = audioCtx.createBiquadFilter();
+      midEqNode.type = "peaking";
+      midEqNode.frequency.value = 1600;
+      midEqNode.Q.value = 1.1;
+
+      highEqNode = audioCtx.createBiquadFilter();
+      highEqNode.type = "highshelf";
+      highEqNode.frequency.value = 6500;
+
+      masterGainNode = audioCtx.createGain();
+      masterGainNode.gain.value = audioGainPercent / 100;
+
+      analyserNode = audioCtx.createAnalyser();
+      analyserNode.fftSize = 128;
+
+      lowEqNode.connect(midEqNode);
+      midEqNode.connect(highEqNode);
+      highEqNode.connect(masterGainNode);
+      masterGainNode.connect(analyserNode);
+      analyserNode.connect(audioCtx.destination);
+
+      // Attach any already-imported media elements
+      assets.forEach(attachMediaToAudioGraph);
+    }
+
+    function attachMediaToAudioGraph(asset) {
+      if (!audioCtx || !asset.mediaEl || asset._audioConnected) return;
+      if (asset.kind !== "video" && asset.kind !== "audio") return;
+      try {
+        const src = audioCtx.createMediaElementSource(asset.mediaEl);
+        src.connect(lowEqNode);
+        asset._audioConnected = true;
+      } catch (e) {}
+    }
+
+    function updateAudioGain(val) {
+      audioGainPercent = parseInt(val, 10) || 100;
+      const db = audioGainPercent === 0 ? "-∞ dB" : `${(20 * Math.log10(audioGainPercent / 100)).toFixed(1)} dB`;
+      document.getElementById("val-gain").textContent = `${audioGainPercent}%`;
+      document.getElementById("audio-db-label").textContent = db;
+      ensureAudioGraph();
+      if (masterGainNode) {
+        masterGainNode.gain.value = audioGainPercent / 100;
+      }
+    }
+
+    function applyEqPreset(preset) {
+      ensureAudioGraph();
+      if (!lowEqNode || !midEqNode || !highEqNode) return;
+      const presets = {
+        flat: [0, 0, 0],
+        voice: [-2, 4.5, 2],
+        bass: [6.5, -1, 1],
+        cinema: [4.5, -2, 4.5]
+      };
+      const [l, m, h] = presets[preset] || [0, 0, 0];
+      lowEqNode.gain.value = l;
+      midEqNode.gain.value = m;
+      highEqNode.gain.value = h;
+      showToast(`Applied VLC Audio EQ: ${preset.toUpperCase()}`);
+    }
+
+    function updateVuMeter() {
+      const fill = document.getElementById("vu-meter-fill");
+      if (!fill) return;
+      if (analyserNode && isPlaying) {
+        const data = new Uint8Array(analyserNode.frequencyBinCount);
+        analyserNode.getByteFrequencyData(data);
+        const avg = data.reduce((a, b) => a + b, 0) / data.length;
+        const pct = Math.min(100, Math.max(8, (avg / 140) * (audioGainPercent / 100) * 100));
+        fill.style.width = `${pct.toFixed(0)}%`;
+      } else if (isPlaying) {
+        // Fallback animated meter for procedural tracks
+        const sim = Math.min(100, (25 + Math.abs(Math.sin(currentTime * 7)) * 45) * (audioGainPercent / 100));
+        fill.style.width = `${sim.toFixed(0)}%`;
+      } else {
+        fill.style.width = "4%";
+      }
+    }
+
+    /* Right Inspector Tabs & VLC Video FX */
+    function switchInspectorTab(tab) {
+      const isClip = tab === "clip";
+      document.getElementById("inspector-clip-panel").style.display = isClip ? "grid" : "none";
+      document.getElementById("inspector-vlc-panel").style.display = isClip ? "none" : "grid";
+      document.getElementById("tab-clip-btn").classList.toggle("active", isClip);
+      document.getElementById("tab-vlc-btn").classList.toggle("active", !isClip);
+    }
+
+    function updateVlcFx(key, val) {
+      vlcFx[key] = parseInt(val, 10) || 0;
+      document.getElementById(`val-${key}`).textContent = `${vlcFx[key]}%`;
+      drawCompositeFrame();
+    }
+
+    function resetVlcFx() {
+      vlcFx = { brightness: 100, contrast: 100, saturation: 100, vignette: 0 };
+      ["brightness", "contrast", "saturation", "vignette"].forEach(k => {
+        document.getElementById(`fx-${k}`).value = vlcFx[k];
+        document.getElementById(`val-${k}`).textContent = `${vlcFx[k]}%`;
+      });
+      document.getElementById("audio-gain").value = 100;
+      updateAudioGain(100);
+      document.getElementById("eq-preset").value = "flat";
+      applyEqPreset("flat");
+      drawCompositeFrame();
+      showToast("Reset VLC Video & Audio FX to flat defaults.");
+    }
+
+    /* .SRT Subtitle Parser & Burn-In */
+    function parseSRTTime(tc) {
+      const clean = tc.trim().replace(",", ".");
+      const parts = clean.split(":");
+      if (parts.length !== 3) return 0;
+      return parseInt(parts[0], 10) * 3600 + parseInt(parts[1], 10) * 60 + parseFloat(parts[2]);
+    }
+
+    function parseSRTContent(raw) {
+      const blocks = raw.replace(/\r/g, "").trim().split(/\n\n+/);
+      const parsed = [];
+      blocks.forEach(block => {
+        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+        const timeLineIdx = lines.findIndex(l => l.includes("-->"));
+        if (timeLineIdx !== -1) {
+          const [startStr, endStr] = lines[timeLineIdx].split("-->");
+          const text = lines.slice(timeLineIdx + 1).join(" ");
+          if (text) {
+            parsed.push({
+              start: parseSRTTime(startStr),
+              end: parseSRTTime(endStr),
+              text
+            });
+          }
+        }
+      });
+      return parsed;
+    }
+
+    function handleSRTImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        subtitles = parseSRTContent(String(reader.result || ""));
+        document.getElementById("srt-status-text").textContent = `Captions: ${subtitles.length} cues (${file.name})`;
+        drawCompositeFrame();
+        showToast(`Imported ${subtitles.length} subtitle cues from ${file.name}.`);
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function loadSampleSRT() {
+      const sample = [
+        "1\n00:00:00,500 --> 00:00:07,200\nCORONA CUT v1.2.0 — Standalone Multi-Track NLE & VLC Media Deck",
+        "2\n00:00:07,500 --> 00:00:14,800\nReal-Time Canvas Grading, 200% Audio Boost & Frame-Accurate Scrubbing",
+        "3\n00:00:15,000 --> 00:00:22,200\nZero Backend Dependencies · Instant .EDL & .WebM Master Export",
+        "4\n00:00:22,500 --> 00:00:29,500\nBuilt for Creators · Powered by CORONA FORGE"
+      ].join("\n\n");
+      subtitles = parseSRTContent(sample);
+      document.getElementById("srt-status-text").textContent = `Captions: ${subtitles.length} cues (Sample .SRT)`;
+      drawCompositeFrame();
+      showToast("Loaded 4 timed .SRT subtitle cues onto preview.");
+    }
+
+    function clearSubtitles() {
+      subtitles = [];
+      document.getElementById("srt-status-text").textContent = "Captions: 0 cues loaded";
+      drawCompositeFrame();
+      showToast("Cleared .SRT subtitles.");
+    }
+
+    /* Seed Data & Project Bin */
     function buildSeedData() {
       const studioTitle = `${(session.studio || "CORONA CUT STUDIO").toUpperCase()} // ${(session.name || "STUDIO EDITOR").toUpperCase()}`;
       assets = [
@@ -749,9 +1111,7 @@
     }
 
     function saveClips() {
-      // Only persist non-blob URLs cleanly
-      const serializable = clips.map(c => ({ ...c }));
-      localStorage.setItem(STORAGE_CLIPS, JSON.stringify(serializable));
+      localStorage.setItem(STORAGE_CLIPS, JSON.stringify(clips.map(c => ({ ...c }))));
     }
 
     function resetTimelineSeed() {
@@ -761,7 +1121,6 @@
       showToast("Reset timeline to default 30s multi-track showcase.");
     }
 
-    /* Project Files Bin */
     function handleFileImport(event) {
       const files = Array.from(event.target.files || []);
       files.forEach(file => {
@@ -796,6 +1155,7 @@
             renderAssets();
           };
           asset.mediaEl = vid;
+          if (audioCtx) attachMediaToAudioGraph(asset);
         } else if (isAudio) {
           const aud = document.createElement("audio");
           aud.src = url;
@@ -805,6 +1165,7 @@
             renderAssets();
           };
           asset.mediaEl = aud;
+          if (audioCtx) attachMediaToAudioGraph(asset);
         } else if (isImage) {
           const img = new Image();
           img.src = url;
@@ -911,7 +1272,7 @@
       renderAssets();
     }
 
-    /* VLC Transport, Variable Speed, A-B Loop & Snapshot */
+    /* Phase 1 VLC Transport, Speed, A-B Loop & Snapshot */
     function setPlaybackRate(rate) {
       playbackRate = rate;
       document.getElementById("playback-speed").value = String(rate);
@@ -972,13 +1333,11 @@
       const canvas = document.getElementById("nle-canvas");
       const dataUrl = canvas.toDataURL("image/png");
 
-      // Download PNG immediately
       const a = document.createElement("a");
       a.href = dataUrl;
       a.download = `corona-cut-snapshot-${currentTime.toFixed(2)}s.png`;
       a.click();
 
-      // Also add into Project Files Bin as a freeze-frame image asset
       const img = new Image();
       img.src = dataUrl;
       const snapAsset = {
@@ -999,7 +1358,7 @@
       showToast(`Captured PNG snapshot @ ${currentTime.toFixed(2)}s & added to Bin.`);
     }
 
-    /* VLC Ctrl+J Media Information Modal */
+    /* VLC Ctrl+J Media Inspector */
     function openMediaInspector() {
       const clip = clips.find(c => c.id === selectedClipId);
       const asset = (clip && assets.find(a => a.id === clip.assetId)) || assets[0];
@@ -1058,6 +1417,7 @@
 
     function startPlay() {
       if (isPlaying) return;
+      ensureAudioGraph();
       isPlaying = true;
       document.getElementById("play-btn").textContent = "❚❚ Pause";
       lastFrameTs = performance.now();
@@ -1077,6 +1437,7 @@
         syncMediaElements();
         drawCompositeFrame();
         updatePlayheadUI();
+        updateVuMeter();
         rafHandle = requestAnimationFrame(tick);
       };
       rafHandle = requestAnimationFrame(tick);
@@ -1089,6 +1450,7 @@
       assets.forEach(a => {
         if (a.mediaEl && typeof a.mediaEl.pause === "function") a.mediaEl.pause();
       });
+      updateVuMeter();
     }
 
     function seekTo(t) {
@@ -1101,6 +1463,7 @@
     function syncMediaElements(forceSeek = false) {
       assets.forEach(asset => {
         if (!asset.mediaEl || (asset.kind !== "video" && asset.kind !== "audio")) return;
+        attachMediaToAudioGraph(asset);
         const activeClip = clips.find(c => c.assetId === asset.id && currentTime >= c.start && currentTime < c.start + c.duration);
         if (activeClip) {
           const targetLocal = Math.max(0, currentTime - activeClip.start);
@@ -1117,12 +1480,23 @@
       });
     }
 
+    function buildCombinedCssFilter(lut) {
+      const parts = [];
+      if (lut === "Moody Noir") parts.push("grayscale(90%) contrast(135%) brightness(90%)");
+      else if (lut === "Vintage 16mm Film") parts.push("sepia(45%) contrast(112%) saturate(120%)");
+      else if (lut === "Teal & Orange Cinematic") parts.push("contrast(112%) saturate(125%)");
+
+      if (vlcFx.brightness !== 100) parts.push(`brightness(${vlcFx.brightness}%)`);
+      if (vlcFx.contrast !== 100) parts.push(`contrast(${vlcFx.contrast}%)`);
+      if (vlcFx.saturation !== 100) parts.push(`saturate(${vlcFx.saturation}%)`);
+      return parts.length ? parts.join(" ") : "none";
+    }
+
     function drawCompositeFrame() {
       const canvas = document.getElementById("nle-canvas");
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Base studio black
       ctx.fillStyle = "#07090d";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -1144,7 +1518,7 @@
 
           ctx.save();
           ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-          ctx.filter = getLutCssFilter(clip.lut);
+          ctx.filter = buildCombinedCssFilter(clip.lut);
 
           const scale = (clip.scale || 100) / 100;
           const drawW = canvas.width * scale;
@@ -1162,38 +1536,60 @@
             drawProceduralClip(ctx, drawX, drawY, drawW, drawH, currentTime, asset.pattern, clip.lut);
           }
 
-          // Track 3 or custom lower-third overlay
+          // Track 3 lower-third overlay
           if (clip.titleText || asset.kind === "title") {
             const text = clip.titleText || `${(session.studio || "CORONA CUT STUDIO").toUpperCase()} // ${session.name.toUpperCase()}`;
             ctx.filter = "none";
             ctx.fillStyle = "rgba(10, 13, 18, 0.86)";
-            ctx.fillRect(54, canvas.height - 135, 760, 76);
+            ctx.fillRect(54, canvas.height - 155, 760, 68);
             ctx.fillStyle = "#ef4444";
-            ctx.fillRect(54, canvas.height - 135, 8, 76);
+            ctx.fillRect(54, canvas.height - 155, 8, 68);
             ctx.fillStyle = "#f9fafb";
-            ctx.font = "bold 28px sans-serif";
-            ctx.fillText(text, 80, canvas.height - 87);
+            ctx.font = "bold 26px sans-serif";
+            ctx.fillText(text, 80, canvas.height - 112);
           }
 
           ctx.restore();
         });
       });
 
-      // Broadcast Timecode & Speed HUD
+      // VLC Vignette Edge Overlay
+      if (vlcFx.vignette > 0) {
+        const vig = ctx.createRadialGradient(
+          canvas.width / 2, canvas.height / 2, canvas.width * 0.25,
+          canvas.width / 2, canvas.height / 2, canvas.width * 0.72
+        );
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, `rgba(0,0,0,${(vlcFx.vignette / 100) * 0.92})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // .SRT Subtitle Burn-In Overlay
+      if (document.getElementById("burn-srt-toggle").checked && subtitles.length > 0) {
+        const cue = subtitles.find(s => currentTime >= s.start && currentTime <= s.end);
+        if (cue) {
+          ctx.font = "bold 26px sans-serif";
+          const textW = Math.min(canvas.width - 120, ctx.measureText(cue.text).width + 48);
+          const boxX = (canvas.width - textW) / 2;
+          const boxY = canvas.height - 74;
+          ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+          ctx.fillRect(boxX, boxY, textW, 48);
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.fillText(cue.text, canvas.width / 2, boxY + 33, canvas.width - 140);
+          ctx.textAlign = "left";
+        }
+      }
+
+      // Broadcast Timecode, Speed & Gain HUD
       const tc = formatTimecode(currentTime);
       document.getElementById("tc-hud").textContent = `${tc} (${playbackRate}×)`;
       ctx.fillStyle = "rgba(0,0,0,0.55)";
-      ctx.fillRect(24, 20, 340, 34);
+      ctx.fillRect(24, 20, 420, 34);
       ctx.fillStyle = "#38bdf8";
-      ctx.font = "bold 18px monospace";
-      ctx.fillText(`TC ${tc}  |  ${playbackRate.toFixed(2)}×`, 36, 43);
-    }
-
-    function getLutCssFilter(lut) {
-      if (lut === "Moody Noir") return "grayscale(90%) contrast(135%) brightness(90%)";
-      if (lut === "Vintage 16mm Film") return "sepia(45%) contrast(112%) saturate(120%)";
-      if (lut === "Teal & Orange Cinematic") return "contrast(112%) saturate(125%)";
-      return "none";
+      ctx.font = "bold 17px monospace";
+      ctx.fillText(`TC ${tc}  |  ${playbackRate.toFixed(2)}×  |  VOL ${audioGainPercent}%`, 36, 43);
     }
 
     function drawProceduralClip(ctx, x, y, w, h, t, pattern, lut) {
@@ -1233,12 +1629,12 @@
       ctx.fillRect(x, y, w, h);
       ctx.fillStyle = "#10b981";
       for (let i = 0; i < 48; i++) {
-        const barH = 30 + Math.abs(Math.sin(t * 6 + i * 0.45)) * 160;
+        const barH = 30 + Math.abs(Math.sin(t * 6 + i * 0.45)) * 160 * (audioGainPercent / 100);
         ctx.fillRect(x + 120 + i * 22, y + h / 2 - barH / 2, 12, barH);
       }
       ctx.fillStyle = "#d1fae5";
       ctx.font = "bold 22px monospace";
-      ctx.fillText(`AUDIO STREAM: ${label}`, x + 120, y + 120);
+      ctx.fillText(`AUDIO STREAM: ${label} (${audioGainPercent}% GAIN)`, x + 120, y + 120);
     }
 
     function formatTimecode(sec) {
@@ -1323,7 +1719,6 @@
 
     function populateInspector() {
       const clip = clips.find(c => c.id === selectedClipId);
-      document.getElementById("selected-clip-id").textContent = clip ? clip.id : "None";
       if (!clip) return;
       document.getElementById("prop-label").value = clip.label || "";
       document.getElementById("prop-title").value = clip.titleText || "";
@@ -1438,7 +1833,7 @@
       }, (endSec / playbackRate) * 1000);
     }
 
-    /* Keyboard Shortcuts (Space, [, ], ,, ., L, Shift+S, Ctrl+J) */
+    /* Keyboard Shortcuts */
     document.addEventListener("keydown", e => {
       if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
 

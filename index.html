@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA FORGE v1.0.1 // Standalone Video Production Pipeline &amp; Blueprint Studio</title>
+  <title>CORONA FORGE v1.2.0 // Standalone Video Production Pipeline &amp; Blueprint Studio</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -29,50 +29,154 @@
       min-height: 100vh;
     }
 
+    /* Standalone Studio Navigation */
     .forge-nav {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      padding: 14px 24px; background: #0b0d10; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 24px;
+      background: #0b0d10;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
 
-    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.06em; display: flex; align-items: center; gap: 8px; }
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .brand span { color: var(--accent); }
 
-    .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .nav-links a {
-      color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600;
-      padding: 6px 10px; border-radius: 6px; transition: 0.15s ease;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: 0.15s ease;
     }
-    .nav-links a:hover { color: var(--text); background: var(--panel-alt); }
-    .nav-links a.active { color: var(--text); background: var(--panel-alt); border: 1px solid var(--border); }
 
-    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text);
+      background: var(--panel-alt);
+    }
+
+    .nav-links a.active { border: 1px solid var(--border); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .version-badge {
-      background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
-      font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.04em;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
     }
-    .session-btn {
-      font-size: 0.78rem; color: var(--text); background: var(--panel-alt); border: 1px solid var(--border);
-      padding: 5px 11px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
-    }
-    .session-btn:hover { border-color: var(--blue); background: #252b38; }
 
-    .container { max-width: 1220px; margin: 0 auto; padding: 24px 20px 48px; }
+    .session-btn {
+      font-size: 0.78rem;
+      color: var(--text);
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .session-btn:hover {
+      border-color: var(--blue);
+      background: #252b38;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
 
     .forge-header {
-      display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
     }
-    .forge-header .eyebrow { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
-    .forge-header h1 { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
-    .forge-header p { color: var(--muted); font-size: 0.92rem; max-width: 680px; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .forge-header .eyebrow {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .forge-header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .forge-header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 680px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
 
     button, .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 15px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
-      cursor: pointer; border: 1px solid transparent; text-decoration: none; transition: 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: 0.15s ease;
     }
+
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-secondary { background: var(--panel-alt); color: var(--text); border-color: var(--border); }
@@ -81,82 +185,291 @@
     .btn-emerald:hover { background: rgba(16, 185, 129, 0.25); }
     .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
-    .stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
-    .stat-value { font-size: 1.65rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-    .stat-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-
-    .workspace-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; margin-bottom: 24px; }
-    @media (max-width: 920px) { .workspace-grid { grid-template-columns: 1fr; } }
-
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .card-header h2 { font-size: 1.05rem; font-weight: 700; }
-
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-    @media (max-width: 580px) { .form-row { grid-template-columns: 1fr; } }
-
-    label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-    input, select, textarea {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 9px 12px; font-size: 0.88rem; font-family: inherit;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
     }
-    input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); border-color: transparent; }
-    textarea { min-height: 155px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8rem; line-height: 1.5; }
 
-    .sprint-box { text-align: center; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
-    .sprint-clock { font-size: 3.1rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; margin: 6px 0 12px; color: var(--text); }
-    .sprint-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
 
-    .pipeline-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab-btn { background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border); padding: 6px 11px; font-size: 0.78rem; border-radius: 6px; }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 580px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--blue);
+      border-color: transparent;
+    }
+
+    textarea {
+      min-height: 155px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .sprint-box {
+      text-align: center;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .sprint-clock {
+      font-size: 3.1rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      margin: 6px 0 12px;
+      color: var(--text);
+    }
+
+    .sprint-controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pipeline-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: var(--panel-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
 
     .project-list { display: grid; gap: 12px; }
+
     .project-item {
-      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
+
     .project-meta { flex: 1; min-width: 240px; }
-    .project-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+
+    .project-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
     .project-title { font-weight: 700; font-size: 0.98rem; }
 
-    .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
     .tag-episode { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
     .tag-reel { background: rgba(59, 130, 246, 0.14); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
     .tag-stage { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
 
     .project-notes { font-size: 0.82rem; color: var(--muted); }
-    .progress-track { width: 100%; max-width: 320px; height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+
+    .progress-track {
+      width: 100%;
+      max-width: 320px;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
     .progress-fill { height: 100%; background: var(--emerald); transition: width 0.25s ease; }
-    .project-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+    .project-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none;
-      align-items: center; justify-content: center; padding: 20px; z-index: 500;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 500;
     }
+
     .modal-backdrop.open { display: flex; }
+
     .modal-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      width: 100%; max-width: 500px; padding: 22px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 500px;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
     }
 
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: #111827; color: var(--text);
-      border: 1px solid var(--emerald); padding: 10px 16px; border-radius: 8px; font-size: 0.84rem;
-      font-weight: 600; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none;
-      transform: translateY(8px); transition: 0.2s ease; z-index: 999;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: var(--text);
+      border: 1px solid var(--emerald);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: 0.2s ease;
+      z-index: 999;
     }
+
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    footer { text-align: center; font-size: 0.8rem; color: var(--muted); padding: 20px; border-top: 1px solid var(--border); }
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 20px;
+      border-top: 1px solid var(--border);
+    }
 
     @media print {
       body { background: #ffffff; color: #111827; }
       .forge-nav, .no-print, .toast, .modal-backdrop { display: none !important; }
-      .forge-header, .stat-card, .card, .project-item, .sprint-box { background: #ffffff !important; color: #111827 !important; border: 1px solid #d1d5db !important; }
+      .forge-header, .stat-card, .card, .project-item, .sprint-box {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+      }
       .stat-value, h1, h2, .project-title { color: #111827 !important; }
       p, label, .project-notes, footer { color: #4b5563 !important; }
     }
@@ -164,16 +477,17 @@
 </head>
 <body>
 
+  <!-- Standalone Corona Cut Studio Navigation -->
   <nav class="forge-nav" aria-label="Corona Forge Studio Navigation">
     <div class="brand">CORONA <span>FORGE</span></div>
     <div class="nav-links" id="nav-links">
       <a href="./index.html" class="active">Forge Pipeline</a>
-      <a href="./edit-bay.html">Edit Bay</a>
+      <a href="./edit-bay.html">Edit Bay (NLE)</a>
       <a href="./studio-ad.html">Studio AD &amp; RBAC</a>
       <a href="./scene-vault.html">Scene Vault</a>
     </div>
     <div class="nav-right">
-      <span class="version-badge">v1.0.1 STANDALONE</span>
+      <span class="version-badge">v1.2.0 STANDALONE</span>
       <button type="button" class="session-btn" id="ad-principal-pill" onclick="openProfileModal()" title="Customize your Studio Credentials">
         👤 Studio Editor ▾
       </button>
@@ -181,22 +495,24 @@
   </nav>
 
   <main class="container">
+    <!-- Header -->
     <section class="forge-header">
       <div>
         <div class="eyebrow" id="studio-eyebrow">Standalone Post-Production Pipeline &amp; Blueprint Engine</div>
         <h1>Corona Forge — Production Pipeline &amp; Template Studio</h1>
         <p>
-          Self-contained browser-based video production planner for <strong>Corona Cut</strong> 30-second showcase reels and feature video episodes. Customize your Studio Profile credentials, generate beat-sheet blueprints, run timed Edit Sprints, and hand off cut sheets directly to Edit Bay or Scene Vault.
+          Self-contained browser-based video production planner for <strong>Corona Cut</strong> multi-track reels and feature episodes. Customize your Studio Profile credentials, generate beat-sheet blueprints, run timed Edit Sprints, and hand off cut sheets directly to the <strong>v1.2.0 OpenShot NLE &amp; VLC Creative Deck</strong>.
         </p>
       </div>
       <div class="header-actions no-print">
         <button type="button" class="btn btn-secondary" onclick="openProfileModal()">Studio Credentials</button>
-        <a href="./edit-bay.html" class="btn btn-primary">Open Edit Bay</a>
+        <a href="./edit-bay.html" class="btn btn-primary">Open Edit Bay (NLE)</a>
         <a href="./scene-vault.html" class="btn btn-secondary">Open Scene Vault</a>
         <button type="button" class="btn btn-secondary" onclick="window.print()">Print / Save PDF</button>
       </div>
     </section>
 
+    <!-- Live Pipeline Telemetry -->
     <section class="stats-grid" aria-label="Pipeline Telemetry">
       <div class="stat-card">
         <div class="stat-label">Active Productions</div>
@@ -216,11 +532,13 @@
       <div class="stat-card">
         <div class="stat-label">Active RBAC Role</div>
         <div class="stat-value" style="color: var(--emerald); font-size: 1.35rem; padding-top: 4px;" id="stat-rbac">GG-Senior-Editors</div>
-        <div class="stat-sub" id="stat-user-sub">CORONA CUT STUDIO · Local Session</div>
+        <div class="stat-sub" id="stat-user-sub">Custom Studio Session · Local</div>
       </div>
     </section>
 
+    <!-- Template Generator & Edit Sprint Timer -->
     <section class="workspace-grid">
+      <!-- Left: Template & Production Blueprint Generator -->
       <div class="card">
         <div class="card-header">
           <h2>1. Episode &amp; 30s Reel Template Generator</h2>
@@ -272,10 +590,11 @@
         <div style="display: flex; flex-wrap: wrap; gap: 8px;" class="no-print">
           <button type="button" class="btn btn-primary" onclick="addProjectToPipeline()">+ Add to Pipeline</button>
           <button type="button" class="btn btn-secondary" onclick="copyBlueprint()">Copy Blueprint</button>
-          <button type="button" class="btn btn-emerald" onclick="handoffToCoronaCut()">Send Blueprint to Edit Bay →</button>
+          <button type="button" class="btn btn-emerald" onclick="handoffToCoronaCut()">Send Blueprint to Edit Bay (NLE) →</button>
         </div>
       </div>
 
+      <!-- Right: Edit Sprint Focus Timer -->
       <div class="card">
         <div class="card-header">
           <h2>2. Edit Sprint Timer</h2>
@@ -299,14 +618,14 @@
         </div>
 
         <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
             <span style="font-size: 0.82rem; font-weight: 700;">Recent Sprint Log</span>
             <div style="display: flex; gap: 6px;" class="no-print">
-              <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="handleImportForgeJSON(event)" />
               <button type="button" class="btn btn-secondary btn-sm" onclick="triggerImportForgeJSON()">Import JSON Backup</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="exportForgeJSON()">Export JSON Backup</button>
             </div>
           </div>
+          <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="handleImportForgeJSON(event)" />
           <div id="sprint-log-list" style="font-size: 0.8rem; color: var(--muted); display: grid; gap: 6px; max-height: 170px; overflow-y: auto;">
             <div>No Edit Sprints logged yet. Start a sprint to track assembly velocity.</div>
           </div>
@@ -314,11 +633,12 @@
       </div>
     </section>
 
+    <!-- Stage-Based Production Pipeline -->
     <section class="card">
       <div class="pipeline-toolbar">
         <div>
           <h2 style="font-size: 1.08rem; font-weight: 700;">3. Stage-Based Production Tracker</h2>
-          <div style="font-size: 0.8rem; color: var(--muted);">Advance deliverables across 5 post-production stages or launch directly into Corona Cut Edit Bay.</div>
+          <div style="font-size: 0.8rem; color: var(--muted);">Advance deliverables across 5 post-production stages or launch directly into Corona Cut Edit Bay (NLE).</div>
         </div>
         <div class="filter-tabs no-print" role="tablist" aria-label="Filter Pipeline Projects">
           <button type="button" class="tab-btn active" onclick="setFilter('all', this)">All</button>
@@ -333,10 +653,11 @@
   </main>
 
   <footer>
-    <strong>CORONA FORGE v1.0.1</strong> (Standalone Release · <span id="footer-studio-name">CORONA CUT STUDIO</span>)<br />
-    Client-Side Storage: <code>coronaforge_*</code> &amp; <code>coronacut_active_session</code> · Interoperable with Edit Bay, Scene Vault &amp; Studio AD · MIT License
+    <strong>CORONA FORGE v1.2.0</strong> (Standalone White-Label Suite · <span id="footer-studio-name">CORONA CUT STUDIO</span>)<br />
+    Client-Side Storage: <code>coronaforge_*</code> &amp; <code>coronacut_active_session</code> · Interoperable with Edit Bay (NLE + VLC Deck), Scene Vault &amp; Studio AD · MIT License
   </footer>
 
+  <!-- Custom Studio Credentials & Hub Modal -->
   <div class="modal-backdrop" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <div class="card-header">
@@ -344,7 +665,7 @@
         <button type="button" class="btn btn-secondary btn-sm" onclick="closeProfileModal()">✕</button>
       </div>
       <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 14px;">
-        Enter your own credentials below. These settings are saved locally in your browser (<code>coronacut_active_session</code>) and stamp your blueprints, lower-thirds, and Studio RBAC session across Corona Forge and Corona Cut.
+        Enter your own credentials below. These settings are saved locally in your browser (<code>coronacut_active_session</code>) and stamp your blueprints, lower-thirds, and Studio RBAC session across Corona Forge and Edit Bay (NLE).
       </p>
 
       <div class="form-row">
@@ -424,15 +745,15 @@
         format: "corona-cut-30s",
         lut: "Teal & Orange Cinematic",
         stage: 4,
-        updatedAt: "2026-12-03"
+        updatedAt: "2026-12-06"
       },
       {
         id: "CF-102",
-        title: "EP-01 — Multi-Camera Post-Production Pipeline Overview",
+        title: "EP-01 — Multi-Track NLE & VLC Media Deck Overview",
         format: "feature-episode",
         lut: "Rec.709 Clean",
         stage: 3,
-        updatedAt: "2026-12-03"
+        updatedAt: "2026-12-06"
       }
     ];
 
@@ -451,7 +772,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2800);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function loadStudioProfile() {
@@ -584,12 +905,12 @@
         text = [
           `TITLE: ${title}`,
           `EDITOR: ${activeProfile.name} (@${activeProfile.username}) | ROLE: ${activeProfile.role}`,
-          `TARGET: Corona Cut Edit Bay (00:30.0 | 16:9 | LUT: ${lut})`,
+          `TARGET: Corona Cut Edit Bay NLE (00:30.0 | 16:9 | LUT: ${lut})`,
           `--------------------------------------------------`,
           `00:00.0 - 00:07.5 | CLIP 01: Cyber Grid Intro (Hard Cut) — Hook & Lower-Third`,
           `00:07.5 - 00:15.0 | CLIP 02: Kinetic Wave B-Roll (Cross Dissolve) — Core Showcase`,
-          `00:15.0 - 00:22.5 | CLIP 03: Neon Pulse Action (Whip Slide) — High-Tempo Highlights`,
-          `00:22.5 - 00:30.0 | CLIP 04: Minimal Outro Card (Dip to Black) — End Slate & CTA`
+          `00:15.0 - 00:22.5 | CLIP 03: Neon Pulse Action (Fade In) — High-Tempo Highlights`,
+          `00:22.5 - 00:30.0 | CLIP 04: Minimal Outro Card (Fade Out) — End Slate & CTA`
         ].join("\n");
       } else if (format === "feature-episode") {
         text = [
@@ -651,7 +972,7 @@
 
     function handoffToCoronaCut() {
       const payload = {
-        source: "corona-forge-v1.0.1",
+        source: "corona-forge-v1.2.0",
         editor: activeProfile,
         title: document.getElementById("tpl-title").value.trim() || "Corona Forge Reel Blueprint",
         lut: document.getElementById("tpl-lut").value,
@@ -739,25 +1060,6 @@
       updateSprintClock();
     }
 
-    function exportForgeJSON() {
-      const backup = {
-        app: "Corona Forge",
-        version: "1.0.1",
-        profile: activeProfile,
-        exportedAt: new Date().toISOString(),
-        projects,
-        sprints
-      };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `corona-forge-v1-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Exported Corona Forge JSON backup.");
-    }
-
     function triggerImportForgeJSON() {
       const input = document.getElementById("import-json-input");
       input.value = "";
@@ -767,35 +1069,50 @@
     function handleImportForgeJSON(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || !Array.isArray(parsed.projects)) {
-            showToast("Invalid backup file: missing projects array.");
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!Array.isArray(parsed.projects)) {
+            showToast("Invalid Corona Forge JSON backup file.");
             return;
           }
-
           projects = parsed.projects;
           sprints = Array.isArray(parsed.sprints) ? parsed.sprints : [];
-
-          if (parsed.profile && typeof parsed.profile === "object") {
+          localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+          localStorage.setItem(STORAGE_KEYS.SPRINTS, JSON.stringify(sprints));
+          if (parsed.profile) {
             activeProfile = { ...DEFAULT_PROFILE, ...parsed.profile };
             localStorage.setItem(STORAGE_KEYS.AD_SESSION, JSON.stringify(activeProfile));
             applyProfileToUI();
             generateBlueprintPreview();
           }
-
-          localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
-          localStorage.setItem(STORAGE_KEYS.SPRINTS, JSON.stringify(sprints));
           renderAll();
-          showToast(`Restored ${projects.length} project(s) & ${sprints.length} sprint(s).`);
+          showToast(`Restored ${projects.length} production(s) from JSON backup.`);
         } catch (err) {
           showToast("Could not parse JSON backup file.");
         }
       };
       reader.readAsText(file);
+    }
+
+    function exportForgeJSON() {
+      const backup = {
+        app: "Corona Forge",
+        version: "1.2.0",
+        profile: activeProfile,
+        exportedAt: new Date().toISOString(),
+        projects,
+        sprints
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `corona-forge-v1.2.0-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported Corona Forge v1.2.0 JSON backup.");
     }
 
     function renderStats() {
