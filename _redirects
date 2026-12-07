@@ -1,0 +1,5 @@
+/edit         /edit-bay.html                         200
+/go/x         /?utm_source=x&utm_medium=social       302
+/go/yt        /?utm_source=youtube&utm_medium=video  302
+/go/li        /?utm_source=linkedin&utm_medium=social 302
+/launch       /                                      301
