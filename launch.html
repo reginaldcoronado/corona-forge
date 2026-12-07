@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corona Forge v1.2.0 — Browser-Based Video Pipeline & Multi-Track NLE</title>
+
+  <!-- Open Graph / Social Preview Meta Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Corona Forge" />
+  <meta property="og:title" content="Corona Forge — Browser-Based Video Pipeline & Multi-Track NLE" />
+  <meta property="og:description" content="Zero-dependency HTML5/JS production pipeline and OpenShot-style 3-track NLE. Plan 30s reels, run Edit Sprints, animate keyframes, mix Web Audio, and export .webm—100% locally in your browser." />
+  <meta property="og:url" content="https://corona-forge.pages.dev/launch.html" />
+  <meta property="og:image" content="https://corona-forge.pages.dev/og-preview.png" />
+
+  <!-- Twitter / X Large Summary Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Corona Forge — Browser-Based Video Pipeline & Multi-Track NLE" />
+  <meta name="twitter:description" content="Zero-dependency 3-track canvas NLE, keyframe animator, Web Audio mixer & reel blueprint studio running 100% locally in your browser." />
+  <meta name="twitter:image" content="https://corona-forge.pages.dev/og-preview.png" />
+
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131822;
+      --border: #232c3d;
+      --text: #eef2f8;
+      --muted: #9aa7bd;
+      --accent: #f97316;
+      --accent-hover: #fb923c;
+      --badge: rgba(249, 115, 22, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #182030 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1.25rem;
+    }
+    .container { max-width: 880px; width: 100%; }
+    .badge {
+      display: inline-block;
+      background: var(--badge);
+      color: var(--accent-hover);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 1.25rem;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.25rem);
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.12rem;
+      max-width: 680px;
+      margin-bottom: 2rem;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 0.9rem 1.75rem;
+      border-radius: 10px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.9rem 1.5rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 3rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 0.45rem; color: #fff; }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+    footer {
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    footer a { color: var(--accent-hover); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">CORONA FORGE v1.2.0 • 100% LOCAL BROWSER NLE</span>
+    <h1>Plan 30-Second Reels & Cut Multi-Track Video in One HTML Suite.</h1>
+    <p class="lead">
+      Zero dependencies, zero cloud uploads, and zero subscriptions. Corona Forge combines a structured reel production pipeline with an OpenShot-style 3-track <code>&lt;canvas&gt;</code> Edit Bay running locally in your browser.
+    </p>
+
+    <div class="cta-row">
+      <a class="btn-primary" href="./index.html">Launch Corona Forge Studio →</a>
+      <a class="btn-secondary" href="https://github.com/reginaldcoronado/corona-forge" target="_blank" rel="noopener">View Source on GitHub</a>
+    </div>
+
+    <section class="grid">
+      <div class="card">
+        <h3>🎬 3-Track Canvas Edit Bay</h3>
+        <p>Arrange video, overlay, and audio clips with drag-resizing edge trim handles, magnetic snapping, and live canvas preview.</p>
+      </div>
+      <div class="card">
+        <h3>⏱️ Reel Blueprint & Edit Sprints</h3>
+        <p>Generate 30-second beat sheets and stay locked in with built-in 15m, 20m, and 30m Edit Sprint timers.</p>
+      </div>
+      <div class="card">
+        <h3>🎚️ Keyframes & Web Audio Mixer</h3>
+        <p>Animate Scale, Pan X, and Opacity from Start to End, balance track gain levels, and export directly to <code>.webm</code> or <code>.edl</code>.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>Built by <a href="https://reginaldcoronado.github.io">Reginald Coronado</a></span>
+      <span>Hosted at the Edge on Cloudflare Pages</span>
+    </footer>
+  </main>
+</body>
+</html>
