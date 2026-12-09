@@ -421,7 +421,7 @@
 
   <main class="workspace-shell" id="workspace-shell">
     <!-- WINDOW 1: MEDIA BIN -->
-    <section class="dock-window" id="win-media" draggable="true">
+    <section class="dock-window" id="win-media" >
       <div class="win-header">
         <span>1. Project Media Bin (Drag Header to Reorder)</span>
         <span>⋮⋮</span>
@@ -437,7 +437,7 @@
     </section>
 
     <!-- WINDOW 2: PREVIEW MONITOR -->
-    <section class="dock-window" id="win-preview" draggable="true">
+    <section class="dock-window" id="win-preview" >
       <div class="win-header">
         <span>2. Preview Monitor (1280×720 • Resizable)</span>
         <span id="active-track-summary">Active Tracks: Auto</span>
@@ -463,7 +463,7 @@
     </section>
 
     <!-- WINDOW 3: CLIP & TRACK INSPECTOR -->
-    <section class="dock-window" id="win-props" draggable="true">
+    <section class="dock-window" id="win-props" >
       <div class="win-header">
         <span>3. Clip &amp; Beat Inspector</span>
         <span>⋮⋮</span>
@@ -474,7 +474,7 @@
     </section>
 
     <!-- WINDOW 4: UNLIMITED MULTI-TRACK TIMELINE -->
-    <section class="dock-window" id="win-timeline" draggable="true">
+    <section class="dock-window" id="win-timeline" >
       <div class="win-header">
         <span>4. Unlimited Multi-Track Timeline (Drag End-Cap or Ctrl+Wheel to Expand/Shorten)</span>
         <span>⋮⋮</span>
@@ -765,17 +765,35 @@
 
       document.querySelectorAll(".dock-window").forEach(win => {
         const header = win.querySelector(".win-header");
-        header.addEventListener("mousedown", () => { win.setAttribute("draggable", "true"); });
+        win.draggable = false;
+
+        // Only allow window dragging when grabbed by the header bar
+        header.addEventListener("pointerdown", () => {
+          win.draggable = true;
+        });
+
         win.addEventListener("dragstart", e => {
-          if (e.target !== win) return;
+          if (!win.draggable || e.target !== win) {
+            e.preventDefault();
+            return;
+          }
           draggedWin = win;
           e.dataTransfer.effectAllowed = "move";
         });
+
+        win.addEventListener("dragend", () => {
+          win.draggable = false;
+          draggedWin = null;
+          document.querySelectorAll(".dock-window").forEach(w => w.classList.remove("drag-target"));
+        });
+
         win.addEventListener("dragover", e => {
           e.preventDefault();
           if (draggedWin && draggedWin !== win) win.classList.add("drag-target");
         });
+
         win.addEventListener("dragleave", () => win.classList.remove("drag-target"));
+
         win.addEventListener("drop", e => {
           e.preventDefault();
           win.classList.remove("drag-target");
@@ -787,8 +805,13 @@
             else shell.insertBefore(draggedWin, win);
             saveWindowLayout();
           }
+          win.draggable = false;
           draggedWin = null;
         });
+      });
+
+      window.addEventListener("pointerup", () => {
+        document.querySelectorAll(".dock-window").forEach(w => { w.draggable = false; });
       });
     }
 
