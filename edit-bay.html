@@ -415,13 +415,14 @@
       <label for="import-project-input" class="btn-label" title="Restore project from JSON file">Import Project JSON</label>
       <input type="file" id="import-project-input" accept=".json" style="display:none" onchange="importProjectJSON(event)" />
       <button type="button" onclick="resetProjectDefaults()" title="Reset tracks & clips to starter timeline">New Project</button>
+      <button type="button" id="lock-layout-btn" onclick="toggleLayoutLock()" title="Lock or unlock window drag-reordering and resizing">🔓 Layout: Unlocked</button>
       <button type="button" onclick="resetWindowLayout()" title="Restore default window positions & sizes">Reset Layout</button>
     </div>
   </header>
 
   <main class="workspace-shell" id="workspace-shell">
     <!-- WINDOW 1: MEDIA BIN -->
-    <section class="dock-window" id="win-media" >
+    <section class="dock-window" id="win-media">
       <div class="win-header">
         <span>1. Project Media Bin (Drag Header to Reorder)</span>
         <span>⋮⋮</span>
@@ -437,7 +438,7 @@
     </section>
 
     <!-- WINDOW 2: PREVIEW MONITOR -->
-    <section class="dock-window" id="win-preview" >
+    <section class="dock-window" id="win-preview">
       <div class="win-header">
         <span>2. Preview Monitor (1280×720 • Resizable)</span>
         <span id="active-track-summary">Active Tracks: Auto</span>
@@ -463,7 +464,7 @@
     </section>
 
     <!-- WINDOW 3: CLIP & TRACK INSPECTOR -->
-    <section class="dock-window" id="win-props" >
+    <section class="dock-window" id="win-props">
       <div class="win-header">
         <span>3. Clip &amp; Beat Inspector</span>
         <span>⋮⋮</span>
@@ -474,7 +475,7 @@
     </section>
 
     <!-- WINDOW 4: UNLIMITED MULTI-TRACK TIMELINE -->
-    <section class="dock-window" id="win-timeline" >
+    <section class="dock-window" id="win-timeline">
       <div class="win-header">
         <span>4. Unlimited Multi-Track Timeline (Drag End-Cap or Ctrl+Wheel to Expand/Shorten)</span>
         <span>⋮⋮</span>
@@ -528,6 +529,7 @@
         durationSec: 60,
         bpm: 120,
         beatSnap: true,
+        layoutLocked: false,
         selectedClipId: "clip-1",
         mediaBin: [
           { id: "m-1", name: "Cyber_Grid_Intro.mp4", type: "video", duration: 6, color: "#059669" },
@@ -577,6 +579,7 @@
             durationSec: state.durationSec,
             bpm: parseInt(document.getElementById("bpm-input").value, 10) || state.bpm || 120,
             beatSnap: state.beatSnap,
+            layoutLocked: !!state.layoutLocked,
             selectedClipId: state.selectedClipId,
             mediaBin: serializableMedia,
             tracks: state.tracks,
@@ -599,6 +602,7 @@
       state.durationSec = Math.max(10, Math.min(3600, Number(data.durationSec) || 60));
       state.bpm = Math.max(40, Math.min(240, Number(data.bpm) || 120));
       state.beatSnap = data.beatSnap !== false;
+      state.layoutLocked = !!data.layoutLocked;
       state.selectedClipId = data.selectedClipId || (data.clips[0] ? data.clips[0].id : null);
       state.tracks = data.tracks;
       state.clips = data.clips;
@@ -629,8 +633,7 @@
       try {
         const raw = localStorage.getItem(PROJECT_STORAGE_KEY);
         if (!raw) return;
-        const parsed = JSON.parse(raw);
-        applyProjectPayload(parsed);
+        applyProjectPayload(JSON.parse(raw));
       } catch (e) {
         console.warn("Could not restore saved project:", e);
       }
@@ -645,6 +648,7 @@
         durationSec: state.durationSec,
         bpm: parseInt(document.getElementById("bpm-input").value, 10) || 120,
         beatSnap: state.beatSnap,
+        layoutLocked: !!state.layoutLocked,
         selectedClipId: state.selectedClipId,
         mediaBin: state.mediaBin.map(m => ({
           id: m.id,
@@ -678,6 +682,7 @@
             localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(parsed.windowLayout));
             restoreWindowLayout();
           }
+          applyLayoutLockState();
           saveProjectState();
           renderMediaBin();
           renderTimeline();
@@ -696,6 +701,7 @@
       localStorage.removeItem(PROJECT_STORAGE_KEY);
       window.__coronaCutHandoffImg = null;
       applyProjectPayload(getDefaultProjectData());
+      applyLayoutLockState();
       seekTo(0);
       renderMediaBin();
       renderTimeline();
@@ -705,7 +711,7 @@
     }
 
     /* ======================================================================
-       1. DRAG-REORDERABLE, RESIZABLE & PERSISTENT DOCK WINDOWS
+       1. DRAG-REORDERABLE (HEADER ONLY), RESIZABLE, LOCKABLE & PERSISTENT DOCKS
        ====================================================================== */
     function saveWindowLayout() {
       const shell = document.getElementById("workspace-shell");
@@ -749,6 +755,24 @@
       }
     }
 
+    function applyLayoutLockState() {
+      document.querySelectorAll(".dock-window").forEach(win => {
+        win.style.resize = state.layoutLocked ? "none" : "both";
+        if (state.layoutLocked) win.draggable = false;
+      });
+      const btn = document.getElementById("lock-layout-btn");
+      if (btn) {
+        btn.textContent = state.layoutLocked ? "🔒 Layout: Locked" : "🔓 Layout: Unlocked";
+        btn.classList.toggle("btn-amber", state.layoutLocked);
+      }
+    }
+
+    function toggleLayoutLock() {
+      state.layoutLocked = !state.layoutLocked;
+      applyLayoutLockState();
+      saveProjectState();
+    }
+
     function initWindowDocking() {
       restoreWindowLayout();
       const shell = document.getElementById("workspace-shell");
@@ -757,6 +781,7 @@
       if (typeof ResizeObserver !== "undefined") {
         let resizeTimer = null;
         const ro = new ResizeObserver(() => {
+          if (state.layoutLocked) return;
           clearTimeout(resizeTimer);
           resizeTimer = setTimeout(saveWindowLayout, 200);
         });
@@ -767,13 +792,14 @@
         const header = win.querySelector(".win-header");
         win.draggable = false;
 
-        // Only allow window dragging when grabbed by the header bar
+        // Only enable dragging when pointerdown starts directly on the window header
         header.addEventListener("pointerdown", () => {
+          if (state.layoutLocked) return;
           win.draggable = true;
         });
 
         win.addEventListener("dragstart", e => {
-          if (!win.draggable || e.target !== win) {
+          if (state.layoutLocked || !win.draggable || e.target !== win) {
             e.preventDefault();
             return;
           }
@@ -788,6 +814,7 @@
         });
 
         win.addEventListener("dragover", e => {
+          if (state.layoutLocked) return;
           e.preventDefault();
           if (draggedWin && draggedWin !== win) win.classList.add("drag-target");
         });
@@ -797,7 +824,7 @@
         win.addEventListener("drop", e => {
           e.preventDefault();
           win.classList.remove("drag-target");
-          if (draggedWin && draggedWin !== win) {
+          if (!state.layoutLocked && draggedWin && draggedWin !== win) {
             const all = [...shell.children];
             const fromIdx = all.indexOf(draggedWin);
             const toIdx = all.indexOf(win);
@@ -813,6 +840,8 @@
       window.addEventListener("pointerup", () => {
         document.querySelectorAll(".dock-window").forEach(w => { w.draggable = false; });
       });
+
+      applyLayoutLockState();
     }
 
     function resetWindowLayout() {
@@ -826,6 +855,7 @@
           shell.appendChild(el);
         }
       });
+      applyLayoutLockState();
     }
 
     /* ======================================================================
