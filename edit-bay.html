@@ -1379,6 +1379,14 @@
             ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
           }
         }
+if (window.__coronaCutHandoffImg) {
+    const hImg = window.__coronaCutHandoffImg;
+    const pad = 48;
+    const scale = Math.min((CANVAS_W - pad * 2) / hImg.width, (CANVAS_H - pad * 2) / hImg.height);
+    const dw = Math.round(hImg.width * scale);
+    const dh = Math.round(hImg.height * scale);
+    ctx.drawImage(hImg, Math.round((CANVAS_W - dw) / 2), Math.round((CANVAS_H - dh) / 2), dw, dh);
+  }
         ctx.restore();
       }
       ctx.filter = "none";
@@ -1963,52 +1971,16 @@
     }
 
     function loadSceneOntoTrack1() {
-      const nleCanvas = document.querySelector("canvas");
       const hasWebPPixels = gfx && typeof gfx.previewWebP === "string" && gfx.previewWebP.startsWith("data:image/");
-
-      if (nleCanvas) {
-        const ctx = nleCanvas.getContext("2d");
-        const w = nleCanvas.width || 1280;
-        const h = nleCanvas.height || 720;
-
-        if (hasWebPPixels) {
-          const img = new Image();
-          img.onload = () => {
-            ctx.fillStyle = "#0b0e14";
-            ctx.fillRect(0, 0, w, h);
-
-            // Fit image proportionally inside 1280x720 Track 1 frame with clean broadcast margin
-            const pad = 48;
-            const availW = w - pad * 2;
-            const availH = h - pad * 2;
-            const scale = Math.min(availW / img.width, availH / img.height);
-            const drawW = Math.round(img.width * scale);
-            const drawH = Math.round(img.height * scale);
-            const dx = Math.round((w - drawW) / 2);
-            const dy = Math.round((h - drawH) / 2);
-
-            ctx.drawImage(img, dx, dy, drawW, drawH);
-
-            // Subtle Track 1 HUD watermark badge in bottom-left safe area
-            ctx.fillStyle = "rgba(11, 14, 20, 0.78)";
-            ctx.fillRect(24, h - 54, 520, 32);
-            ctx.fillStyle = "#6ee7b7";
-            ctx.font = "bold 14px monospace";
-            ctx.fillText(`TRACK 1 [V1] • ${gfx.fileName} (${gfx.dimensions}) • LUT: ${scene.lut}`, 34, h - 33);
-
-            finalizeTrack1Button();
-          };
-          img.onerror = () => {
-            drawFallbackSlate(ctx, w, h);
-            finalizeTrack1Button();
-          };
-          img.src = gfx.previewWebP;
-        } else {
-          drawFallbackSlate(ctx, w, h);
+      if (hasWebPPixels) {
+        const img = new Image();
+        img.onload = () => {
+          window.__coronaCutHandoffImg = img;
+          if (typeof renderFrame === "function") renderFrame();
           finalizeTrack1Button();
-        }
+        };
+        img.src = gfx.previewWebP;
       }
-
       if (typeof window.addTrack1ClipFromHandoff === "function") {
         window.addTrack1ClipFromHandoff(handoff);
       }
