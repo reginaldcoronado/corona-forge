@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA FORGE v1.4.2 — Modular OpenShot-Style NLE Edit Bay</title>
+  <title>CORONA FORGE v1.4.3 — Modular OpenShot-Style NLE Edit Bay</title>
   <style>
     :root {
       --bg: #080b10;
@@ -49,6 +49,15 @@
       font-size: 0.74rem;
       font-weight: 700;
     }
+    .save-status {
+      font-size: 0.75rem;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
     .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .nav-links a {
       color: var(--muted);
@@ -90,7 +99,7 @@
     #win-media    { width: calc(24% - 9px); height: 420px; }
     #win-preview  { width: calc(52% - 9px); height: 420px; }
     #win-props    { width: calc(24% - 9px); height: 420px; }
-    #win-timeline { width: 100%; height: 390px; }
+    #win-timeline { width: 100%; height: 400px; }
 
     @media (max-width: 1100px) {
       #win-media, #win-preview, #win-props, #win-timeline { width: 100%; }
@@ -201,7 +210,7 @@
       border: 1px solid var(--border);
     }
 
-    /* Timeline Toolbar & Multi-Track Canvas/DOM Engine */
+    /* Timeline Toolbar & Multi-Track Engine */
     .tl-toolbar {
       display: flex;
       justify-content: space-between;
@@ -251,6 +260,25 @@
       cursor: ew-resize;
       user-select: none;
     }
+    .tl-end-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 14px;
+      margin-left: -7px;
+      background: rgba(59, 130, 246, 0.35);
+      border-left: 2px solid #60a5fa;
+      border-right: 2px solid #60a5fa;
+      cursor: ew-resize;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: #fff;
+    }
+    .tl-end-handle:hover { background: rgba(59, 130, 246, 0.75); }
+
     .tl-track-row {
       display: flex;
       border-bottom: 1px solid #1b2333;
@@ -372,7 +400,8 @@
   <header class="topbar">
     <div class="brand">
       <span>CORONA FORGE</span>
-      <span class="badge">v1.4.0 OPENSHOT-STYLE MODULAR NLE</span>
+      <span class="badge">v1.4.3 OPENSHOT-STYLE MODULAR NLE</span>
+      <span class="save-status" id="project-save-status">Auto-Saved</span>
     </div>
     <nav class="nav-links">
       <a href="./index.html">Forge Pipeline</a>
@@ -381,8 +410,12 @@
       <a href="./scene-vault.html">Scene Vault</a>
       <a href="https://corona-cut.pages.dev/edit-bay" target="_blank" rel="noopener">Corona Cut Stage ↗</a>
     </nav>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <button type="button" onclick="resetWindowLayout()" title="Restore default window positions & sizes">Reset Window Layout</button>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="btn-blue" onclick="exportProjectJSON()" title="Download complete project JSON (tracks, clips, BPM, layout)">Export Project JSON</button>
+      <label for="import-project-input" class="btn-label" title="Restore project from JSON file">Import Project JSON</label>
+      <input type="file" id="import-project-input" accept=".json" style="display:none" onchange="importProjectJSON(event)" />
+      <button type="button" onclick="resetProjectDefaults()" title="Reset tracks & clips to starter timeline">New Project</button>
+      <button type="button" onclick="resetWindowLayout()" title="Restore default window positions & sizes">Reset Layout</button>
     </div>
   </header>
 
@@ -422,7 +455,7 @@
           </div>
           <div style="display:flex;gap:6px;align-items:center;font-size:0.8rem;">
             <label>BPM:</label>
-            <input type="number" id="bpm-input" value="120" min="40" max="240" style="width:62px;" onchange="renderTimeline()" />
+            <input type="number" id="bpm-input" value="120" min="40" max="240" style="width:62px;" onchange="onBpmChanged()" />
             <button type="button" id="beat-snap-btn" class="btn-active" onclick="toggleBeatSnap()">Beat Snap: ON</button>
           </div>
         </div>
@@ -443,7 +476,7 @@
     <!-- WINDOW 4: UNLIMITED MULTI-TRACK TIMELINE -->
     <section class="dock-window" id="win-timeline" draggable="true">
       <div class="win-header">
-        <span>4. Unlimited Multi-Track Timeline (Click Ruler to Scrub Playhead)</span>
+        <span>4. Unlimited Multi-Track Timeline (Drag End-Cap or Ctrl+Wheel to Expand/Shorten)</span>
         <span>⋮⋮</span>
       </div>
       <div class="win-body">
@@ -456,9 +489,14 @@
             <button type="button" onclick="snapSelectedToBeat()">♩ Beat-Sync Selected Clip</button>
             <button type="button" onclick="deleteSelectedClip()">🗑 Delete Clip</button>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;font-size:0.8rem;">
+          <div style="display:flex;gap:6px;align-items:center;font-size:0.8rem;flex-wrap:wrap;">
+            <label for="tl-duration-input">Length (s):</label>
+            <input type="number" id="tl-duration-input" value="60" min="10" max="3600" style="width:66px;" onchange="setTimelineDuration(this.value)" title="Set total timeline length in seconds" />
+            <button type="button" onclick="adjustTimelineDuration(-15)" title="Shorten timeline by 15s">-15s</button>
+            <button type="button" onclick="adjustTimelineDuration(15)" title="Expand timeline by 15s">+15s</button>
+            <button type="button" onclick="fitTimelineToClips()" title="Trim or expand timeline to fit current clips">Fit Clips</button>
             <span>Zoom:</span>
-            <input type="range" id="zoom-slider" min="20" max="120" value="48" oninput="updateZoom(this.value)" />
+            <input type="range" id="zoom-slider" min="12" max="140" value="48" oninput="updateZoom(this.value)" />
           </div>
         </div>
 
@@ -481,36 +519,194 @@
     const CANVAS_W = 1280;
     const CANVAS_H = 720;
     const HEADER_OFFSET = 230;
+    const LAYOUT_STORAGE_KEY = "coronaforge_editbay_layout_v1";
+    const PROJECT_STORAGE_KEY = "coronaforge_editbay_project_v1";
+
+    function getDefaultProjectData() {
+      return {
+        pxPerSec: 48,
+        durationSec: 60,
+        bpm: 120,
+        beatSnap: true,
+        selectedClipId: "clip-1",
+        mediaBin: [
+          { id: "m-1", name: "Cyber_Grid_Intro.mp4", type: "video", duration: 6, color: "#059669" },
+          { id: "m-2", name: "Studio_Synth_Beat_120BPM.wav", type: "audio", duration: 12, color: "#d97706", synthBeat: true }
+        ],
+        tracks: [
+          { id: "trk-v2", name: "Track 3 • Overlay / PiP", type: "video", enabled: true, muted: false, solo: false },
+          { id: "trk-v1", name: "Track 2 • Main Video", type: "video", enabled: true, muted: false, solo: false },
+          { id: "trk-a1", name: "Track 1 • Master Audio", type: "audio", enabled: true, muted: false, solo: false }
+        ],
+        clips: [
+          { id: "clip-1", trackId: "trk-v1", mediaId: "m-1", name: "Cyber_Grid_Intro.mp4", type: "video", start: 0, duration: 6, speed: 1.0, opacity: 100 },
+          { id: "clip-2", trackId: "trk-a1", mediaId: "m-2", name: "Studio_Synth_Beat_120BPM.wav", type: "audio", start: 0, duration: 12, speed: 1.0, volume: 100 }
+        ]
+      };
+    }
 
     let state = {
-      pxPerSec: 48,
-      durationSec: 60,
+      ...getDefaultProjectData(),
       currentTime: 0,
       isPlaying: false,
       playTimer: null,
-      razorMode: false,
-      beatSnap: true,
-      selectedClipId: "clip-1",
-      mediaBin: [
-        { id: "m-1", name: "Cyber_Grid_Intro.mp4", type: "video", duration: 6, color: "#059669", img: null, audioUrl: null },
-        { id: "m-2", name: "Studio_Synth_Beat_120BPM.wav", type: "audio", duration: 12, color: "#d97706", img: null, audioUrl: null, synthBeat: true }
-      ],
-      tracks: [
-        { id: "trk-v2", name: "Track 3 • Overlay / PiP", type: "video", enabled: true, muted: false, solo: false },
-        { id: "trk-v1", name: "Track 2 • Main Video", type: "video", enabled: true, muted: false, solo: false },
-        { id: "trk-a1", name: "Track 1 • Master Audio", type: "audio", enabled: true, muted: false, solo: false }
-      ],
-      clips: [
-        { id: "clip-1", trackId: "trk-v1", mediaId: "m-1", name: "Cyber_Grid_Intro.mp4", type: "video", start: 0, duration: 6, speed: 1.0, opacity: 100 },
-        { id: "clip-2", trackId: "trk-a1", mediaId: "m-2", name: "Studio_Synth_Beat_120BPM.wav", type: "audio", start: 0, duration: 12, speed: 1.0, volume: 100 }
-      ]
+      razorMode: false
     };
 
-   /* ======================================================================
+    /* ======================================================================
+       0. PROJECT AUTO-SAVE (coronaforge_editbay_project_v1) & JSON EXPORT/IMPORT
+       ====================================================================== */
+    let autoSaveDebounce = null;
+    function saveProjectState() {
+      clearTimeout(autoSaveDebounce);
+      autoSaveDebounce = setTimeout(() => {
+        try {
+          const serializableMedia = state.mediaBin.map(m => ({
+            id: m.id,
+            name: m.name,
+            type: m.type,
+            duration: m.duration,
+            color: m.color || "",
+            synthBeat: !!m.synthBeat,
+            dataUrl: m.dataUrl || null
+          }));
+          const payload = {
+            version: "1.4.3",
+            savedAt: new Date().toISOString(),
+            pxPerSec: state.pxPerSec,
+            durationSec: state.durationSec,
+            bpm: parseInt(document.getElementById("bpm-input").value, 10) || state.bpm || 120,
+            beatSnap: state.beatSnap,
+            selectedClipId: state.selectedClipId,
+            mediaBin: serializableMedia,
+            tracks: state.tracks,
+            clips: state.clips
+          };
+          localStorage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(payload));
+          const pill = document.getElementById("project-save-status");
+          if (pill) {
+            pill.textContent = `Auto-Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+          }
+        } catch (e) {
+          console.warn("Project auto-save skipped:", e);
+        }
+      }, 150);
+    }
+
+    function applyProjectPayload(data) {
+      if (!data || !Array.isArray(data.tracks) || !Array.isArray(data.clips)) return;
+      state.pxPerSec = Math.max(12, Math.min(140, Number(data.pxPerSec) || 48));
+      state.durationSec = Math.max(10, Math.min(3600, Number(data.durationSec) || 60));
+      state.bpm = Math.max(40, Math.min(240, Number(data.bpm) || 120));
+      state.beatSnap = data.beatSnap !== false;
+      state.selectedClipId = data.selectedClipId || (data.clips[0] ? data.clips[0].id : null);
+      state.tracks = data.tracks;
+      state.clips = data.clips;
+      state.mediaBin = Array.isArray(data.mediaBin) ? data.mediaBin.map(m => {
+        const item = { ...m, img: null };
+        if (item.dataUrl && item.type === "image") {
+          const im = new Image();
+          im.onload = () => { item.img = im; renderFrame(); };
+          im.src = item.dataUrl;
+        }
+        return item;
+      }) : [];
+
+      const bpmInp = document.getElementById("bpm-input");
+      if (bpmInp) bpmInp.value = state.bpm;
+      const durInp = document.getElementById("tl-duration-input");
+      if (durInp) durInp.value = state.durationSec;
+      const zoomInp = document.getElementById("zoom-slider");
+      if (zoomInp) zoomInp.value = state.pxPerSec;
+      const snapBtn = document.getElementById("beat-snap-btn");
+      if (snapBtn) {
+        snapBtn.textContent = state.beatSnap ? "Beat Snap: ON" : "Beat Snap: OFF";
+        snapBtn.classList.toggle("btn-active", state.beatSnap);
+      }
+    }
+
+    function restoreProjectState() {
+      try {
+        const raw = localStorage.getItem(PROJECT_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        applyProjectPayload(parsed);
+      } catch (e) {
+        console.warn("Could not restore saved project:", e);
+      }
+    }
+
+    function exportProjectJSON() {
+      const layoutRaw = localStorage.getItem(LAYOUT_STORAGE_KEY);
+      const bundle = {
+        schema: "coronaforge-editbay-project-v1.4.3",
+        exportedAt: new Date().toISOString(),
+        pxPerSec: state.pxPerSec,
+        durationSec: state.durationSec,
+        bpm: parseInt(document.getElementById("bpm-input").value, 10) || 120,
+        beatSnap: state.beatSnap,
+        selectedClipId: state.selectedClipId,
+        mediaBin: state.mediaBin.map(m => ({
+          id: m.id,
+          name: m.name,
+          type: m.type,
+          duration: m.duration,
+          color: m.color || "",
+          synthBeat: !!m.synthBeat,
+          dataUrl: m.dataUrl || null
+        })),
+        tracks: state.tracks,
+        clips: state.clips,
+        windowLayout: layoutRaw ? JSON.parse(layoutRaw) : null
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `corona-forge-project-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importProjectJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          applyProjectPayload(parsed);
+          if (parsed.windowLayout) {
+            localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(parsed.windowLayout));
+            restoreWindowLayout();
+          }
+          saveProjectState();
+          renderMediaBin();
+          renderTimeline();
+          renderInspector();
+          renderFrame();
+        } catch (err) {
+          alert("Invalid Corona Forge Edit Bay project JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetProjectDefaults() {
+      if (!confirm("Start a clean starter project? (Export Project JSON first if you want a backup.)")) return;
+      localStorage.removeItem(PROJECT_STORAGE_KEY);
+      window.__coronaCutHandoffImg = null;
+      applyProjectPayload(getDefaultProjectData());
+      seekTo(0);
+      renderMediaBin();
+      renderTimeline();
+      renderInspector();
+      renderFrame();
+      saveProjectState();
+    }
+
+    /* ======================================================================
        1. DRAG-REORDERABLE, RESIZABLE & PERSISTENT DOCK WINDOWS
        ====================================================================== */
-    const LAYOUT_STORAGE_KEY = "coronaforge_editbay_layout_v1";
-
     function saveWindowLayout() {
       const shell = document.getElementById("workspace-shell");
       if (!shell) return;
@@ -558,7 +754,6 @@
       const shell = document.getElementById("workspace-shell");
       let draggedWin = null;
 
-      // Persist user-resized dimensions automatically via ResizeObserver
       if (typeof ResizeObserver !== "undefined") {
         let resizeTimer = null;
         const ro = new ResizeObserver(() => {
@@ -611,11 +806,44 @@
     }
 
     /* ======================================================================
-       2. MEDIA BIN IMPORT & SYNTH AUDIO GENERATOR
+       2. TIMELINE DURATION EXPANSION & SHORTENING (MOUSE + CONTROLS)
+       ====================================================================== */
+    function setTimelineDuration(seconds) {
+      const clamped = Math.max(10, Math.min(3600, Math.round(Number(seconds) || 60)));
+      state.durationSec = clamped;
+      const inp = document.getElementById("tl-duration-input");
+      if (inp) inp.value = clamped;
+      if (state.currentTime > state.durationSec) {
+        seekTo(state.durationSec);
+      } else {
+        renderTimeline();
+      }
+      saveProjectState();
+    }
+
+    function adjustTimelineDuration(deltaSec) {
+      setTimelineDuration(state.durationSec + deltaSec);
+    }
+
+    function fitTimelineToClips() {
+      const maxEnd = state.clips.reduce((max, c) => Math.max(max, c.start + c.duration), 15);
+      setTimelineDuration(Math.ceil(maxEnd + 5));
+    }
+
+    function ensureTimelineFitsClips() {
+      const maxEnd = state.clips.reduce((max, c) => Math.max(max, c.start + c.duration), 0);
+      if (maxEnd > state.durationSec - 2) {
+        state.durationSec = Math.ceil(maxEnd + 10);
+        const inp = document.getElementById("tl-duration-input");
+        if (inp) inp.value = state.durationSec;
+      }
+    }
+
+    /* ======================================================================
+       3. MEDIA BIN IMPORT & SYNTH AUDIO GENERATOR
        ====================================================================== */
     document.getElementById("media-upload-input").addEventListener("change", function () {
       Array.from(this.files || []).forEach(file => {
-        const url = URL.createObjectURL(file);
         const isAudio = file.type.startsWith("audio/");
         const isImage = file.type.startsWith("image/");
         const mediaObj = {
@@ -624,17 +852,27 @@
           type: isAudio ? "audio" : (isImage ? "image" : "video"),
           duration: isImage ? 5 : 8,
           img: null,
-          audioUrl: isAudio ? url : null
+          dataUrl: null
         };
         if (isImage) {
-          const img = new Image();
-          img.onload = () => { mediaObj.img = img; renderFrame(); };
-          img.src = url;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            if (ev.target.result.length < 400000) mediaObj.dataUrl = ev.target.result;
+            const img = new Image();
+            img.onload = () => {
+              mediaObj.img = img;
+              renderFrame();
+              saveProjectState();
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
         }
         state.mediaBin.unshift(mediaObj);
       });
       this.value = "";
       renderMediaBin();
+      saveProjectState();
     });
 
     function addSynthBeatTrack() {
@@ -687,13 +925,15 @@
       };
       state.clips.push(newClip);
       state.selectedClipId = newClip.id;
+      ensureTimelineFitsClips();
       renderTimeline();
       renderInspector();
       renderFrame();
+      saveProjectState();
     }
 
     /* ======================================================================
-       3. UNLIMITED TRACKS (SOLO, MUTE, ON/OFF)
+       4. UNLIMITED TRACKS (SOLO, MUTE, ON/OFF)
        ====================================================================== */
     function addTrack(type) {
       const idx = state.tracks.length + 1;
@@ -708,6 +948,7 @@
       });
       renderTimeline();
       renderFrame();
+      saveProjectState();
     }
 
     function toggleTrackProp(trackId, prop) {
@@ -716,6 +957,7 @@
       trk[prop] = !trk[prop];
       renderTimeline();
       renderFrame();
+      saveProjectState();
     }
 
     function isTrackAudibleOrVisible(track) {
@@ -727,8 +969,15 @@
     }
 
     /* ======================================================================
-       4. BEAT SYNCHRONIZATION, RAZOR CUT, STRETCH & TRIM ENGINE
+       5. BEAT SYNCHRONIZATION, RAZOR CUT, STRETCH & TRIM ENGINE
        ====================================================================== */
+    function onBpmChanged() {
+      state.bpm = parseInt(document.getElementById("bpm-input").value, 10) || 120;
+      renderTimeline();
+      renderFrame();
+      saveProjectState();
+    }
+
     function getBeatIntervalSec() {
       const bpm = parseInt(document.getElementById("bpm-input").value, 10) || 120;
       return 60 / bpm;
@@ -745,6 +994,7 @@
       const btn = document.getElementById("beat-snap-btn");
       btn.textContent = state.beatSnap ? "Beat Snap: ON" : "Beat Snap: OFF";
       btn.classList.toggle("btn-active", state.beatSnap);
+      saveProjectState();
     }
 
     function snapSelectedToBeat() {
@@ -753,9 +1003,11 @@
       const beat = getBeatIntervalSec();
       clip.start = Number((Math.round(clip.start / beat) * beat).toFixed(3));
       clip.duration = Math.max(beat, Number((Math.round(clip.duration / beat) * beat).toFixed(3)));
+      ensureTimelineFitsClips();
       renderTimeline();
       renderInspector();
       renderFrame();
+      saveProjectState();
     }
 
     function toggleRazorTool() {
@@ -787,6 +1039,7 @@
       renderTimeline();
       renderInspector();
       renderFrame();
+      saveProjectState();
     }
 
     function splitSelectedAtPlayhead() {
@@ -800,14 +1053,18 @@
       renderTimeline();
       renderInspector();
       renderFrame();
+      saveProjectState();
     }
 
     /* ======================================================================
-       5. TIMELINE RULER, POINTER SCRUBBING & CLIP DRAG / TRIM HANDLES
+       6. TIMELINE RULER, POINTER SCRUBBING, MOUSE END-CAP & CLIP DRAG/TRIM
        ====================================================================== */
     function updateZoom(val) {
-      state.pxPerSec = parseInt(val, 10) || 48;
+      state.pxPerSec = Math.max(12, Math.min(140, parseInt(val, 10) || 48));
+      const slider = document.getElementById("zoom-slider");
+      if (slider) slider.value = state.pxPerSec;
       renderTimeline();
+      saveProjectState();
     }
 
     function formatTimecode(sec) {
@@ -833,10 +1090,12 @@
       ph.style.left = `${HEADER_OFFSET + state.currentTime * state.pxPerSec}px`;
     }
 
-    function initPlayheadScrubbing() {
+    function initPlayheadAndTimelineMouseControls() {
       const ruler = document.getElementById("tl-ruler-track");
       const cap = document.getElementById("playhead-cap");
+      const scrollBox = document.getElementById("tl-scroll-container");
       let scrubbing = false;
+      let draggingDuration = false;
 
       function scrubFromClientX(clientX) {
         const rect = ruler.getBoundingClientRect();
@@ -845,17 +1104,41 @@
       }
 
       ruler.addEventListener("pointerdown", e => {
+        if (e.target.classList.contains("tl-end-handle")) {
+          draggingDuration = true;
+          return;
+        }
         scrubbing = true;
         scrubFromClientX(e.clientX);
       });
+
       cap.addEventListener("pointerdown", e => {
         e.stopPropagation();
         scrubbing = true;
       });
+
       window.addEventListener("pointermove", e => {
-        if (scrubbing) scrubFromClientX(e.clientX);
+        if (scrubbing) {
+          scrubFromClientX(e.clientX);
+        } else if (draggingDuration) {
+          const rect = ruler.getBoundingClientRect();
+          const newSec = Math.max(10, Math.round((e.clientX - rect.left) / state.pxPerSec));
+          setTimelineDuration(newSec);
+        }
       });
-      window.addEventListener("pointerup", () => { scrubbing = false; });
+
+      window.addEventListener("pointerup", () => {
+        scrubbing = false;
+        draggingDuration = false;
+      });
+
+      scrollBox.addEventListener("wheel", e => {
+        if (e.ctrlKey) {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 6 : -6;
+          updateZoom(state.pxPerSec + delta);
+        }
+      }, { passive: false });
     }
 
     function renderTimeline() {
@@ -864,15 +1147,19 @@
       ruler.style.width = `${totalWidth}px`;
 
       const beat = getBeatIntervalSec();
+      const stepSec = state.pxPerSec < 24 ? 5 : (state.pxPerSec < 36 ? 2 : 1);
       let rulerHtml = "";
-      for (let s = 0; s <= state.durationSec; s++) {
+      for (let s = 0; s <= state.durationSec; s += stepSec) {
         const left = s * state.pxPerSec;
         rulerHtml += `<div style="position:absolute;left:${left}px;top:0;bottom:0;border-left:1px solid #334155;padding-left:3px;font-size:0.68rem;color:#94a3b8;">${s}s</div>`;
       }
-      for (let b = 0; b <= state.durationSec; b += beat) {
-        const left = b * state.pxPerSec;
-        rulerHtml += `<div style="position:absolute;left:${left}px;bottom:0;height:6px;border-left:1px solid rgba(245,158,11,0.45);"></div>`;
+      if (state.pxPerSec >= 24) {
+        for (let b = 0; b <= state.durationSec; b += beat) {
+          const left = b * state.pxPerSec;
+          rulerHtml += `<div style="position:absolute;left:${left}px;bottom:0;height:6px;border-left:1px solid rgba(245,158,11,0.45);"></div>`;
+        }
       }
+      rulerHtml += `<div class="tl-end-handle" style="left:${totalWidth}px;" title="Drag left/right with mouse to shorten or expand timeline length (${state.durationSec}s)">⇔</div>`;
       ruler.innerHTML = rulerHtml;
 
       const body = document.getElementById("tl-tracks-body");
@@ -938,7 +1225,6 @@
             const deltaSec = (ev.clientX - startX) / state.pxPerSec;
             if (edge === "move") {
               clip.start = snapTimeValue(origStart + deltaSec);
-              // Allow vertical track reassignment
               const elemUnder = document.elementFromPoint(ev.clientX, ev.clientY);
               const lane = elemUnder && elemUnder.closest(".tl-lane");
               if (lane && lane.dataset.trackId) {
@@ -954,6 +1240,7 @@
               clip.duration = Number((origDur + (origStart - newStart)).toFixed(3));
               clip.start = newStart;
             }
+            ensureTimelineFitsClips();
             renderTimeline();
             renderInspector();
             renderFrame();
@@ -962,6 +1249,7 @@
           function onUp() {
             window.removeEventListener("pointermove", onMove);
             window.removeEventListener("pointerup", onUp);
+            saveProjectState();
           }
 
           window.addEventListener("pointermove", onMove);
@@ -993,8 +1281,10 @@
       const clip = state.clips.find(c => c.id === state.selectedClipId);
       if (!clip) return;
       clip[field] = Math.max(0, parseFloat(val) || 0);
+      ensureTimelineFitsClips();
       renderTimeline();
       renderFrame();
+      saveProjectState();
     }
 
     function stretchClipBySpeed(newSpeedVal) {
@@ -1004,13 +1294,15 @@
       const baseDur = clip.duration * clip.speed;
       clip.speed = newSpeed;
       clip.duration = Number((baseDur / newSpeed).toFixed(2));
+      ensureTimelineFitsClips();
       renderTimeline();
       renderInspector();
       renderFrame();
+      saveProjectState();
     }
 
     /* ======================================================================
-       6. PREVIEW MONITOR RENDERER & WEB AUDIO BEAT PULSE
+       7. PREVIEW MONITOR RENDERER & WEB AUDIO BEAT PULSE
        ====================================================================== */
     let lastBeatIndex = -1;
     function triggerBeatClickIfAudible() {
@@ -1069,7 +1361,6 @@
       ctx.fillStyle = "#06080c";
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      // Render bottom-to-top visible video tracks
       const visibleTracks = [...state.tracks].reverse().filter(t => t.type === "video" && isTrackAudibleOrVisible(t));
       visibleTracks.forEach(trk => {
         const activeClips = state.clips.filter(c =>
@@ -1096,7 +1387,6 @@
         });
       });
 
-      // Persistent Corona Cut v14.2.0 Handoff Pixels if loaded
       if (window.__coronaCutHandoffImg) {
         const hImg = window.__coronaCutHandoffImg;
         const pad = 48;
@@ -1106,18 +1396,17 @@
         ctx.drawImage(hImg, Math.round((CANVAS_W - dw) / 2), Math.round((CANVAS_H - dh) / 2), dw, dh);
       }
 
-      // HUD Timecode & Beat Indicator
       const beatNum = Math.floor(state.currentTime / getBeatIntervalSec()) + 1;
       ctx.fillStyle = "rgba(8, 11, 16, 0.78)";
-      ctx.fillRect(24, CANVAS_H - 52, 420, 30);
+      ctx.fillRect(24, CANVAS_H - 52, 460, 30);
       ctx.fillStyle = "#93c5fd";
       ctx.font = "bold 14px monospace";
-      ctx.fillText(`TC ${formatTimecode(state.currentTime)} • BEAT #${beatNum} (${document.getElementById("bpm-input").value} BPM)`, 34, CANVAS_H - 32);
+      ctx.fillText(`TC ${formatTimecode(state.currentTime)} / ${state.durationSec}s • BEAT #${beatNum} (${document.getElementById("bpm-input").value} BPM)`, 34, CANVAS_H - 32);
       ctx.restore();
     }
 
     /* ======================================================================
-       7. CORONA CUT v14.2.0 ?forge_scene= PIXEL BRIDGE RECEIVER
+       8. CORONA CUT v14.2.0 ?forge_scene= PIXEL BRIDGE RECEIVER
        ====================================================================== */
     (function initCoronaCutEditBayReceiver() {
       const params = new URLSearchParams(window.location.search);
@@ -1147,10 +1436,12 @@
               name: gfx.fileName,
               type: "image",
               duration: scene.durationSec || 10,
+              dataUrl: gfx.previewWebP,
               img
             });
             renderMediaBin();
             renderFrame();
+            saveProjectState();
           };
           img.src = gfx.previewWebP;
         }
@@ -1159,9 +1450,10 @@
       }
     })();
 
-    // Boot NLE
+    // Boot NLE (Restore saved project & window layout before rendering)
+    restoreProjectState();
     initWindowDocking();
-    initPlayheadScrubbing();
+    initPlayheadAndTimelineMouseControls();
     renderMediaBin();
     renderTimeline();
     renderInspector();
