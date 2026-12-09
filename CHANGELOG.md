@@ -3,6 +3,15 @@
 All notable changes to **Corona Forge** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.3] - 2026-12-09
+### Added
+- **Automatic Project State Persistence (`coronaforge_editbay_project_v1`):** Debounced `localStorage` auto-save with live topbar status indicator (`Auto-Saved HH:MM:SS`) persisting tracks, clips, speeds, BPM, beat-snap settings, timeline length, zoom level, and embedded image data URLs.
+- **Portable Project JSON Export, Import & Reset:** Added **Export Project JSON**, **Import Project JSON**, and **New Project** buttons in `edit-bay.html`.
+- **Persistent Layout Lock Toggle (`#lock-layout-btn`):** Added **🔓 Layout: Unlocked / 🔒 Layout: Locked** button in the Edit Bay top bar that disables window drag-reordering and resizing and persists `layoutLocked` in `localStorage` and exported project JSON files.
+
+### Fixed
+- **Header-Only Dock Window Dragging:** Restricted `draggable="true"` activation strictly to `pointerdown` on `.win-header` so clicking or dragging inner timeline clips, trim handles, sliders, or the ruler never drags the parent window.
+
 ## [1.3.0] - 2026-12-06
 ### Added
 - **Interactive Canvas Drag & Resize Handles (`edit-bay.html`):** Added direct click-to-select, drag-to-reposition (`X`, `Y`), and 8-point corner/edge resize handles on the `1280×720` preview monitor for Track 2 PiP and Track 3 Lower-Third/Overlay clips, complete with magnetic center and broadcast safe-zone snap guides.
