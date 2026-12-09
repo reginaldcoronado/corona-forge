@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA FORGE v1.4.0 — Modular OpenShot-Style NLE Edit Bay</title>
+  <title>CORONA FORGE v1.4.2 — Modular OpenShot-Style NLE Edit Bay</title>
   <style>
     :root {
       --bg: #080b10;
@@ -506,12 +506,67 @@
       ]
     };
 
-    /* ======================================================================
-       1. DRAG-REORDERABLE & RESIZABLE DOCK WINDOWS
+   /* ======================================================================
+       1. DRAG-REORDERABLE, RESIZABLE & PERSISTENT DOCK WINDOWS
        ====================================================================== */
+    const LAYOUT_STORAGE_KEY = "coronaforge_editbay_layout_v1";
+
+    function saveWindowLayout() {
+      const shell = document.getElementById("workspace-shell");
+      if (!shell) return;
+      const order = [...shell.querySelectorAll(".dock-window")].map(el => el.id);
+      const sizes = {};
+      shell.querySelectorAll(".dock-window").forEach(el => {
+        sizes[el.id] = {
+          width: el.style.width || "",
+          height: el.style.height || ""
+        };
+      });
+      localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify({ order, sizes }));
+    }
+
+    function restoreWindowLayout() {
+      try {
+        const raw = localStorage.getItem(LAYOUT_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        const shell = document.getElementById("workspace-shell");
+        if (!shell || !saved) return;
+
+        if (Array.isArray(saved.order)) {
+          saved.order.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) shell.appendChild(el);
+          });
+        }
+        if (saved.sizes && typeof saved.sizes === "object") {
+          Object.entries(saved.sizes).forEach(([id, dims]) => {
+            const el = document.getElementById(id);
+            if (el && dims) {
+              if (dims.width) el.style.width = dims.width;
+              if (dims.height) el.style.height = dims.height;
+            }
+          });
+        }
+      } catch (e) {
+        console.warn("Could not restore saved Edit Bay layout:", e);
+      }
+    }
+
     function initWindowDocking() {
+      restoreWindowLayout();
       const shell = document.getElementById("workspace-shell");
       let draggedWin = null;
+
+      // Persist user-resized dimensions automatically via ResizeObserver
+      if (typeof ResizeObserver !== "undefined") {
+        let resizeTimer = null;
+        const ro = new ResizeObserver(() => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(saveWindowLayout, 200);
+        });
+        document.querySelectorAll(".dock-window").forEach(win => ro.observe(win));
+      }
 
       document.querySelectorAll(".dock-window").forEach(win => {
         const header = win.querySelector(".win-header");
@@ -535,6 +590,7 @@
             const toIdx = all.indexOf(win);
             if (fromIdx < toIdx) shell.insertBefore(draggedWin, win.nextSibling);
             else shell.insertBefore(draggedWin, win);
+            saveWindowLayout();
           }
           draggedWin = null;
         });
@@ -542,6 +598,7 @@
     }
 
     function resetWindowLayout() {
+      localStorage.removeItem(LAYOUT_STORAGE_KEY);
       const shell = document.getElementById("workspace-shell");
       ["win-media", "win-preview", "win-props", "win-timeline"].forEach(id => {
         const el = document.getElementById(id);
