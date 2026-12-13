@@ -3,6 +3,10 @@
 All notable changes to **Corona Forge** are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0-wip] - 2026-12-12
+### Added
+- **Co-Adaptive Bridge & Easy Mode Helpers (`corona-bridge.js`, `scene-vault.html`, `index.html`):** Synced `corona-ecosystem-handoff-v15-ai` bridge helpers (`SimpleAI.analyzeForgeTimeline`, `SimpleAI.explainForKids`, `mountHowToGuide`, `mountInstallButton`) and added friendly starter guidance on Scene Vault (`scene-vault.html`) and the Forge home page (`index.html`).
+
 ## [1.4.3] - 2026-12-09
 ### Added
 - **Automatic Project State Persistence (`coronaforge_editbay_project_v1`):** Debounced `localStorage` auto-save with live topbar status indicator (`Auto-Saved HH:MM:SS`) persisting tracks, clips, speeds, BPM, beat-snap settings, timeline length, zoom level, and embedded image data URLs.
