@@ -3,108 +3,409 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA CUT // Scene Vault v1.3.0 (Two-Way Edit Bay Preset Sync)</title>
+  <title>CORONA FORGE // Scene Vault (Kid &amp; Pro Mode · Two-Way Sync)</title>
   <style>
     :root {
-      --bg: #0f1115; --panel: #171a21; --panel-alt: #1e232d; --border: #2a303c;
-      --text: #f3f4f6; --muted: #9ca3af; --accent: #ef4444; --emerald: #10b981; --blue: #3b82f6; --purple: #8b5cf6;
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-alt: #1e232d;
+      --border: #2a303c;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --purple: #8b5cf6;
+      --amber: #f59e0b;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    body.kid-mode {
+      font-size: 1.05rem;
+    }
+
     .studio-nav {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      padding: 14px 24px; background: #0b0d10; border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 24px;
+      background: #0b0d10;
+      border-bottom: 1px solid var(--border);
     }
-    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.06em; display: flex; align-items: center; gap: 8px; }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .brand span { color: var(--blue); }
+
     .badge-ver {
-      font-size: 0.7rem; background: rgba(139, 92, 246, 0.16); color: #ddd6fe;
-      border: 1px solid rgba(139, 92, 246, 0.45); padding: 2px 8px; border-radius: 999px;
+      font-size: 0.72rem;
+      background: rgba(139, 92, 246, 0.16);
+      color: #ddd6fe;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
     .nav-links a {
-      color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 6px 10px; border-radius: 6px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
     }
-    .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--panel-alt); border: 1px solid var(--border); }
-    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
-    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-    .card h2 { font-size: 1.05rem; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.active.kid {
+      background: var(--emerald);
+      color: #062118;
+    }
+
+    .mode-btn.active.pro {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .kid-banner {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .kid-banner h1 {
+      font-size: 1.2rem;
+      color: #a7f3d0;
+      margin-bottom: 4px;
+    }
+
+    .kid-banner p {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    body.kid-mode label {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
     input, select {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; margin-bottom: 10px;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
     }
+
+    body.kid-mode input,
+    body.kid-mode select {
+      padding: 11px 13px;
+      font-size: 0.96rem;
+    }
+
     button {
-      background: var(--blue); color: #fff; border: none; border-radius: 8px; padding: 9px 14px;
-      font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .btn-emerald { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
-    .btn-danger { background: #2a303c; color: var(--text); }
+
+    body.kid-mode button {
+      padding: 11px 16px;
+      font-size: 0.95rem;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-danger {
+      background: #2a303c;
+      color: var(--text);
+    }
+
+    .pro-only { display: none; }
+    body.pro-mode .pro-only { display: block; }
+    body.pro-mode .pro-only-inline { display: inline-flex; }
+    .pro-only-inline { display: none; }
+
+    .kid-only { display: block; }
+    body.pro-mode .kid-only { display: none; }
+
     .scene-item {
-      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .meta-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; font-size: 0.73rem; color: var(--muted); }
-    .pill { background: var(--bg); border: 1px solid var(--border); padding: 2px 7px; border-radius: 5px; }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .studio-footer {
+      max-width: 1180px;
+      margin: 0 auto 36px;
+      padding: 16px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-links a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #111827;
+      color: var(--text);
+      border: 1px solid var(--emerald);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show { opacity: 1; }
   </style>
 </head>
-<body>
+<body class="kid-mode">
 
   <nav class="studio-nav">
     <div class="brand">
-      CORONA CUT // <span>SCENE VAULT</span>
-      <span class="badge-ver">v1.3.0 · TWO-WAY SYNC</span>
+      CORONA FORGE // <span>SCENE VAULT</span>
+      <span class="badge-ver">KID &amp; PRO MODE · TWO-WAY SYNC</span>
     </div>
+
     <div class="nav-links">
       <a href="./index.html">Forge Pipeline</a>
-      <a href="./edit-bay.html">Edit Bay</a>
+      <a href="./edit-bay.html">Forge Bay</a>
       <a href="./studio-ad.html">Studio AD &amp; RBAC</a>
       <a href="./scene-vault.html" class="active">Scene Vault</a>
+    </div>
+
+    <div class="mode-switch" role="group" aria-label="Interface Mode">
+      <button type="button" id="btn-kid-mode" class="mode-btn kid active" onclick="setMode('kid')">😊 Kid Mode</button>
+      <button type="button" id="btn-pro-mode" class="mode-btn pro" onclick="setMode('pro')">🎛️ Pro Mode</button>
     </div>
   </nav>
 
   <main class="container">
+    <section class="kid-banner" id="mode-banner">
+      <div>
+        <h1 id="banner-title">😊 Scene Vault — Pick a Fun Scene Style or Save Your Own!</h1>
+        <p id="banner-desc">Tap <strong>Send to Forge Bay →</strong> on any card to open your video editor with that look and words ready.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-amber" onclick="readAloudHelp()">🔊 Read Aloud</button>
+        <button type="button" class="btn-danger" onclick="loadFromStorage()">↻ Sync Vault</button>
+      </div>
+    </section>
+
     <div class="grid">
-      <!-- Left: Stored Scene Presets (Synced with Edit Bay) -->
+      <!-- Left: Stored Presets Synced with Forge Bay -->
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--border);">
-          <h2 style="margin:0; padding:0; border:none;">Stored Scene, Transform &amp; FX Presets</h2>
-          <button type="button" class="btn-danger" style="padding:5px 10px; font-size:0.76rem;" onclick="loadFromStorage()">↻ Refresh</button>
-        </div>
+        <h2>Saved Scene &amp; Look Presets (Synced with Forge Bay)</h2>
         <div id="scene-list"></div>
       </div>
-<div style="background:#111827;border:2px solid #10b981;border-radius:14px;padding:12px 16px;margin-bottom:12px;color:#e2e8f0;font-size:0.92rem;">
-  <strong style="color:#6ee7b7;">🗂️ Friendly Scene Vault Tip:</strong> Type a simple scene name (like <em>My Intro</em>), pick a look, and click <strong>Save Preset to Vault</strong> so you can reuse it anytime.
-</div>
-      <!-- Right: Save New Scene Preset -->
+
+      <!-- Right: Create / Save Scene Preset -->
       <div class="card">
-        <h2>Save New Scene &amp; Coordinate Preset</h2>
-        <div class="row-2">
+        <h2 id="form-heading">✨ Make a New Scene Card</h2>
+
+        <div class="row-2 pro-only">
           <div>
             <label for="scn-code">Scene Code / ID</label>
             <input type="text" id="scn-code" placeholder="SCN-005" />
           </div>
           <div>
-            <label for="scn-lut">Color LUT Preset</label>
-            <select id="scn-lut">
-              <option value="Teal & Orange Cinematic">Teal &amp; Orange Cinematic</option>
-              <option value="Rec.709 Clean">Rec.709 Clean</option>
-              <option value="Moody Noir">Moody Noir</option>
-              <option value="Vintage 16mm Film">Vintage 16mm Film</option>
-            </select>
+            <label for="scn-scale">Scale (%)</label>
+            <input type="number" id="scn-scale" value="100" min="10" max="200" />
           </div>
         </div>
 
-        <label for="scn-title">Scene Preset Title</label>
-        <input type="text" id="scn-title" placeholder="e.g., Bottom-Left Broadcast Lower-Third" />
+        <label for="scn-title" id="lbl-title">Scene Name (e.g., Science Intro or Cool Title)</label>
+        <input type="text" id="scn-title" placeholder="e.g., My Volcano Experiment Title" />
 
-        <label for="scn-lower">Lower-Third Graphic Overlay Text</label>
+        <label for="scn-lut" id="lbl-lut">Color Look (Style)</label>
+        <select id="scn-lut">
+          <option value="Teal & Orange Cinematic">Teal &amp; Orange Cinematic (Bright &amp; Punchy)</option>
+          <option value="Rec.709 Clean">Rec.709 Clean (Natural Colors)</option>
+          <option value="Moody Noir">Moody Noir (Cool &amp; Dramatic)</option>
+          <option value="Vintage 16mm Film">Vintage 16mm Film (Warm Retro)</option>
+        </select>
+
+        <label for="scn-lower" id="lbl-lower">Words Shown on Screen (Lower-Third)</label>
         <input type="text" id="scn-lower" />
 
-        <div class="row-2">
+        <div class="row-2 pro-only">
           <div>
             <label for="scn-x">Canvas X (px)</label>
             <input type="number" id="scn-x" value="64" />
@@ -115,95 +416,246 @@
           </div>
         </div>
 
-        <button type="button" onclick="saveScene()">Save Preset to Vault</button>
+        <div class="row-2 pro-only">
+          <div>
+            <label for="scn-opacity">Opacity (%)</label>
+            <input type="number" id="scn-opacity" value="100" min="10" max="100" />
+          </div>
+          <div>
+            <label for="scn-fx-note">VLC FX Note (Optional)</label>
+            <input type="text" id="scn-fx-note" placeholder="e.g., +10% Contrast, Voice Clarity" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="saveScene()">💾 Save Preset</button>
+          <button type="button" class="btn-emerald" onclick="saveAndSendToForgeBay()">🚀 Save &amp; Send to Forge Bay →</button>
+        </div>
       </div>
     </div>
   </main>
 
+  <footer class="studio-footer">
+    <div>
+      <strong>Corona Forge Scene Vault</strong> · Two-way preset sync with <code>edit-bay.html</code> (<code>coronaforge_scene_vault_v1</code>)[cite: 1, 4].
+    </div>
+    <div class="footer-links">
+      <a href="https://ofisdesk-pal.pages.dev" target="_blank" rel="noopener noreferrer">Ofis DeskPal</a>
+      <a href="./index.html">SiTa / Forge Suite</a>
+      <a href="https://senior-care.sita-dxk.pages.dev" target="_blank" rel="noopener noreferrer">SiTa Grandparent Mode</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
   <script>
     const STORAGE_VAULT = "coronaforge_scene_vault_v1";
+    const STORAGE_HANDOFF = "coronaforge_handoff_blueprint";
+    const STORAGE_MODE = "coronaforge_scene_vault_mode_v1";
+
     const session = JSON.parse(localStorage.getItem("coronacut_active_session") || "null") || {
       name: "Studio Editor",
-      studio: "CORONA CUT STUDIO"
+      studio: "CORONA FORGE STUDIO"
     };
 
-    const DEFAULT_LOWER = `${(session.studio || "CORONA CUT STUDIO").toUpperCase()} // ${session.name.toUpperCase()}`;
+    const DEFAULT_LOWER = `${(session.studio || "CORONA FORGE STUDIO").toUpperCase()} // ${session.name.toUpperCase()}`;
     document.getElementById("scn-lower").value = DEFAULT_LOWER;
 
     const SEED_SCENES = [
-      { code: "SCN-001", title: "Cyber Grid Opening Hook", lut: "Teal & Orange Cinematic", lower: DEFAULT_LOWER, x: 64, y: 580, scale: 100 },
-      { code: "SCN-002", title: "Top-Right PiP Camera B", lut: "Rec.709 Clean", lower: DEFAULT_LOWER, x: 860, y: 70, scale: 32 }
+      {
+        code: "SCN-001",
+        title: "Big Opening Title Card",
+        kidSummary: "Great for starting your video with a big title at the bottom.",
+        lut: "Teal & Orange Cinematic",
+        lower: DEFAULT_LOWER,
+        x: 64,
+        y: 580,
+        scale: 100,
+        opacity: 100,
+        fxNote: "Standard Studio Grade"
+      },
+      {
+        code: "SCN-002",
+        title: "Corner Picture-in-Picture Box",
+        kidSummary: "Puts a small helper picture or webcam box in the top-right corner.",
+        lut: "Rec.709 Clean",
+        lower: DEFAULT_LOWER,
+        x: 860,
+        y: 70,
+        scale: 32,
+        opacity: 100,
+        fxNote: "PiP Safe Margin"
+      }
     ];
 
     let scenes = [];
 
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function setMode(mode) {
+      const isPro = mode === "pro";
+      document.body.classList.toggle("pro-mode", isPro);
+      document.body.classList.toggle("kid-mode", !isPro);
+      document.getElementById("btn-kid-mode").classList.toggle("active", !isPro);
+      document.getElementById("btn-pro-mode").classList.toggle("active", isPro);
+
+      document.getElementById("banner-title").textContent = isPro
+        ? "🎛️ Scene Vault (Pro Mode) — Two-Way Preset & Coordinate Sync"
+        : "😊 Scene Vault — Pick a Fun Scene Style or Save Your Own!";
+
+      document.getElementById("banner-desc").innerHTML = isPro
+        ? "Manage <code>X/Y</code> coordinates, <code>Scale</code>, <code>Opacity</code>, LUTs, and VLC FX presets synced with <strong>Forge Bay</strong> (<code>edit-bay.html</code>)."
+        : "Tap <strong>Send to Forge Bay →</strong> on any card to open your video editor with that look and words ready.";
+
+      document.getElementById("form-heading").textContent = isPro
+        ? "Save Scene, Transform & FX Preset"
+        : "✨ Make a New Scene Card";
+
+      localStorage.setItem(STORAGE_MODE, mode);
+      renderScenes();
+    }
+
+    function readAloudHelp() {
+      if (!("speechSynthesis" in window)) {
+        showToast("Read Aloud is not supported in this browser.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const text = document.body.classList.contains("pro-mode")
+        ? "Scene Vault Pro Mode. Choose a saved scene preset to send to Forge Bay, or save new coordinates, scale, opacity, and color look settings."
+        : "Welcome to Scene Vault. Pick a scene card on the left, or type a name and words on the right, then tap Send to Forge Bay.";
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
     function loadFromStorage() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_VAULT) || "null");
-        scenes = Array.isArray(saved) && saved.length ? saved : [...SEED_SCENES];
-        if (!saved) localStorage.setItem(STORAGE_VAULT, JSON.stringify(scenes));
-      } catch (e) {
+        if (Array.isArray(saved) && saved.length) {
+          scenes = saved;
+        } else {
+          scenes = [...SEED_SCENES];
+          localStorage.setItem(STORAGE_VAULT, JSON.stringify(scenes));
+        }
+      } catch (err) {
         scenes = [...SEED_SCENES];
       }
       renderScenes();
     }
 
-    function saveScene() {
+    function buildPresetFromForm() {
       const code = document.getElementById("scn-code").value.trim() || `SCN-${String(scenes.length + 1).padStart(3, "0")}`;
-      const title = document.getElementById("scn-title").value.trim() || "Custom Sequence Preset";
+      const title = document.getElementById("scn-title").value.trim() || "Custom Scene Preset";
       const lut = document.getElementById("scn-lut").value;
       const lower = document.getElementById("scn-lower").value.trim() || DEFAULT_LOWER;
-      const x = parseInt(document.getElementById("scn-x").value, 10) || 64;
-      const y = parseInt(document.getElementById("scn-y").value, 10) || 580;
+      const x = Number.isFinite(parseInt(document.getElementById("scn-x").value, 10)) ? parseInt(document.getElementById("scn-x").value, 10) : 64;
+      const y = Number.isFinite(parseInt(document.getElementById("scn-y").value, 10)) ? parseInt(document.getElementById("scn-y").value, 10) : 580;
+      const scale = Number.isFinite(parseInt(document.getElementById("scn-scale").value, 10)) ? parseInt(document.getElementById("scn-scale").value, 10) : 100;
+      const opacity = Number.isFinite(parseInt(document.getElementById("scn-opacity").value, 10)) ? parseInt(document.getElementById("scn-opacity").value, 10) : 100;
+      const fxNote = document.getElementById("scn-fx-note").value.trim();
 
-      scenes.unshift({ code, title, lut, lower, x, y, scale: 100 });
+      return {
+        code,
+        title,
+        kidSummary: `Custom look (${lut}) with screen text "${lower}".`,
+        lut,
+        lower,
+        x,
+        y,
+        scale,
+        opacity,
+        fxNote
+      };
+    }
+
+    function saveScene() {
+      const preset = buildPresetFromForm();
+      scenes.unshift(preset);
       localStorage.setItem(STORAGE_VAULT, JSON.stringify(scenes));
       document.getElementById("scn-code").value = "";
       document.getElementById("scn-title").value = "";
+      document.getElementById("scn-fx-note").value = "";
       renderScenes();
+      showToast(`Saved "${preset.title}" to Scene Vault.`);
+      return preset;
+    }
+
+    function pushPresetObjectToForgeBay(s) {
+      if (!s) return;
+      const x = s.x ?? 64;
+      const y = s.y ?? 580;
+      const scale = s.scale ?? 100;
+      const opacity = s.opacity ?? 100;
+      const payload = {
+        source: "scene-vault-two-way",
+        code: s.code,
+        title: `${s.code}: ${s.title}`,
+        lut: s.lut || "Rec.709 Clean",
+        lower: s.lower || DEFAULT_LOWER,
+        x,
+        y,
+        scale,
+        opacity,
+        vlcFx: s.vlcFx || null,
+        blueprint: `SCENE VAULT PRESET: ${s.code} — ${s.title}\nLUT: ${s.lut || "Rec.709 Clean"}\nLOWER-THIRD: ${s.lower || DEFAULT_LOWER}\nCOORDINATES: X=${x}, Y=${y}, SCALE=${scale}%, OPACITY=${opacity}%`,
+        timestamp: new Date().toISOString()
+      };
+      localStorage.setItem(STORAGE_HANDOFF, JSON.stringify(payload));
+      window.location.href = "./edit-bay.html?from=scene-vault";
+    }
+
+    function saveAndSendToForgeBay() {
+      const preset = saveScene();
+      pushPresetObjectToForgeBay(preset);
     }
 
     function sendPresetToEditBay(idx) {
-      const s = scenes[idx];
-      if (!s) return;
-      const payload = {
-        source: "scene-vault-v1.3.0",
-        title: `${s.code}: ${s.title}`,
-        lut: s.lut,
-        blueprint: `SCENE VAULT PRESET: ${s.code} — ${s.title}\nLUT: ${s.lut}\nLOWER-THIRD: ${s.lower}\nCOORDINATES: X=${s.x ?? 64}, Y=${s.y ?? 580}, SCALE=${s.scale ?? 100}%`,
-        timestamp: new Date().toISOString()
-      };
-      localStorage.setItem("coronaforge_handoff_blueprint", JSON.stringify(payload));
-      window.location.href = "./edit-bay.html?from=scene-vault";
+      pushPresetObjectToForgeBay(scenes[idx]);
     }
 
     function deleteScene(idx) {
       scenes.splice(idx, 1);
       localStorage.setItem(STORAGE_VAULT, JSON.stringify(scenes));
       renderScenes();
+      showToast("Removed preset from vault.");
     }
 
     function renderScenes() {
+      const isPro = document.body.classList.contains("pro-mode");
       document.getElementById("scene-list").innerHTML = scenes.map((s, i) => `
         <div class="scene-item">
           <div style="flex:1; min-width:220px;">
-            <strong>${s.code} — ${s.title}</strong>
+            <strong>${isPro ? `${s.code} — ` : ""}${s.title}</strong>
+            ${!isPro && s.kidSummary ? `<div style="font-size:0.86rem; color:var(--muted); margin-top:3px;">${s.kidSummary}</div>` : ""}
             <div class="meta-pills">
-              <span class="pill">LUT: ${s.lut}</span>
-              ${s.x !== undefined ? `<span class="pill">Pos: (${s.x}, ${s.y})</span>` : ""}
-              ${s.scale !== undefined ? `<span class="pill">Scale: ${s.scale}%</span>` : ""}
-              ${s.vlcFx ? `<span class="pill">FX: B${s.vlcFx.brightness}% C${s.vlcFx.contrast}%</span>` : ""}
+              <span class="pill">🎨 Look: ${s.lut || "Rec.709 Clean"}</span>
+              ${isPro && s.x !== undefined ? `<span class="pill">Pos: (${s.x}, ${s.y})</span>` : ""}
+              ${isPro && s.scale !== undefined ? `<span class="pill">Scale: ${s.scale}%</span>` : ""}
+              ${isPro && s.opacity !== undefined ? `<span class="pill">Opacity: ${s.opacity}%</span>` : ""}
+              ${isPro && s.vlcFx ? `<span class="pill">FX: B${s.vlcFx.brightness}% C${s.vlcFx.contrast}%</span>` : ""}
+              ${isPro && s.fxNote ? `<span class="pill">Note: ${s.fxNote}</span>` : ""}
             </div>
-            <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Text: <code>${s.lower}</code></div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:5px;">
+              Screen Text: <code>${s.lower || DEFAULT_LOWER}</code>
+            </div>
           </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-emerald" style="padding:6px 10px; font-size:0.76rem;" onclick="sendPresetToEditBay(${i})">Send to Edit Bay →</button>
-            <button type="button" class="btn-danger" style="padding:6px 9px; font-size:0.76rem;" onclick="deleteScene(${i})">✕</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-emerald" onclick="sendPresetToEditBay(${i})">Send to Forge Bay →</button>
+            <button type="button" class="btn-danger" onclick="deleteScene(${i})" title="Delete preset">✕</button>
           </div>
         </div>
       `).join("");
     }
 
+    const savedMode = localStorage.getItem(STORAGE_MODE);
+    setMode(savedMode === "pro" ? "pro" : "kid");
     loadFromStorage();
   </script>
 </body>
