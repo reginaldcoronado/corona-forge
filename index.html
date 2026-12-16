@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA FORGE v2.0.0-wip // Easy Video Maker &amp; Production Pipeline</title>
+  <title>CORONA FORGE v3.0.0-wip // Media Collector, Collator &amp; Story Plan Maker</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -17,9 +17,14 @@
       --emerald: #10b981;
       --blue: #3b82f6;
       --amber: #f59e0b;
+      --purple: #8b5cf6;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -29,7 +34,7 @@
       min-height: 100vh;
     }
 
-    .forge-nav {
+    .studio-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -45,98 +50,149 @@
 
     .brand {
       font-weight: 800;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       letter-spacing: 0.06em;
       display: flex;
       align-items: center;
       gap: 8px;
     }
-    .brand span { color: var(--accent); }
 
-    .nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .brand span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 6px;
       transition: 0.15s ease;
     }
-    .nav-links a:hover { color: var(--text); background: var(--panel-alt); }
+
+    .nav-links a:hover,
     .nav-links a.active {
       color: var(--text);
       background: var(--panel-alt);
       border: 1px solid var(--border);
     }
 
-    .nav-right { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
     .version-badge {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      font-size: 0.76rem;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       letter-spacing: 0.04em;
     }
 
-    .mode-switch {
+    .mode-toggle {
       display: inline-flex;
-      background: var(--panel-alt);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 2px;
       gap: 2px;
     }
+
     .mode-btn {
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      border: none;
       background: transparent;
       color: var(--muted);
-      border: none;
-      border-radius: 6px;
-      padding: 5px 11px;
-      font-size: 0.8rem;
       font-weight: 700;
-      cursor: pointer;
     }
+
     .mode-btn.active {
       background: var(--emerald);
-      color: #052e16;
+      color: #062118;
     }
 
-    .session-btn {
-      font-size: 0.8rem;
+    .session-pill {
+      font-size: 0.78rem;
       color: var(--text);
-      background: var(--panel-alt);
+      background: var(--panel);
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 6px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
     }
-    .session-btn:hover { border-color: var(--blue); background: #252b38; }
 
-    .container { max-width: 1220px; margin: 0 auto; padding: 24px 20px 48px; }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
 
-    .kid-welcome {
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.45);
+    .guide-banner {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.35);
       border-radius: 12px;
       padding: 16px 20px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       flex-wrap: wrap;
       gap: 12px;
     }
-    .kid-welcome strong { color: #93c5fd; font-size: 1rem; display: block; margin-bottom: 3px; }
-    .kid-welcome p { color: var(--text); font-size: 0.95rem; }
+
+    .guide-banner h2 {
+      font-size: 1rem;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .guide-banner p {
+      font-size: 0.88rem;
+      color: var(--text);
+      max-width: 820px;
+    }
+
+    .howto-panel {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--emerald);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .howto-panel.open {
+      display: block;
+    }
+
+    .howto-panel h3 {
+      font-size: 1rem;
+      color: #6ee7b7;
+      margin-bottom: 8px;
+    }
+
+    .howto-steps {
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
 
     .forge-header {
       display: flex;
@@ -148,8 +204,9 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 22px 24px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
+
     .forge-header .eyebrow {
       font-size: 0.78rem;
       text-transform: uppercase;
@@ -158,96 +215,248 @@
       font-weight: 700;
       margin-bottom: 4px;
     }
-    .forge-header h1 { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
-    .forge-header p { color: var(--muted); font-size: 0.95rem; max-width: 690px; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .forge-header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .forge-header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 720px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
     button, .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 16px;
+      padding: 8px 14px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
       text-decoration: none;
       transition: 0.15s ease;
+      background: var(--panel-alt);
+      color: var(--text);
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: var(--panel-alt); color: var(--text); border-color: var(--border); }
-    .btn-secondary:hover { background: #282f3d; }
-    .btn-emerald { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
-    .btn-emerald:hover { background: rgba(16, 185, 129, 0.28); }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--panel-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #282f3d;
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
 
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
-    .stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
-    .stat-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
-    .stat-value { font-size: 1.65rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-    .stat-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
     .workspace-grid {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       gap: 20px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
-    @media (max-width: 920px) { .workspace-grid { grid-template-columns: 1fr; } }
 
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
     .card-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 14px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
-    .card-header h2 { font-size: 1.08rem; font-weight: 700; }
 
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-    @media (max-width: 580px) { .form-row { grid-template-columns: 1fr; } }
+    .card-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
 
-    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
     input, select, textarea {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
+      padding: 8px 11px;
+      font-size: 0.86rem;
       font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); border-color: transparent; }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--blue);
+      border-color: transparent;
+    }
+
     textarea {
-      min-height: 150px;
+      min-height: 175px;
       resize: vertical;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.5;
     }
 
-    .buddy-box {
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-      color: #d1fae5;
+    .inline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
     }
 
+    .protected-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Media Bin */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      background: var(--panel-alt);
+      margin-bottom: 12px;
+      transition: 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .media-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .media-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* Timer */
     .sprint-box {
       text-align: center;
       background: var(--panel-alt);
@@ -256,16 +465,24 @@
       padding: 18px;
       margin-bottom: 16px;
     }
+
     .sprint-clock {
-      font-size: 3.1rem;
+      font-size: 3rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.03em;
       margin: 6px 0 12px;
       color: var(--text);
     }
-    .sprint-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
 
+    .sprint-controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Pipeline */
     .pipeline-toolbar {
       display: flex;
       justify-content: space-between;
@@ -274,18 +491,33 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .tab-btn {
       background: var(--panel-alt);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      font-size: 0.8rem;
+      padding: 6px 11px;
+      font-size: 0.78rem;
       border-radius: 6px;
     }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .project-list { display: grid; gap: 12px; }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .project-list {
+      display: grid;
+      gap: 12px;
+    }
+
     .project-item {
       background: var(--panel-alt);
       border: 1px solid var(--border);
@@ -297,45 +529,96 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    .project-meta { flex: 1; min-width: 240px; }
-    .project-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
-    .project-title { font-weight: 700; font-size: 1rem; }
 
-    .tag { font-size: 0.74rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); }
-    .tag-episode { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
-    .tag-reel { background: rgba(59, 130, 246, 0.14); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
-    .tag-stage { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .project-meta {
+      flex: 1;
+      min-width: 240px;
+    }
 
-    .project-notes { font-size: 0.84rem; color: var(--muted); }
-    .progress-track { width: 100%; max-width: 320px; height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .progress-fill { height: 100%; background: var(--emerald); transition: width 0.25s ease; }
-    .project-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .project-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
 
-    .pro-only { display: none; }
-    body.mode-pro .pro-only { display: inline-flex; }
-    body.mode-pro div.pro-only, body.mode-pro span.pro-only { display: block; }
-    body.mode-easy .easy-only { display: block; }
-    body.mode-pro .easy-only { display: none; }
+    .project-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
 
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .tag-reel {
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .tag-stage {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .project-notes {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 320px;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--emerald);
+      transition: width 0.25s ease;
+    }
+
+    .project-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Profile Modal */
     .modal-backdrop {
+      display: none;
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.72);
-      display: none;
+      z-index: 500;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      z-index: 500;
+      padding: 16px;
     }
-    .modal-backdrop.open { display: flex; }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
     .modal-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
+      max-width: 460px;
       width: 100%;
-      max-width: 500px;
-      padding: 22px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      padding: 20px;
     }
 
     .toast {
@@ -347,7 +630,7 @@
       border: 1px solid var(--emerald);
       padding: 10px 16px;
       border-radius: 8px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
       opacity: 0;
@@ -356,251 +639,284 @@
       transition: 0.2s ease;
       z-index: 999;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
     footer {
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       padding: 20px;
       border-top: 1px solid var(--border);
     }
 
     @media print {
-      body { background: #ffffff; color: #111827; }
-      .forge-nav, .no-print, .toast, .modal-backdrop { display: none !important; }
-      .forge-header, .stat-card, .card, .project-item, .sprint-box, .kid-welcome {
-        background: #ffffff !important;
-        color: #111827 !important;
-        border: 1px solid #d1d5db !important;
+      .studio-nav, .no-print, .toast, .modal-backdrop {
+        display: none !important;
       }
-      .stat-value, h1, h2, .project-title { color: #111827 !important; }
-      p, label, .project-notes, footer { color: #4b5563 !important; }
+      body {
+        background: #fff;
+        color: #111;
+      }
     }
   </style>
 </head>
-<body class="mode-easy">
+<body>
 
-  <nav class="forge-nav" aria-label="Corona Forge Studio Navigation">
-    <div class="brand">CORONA <span>FORGE</span></div>
-    <div class="nav-links" id="nav-links">
-      <a href="./index.html" class="active"><span class="easy-only">Video Ideas</span><span class="pro-only">Forge Pipeline</span></a>
-      <a href="./edit-bay.html"><span class="easy-only">Edit Video</span><span class="pro-only">Edit Bay (NLE)</span></a>
-      <a href="./studio-ad.html"><span class="easy-only">Team &amp; Roles</span><span class="pro-only">Studio AD &amp; RBAC</span></a>
-      <a href="./scene-vault.html"><span class="easy-only">Saved Looks</span><span class="pro-only">Scene Vault</span></a>
+  <!-- Top Navigation -->
+  <nav class="studio-nav" aria-label="Corona Forge Navigation">
+    <div class="brand">CORONA <span>FORGE</span> <span class="version-badge">v3.0.0-wip</span></div>
+    <div class="nav-links">
+      <a href="./index.html" class="active">Collector &amp; Plan</a>
+      <a href="../corona-cut.html">Forge Bay (Finish)</a>
+      <a href="../active-directory.html">Studio AD &amp; RBAC</a>
+      <a href="../scene-vault.html">Scene Vault</a>
     </div>
-    <div class="nav-right">
-      <span class="version-badge">v2.0.0-wip</span>
-      <div class="mode-switch" role="group" aria-label="Switch between Easy and Pro mode">
-        <button type="button" class="mode-btn active" id="btn-mode-easy" onclick="setUiMode('easy')">Easy</button>
-        <button type="button" class="mode-btn" id="btn-mode-pro" onclick="setUiMode('pro')">Pro</button>
+    <div class="nav-right no-print">
+      <div class="mode-toggle" role="group" aria-label="View Mode">
+        <button type="button" class="mode-btn active" id="btn-mode-easy" onclick="setViewMode('easy')">Easy</button>
+        <button type="button" class="mode-btn" id="btn-mode-pro" onclick="setViewMode('pro')">Pro</button>
       </div>
-      <button type="button" class="session-btn" id="ad-principal-pill" onclick="openProfileModal()" title="Set your creator name and studio">
-        👤 Studio Editor ▾
+      <button type="button" class="session-pill" id="profile-pill-btn" onclick="openProfileModal()">
+        Session: <strong id="ad-principal-pill">Studio Editor (editor)</strong>
       </button>
     </div>
   </nav>
 
   <main class="container">
-    <section class="kid-welcome easy-only" aria-label="Simple Start Guide">
+    <!-- Plain-English Pipeline Guide Banner -->
+    <section class="guide-banner" aria-label="Pipeline Role Guide">
       <div>
-        <strong>🎬 Welcome! Here is how to make a video in 3 easy steps:</strong>
-        <p>1. Type a video idea below and pick a color look. &nbsp;2. Click <b>+ Add to My List</b>. &nbsp;3. Click <b>Send to Edit Video →</b> when you are ready to build clips!</p>
-      </div>
-      <button type="button" class="btn btn-emerald btn-sm" onclick="setUiMode('pro')">Switch to Pro View</button>
-    </section>
-
-    <section class="forge-header">
-      <div>
-        <div class="eyebrow" id="studio-eyebrow">
-          <span class="easy-only">Easy Video Planner</span>
-          <span class="pro-only">Standalone Post-Production Pipeline &amp; Blueprint Engine</span>
-        </div>
-        <h1>
-          <span class="easy-only">Corona Forge — Easy Video Maker &amp; Story Planner</span>
-          <span class="pro-only">Corona Forge — Production Pipeline &amp; Template Studio</span>
-        </h1>
-        <p>
-          <span class="easy-only">Plan short videos or fun episodes right in your browser. Pick a style, set a focus timer, and send your story plan to the editing screen—nothing can break and you can undo anytime!</span>
-          <span class="pro-only">Self-contained browser-based video production planner for <strong>Corona Cut</strong> showcase reels and feature episodes. Generate beat-sheet blueprints, run timed Edit Sprints, and hand off directly to <strong>Edit Bay</strong>, <strong>Scene Vault</strong>, and <strong>Studio AD</strong>.</span>
+        <h2 id="guide-title">How Corona Forge Works (Media Collector, Collator &amp; Story Plan Maker)</h2>
+        <p id="guide-text">
+          <strong>Corona Cut</strong> supplies your first cuts and raw media. Here in <strong>Corona Forge</strong>, you collect and group your video ideas or clips, pick a <strong>Kind of Video</strong> and <strong>Color Look</strong>, write freely in your story plan notepad, and send your plan to <strong>Forge Bay</strong> (<code>../corona-cut.html</code>) for final stitching, color/LUT grading, and audio/beat sync.
         </p>
       </div>
       <div class="header-actions no-print">
-        <button type="button" class="btn btn-secondary" onclick="openProfileModal()">
-          <span class="easy-only">My Name &amp; Studio</span>
-          <span class="pro-only">Studio Credentials</span>
-        </button>
-        <a href="./edit-bay.html" class="btn btn-primary">
-          <span class="easy-only">Open Edit Video →</span>
-          <span class="pro-only">Open Edit Bay</span>
-        </a>
-        <a href="./scene-vault.html" class="btn btn-secondary">
-          <span class="easy-only">Saved Looks</span>
-          <span class="pro-only">Open Scene Vault</span>
-        </a>
-        <button type="button" class="btn btn-secondary pro-only" onclick="window.print()">Print / Save PDF</button>
+        <button type="button" class="btn-amber btn-sm" id="read-guide-btn" onclick="toggleReadAloud(getGuideSpeechText(), 'guide')">🔊 Read Aloud</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="toggleHowToGuide()">❓ How To?</button>
       </div>
     </section>
 
-    <section class="stats-grid" aria-label="Pipeline Telemetry">
+    <!-- Collapsible Step-by-Step How To Guide -->
+    <section class="howto-panel" id="howto-panel" aria-label="How To Use Corona Forge">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+        <h3>How To Use Corona Forge Easily (Step-by-Step)</h3>
+        <button type="button" class="btn-secondary btn-sm" onclick="toggleHowToGuide()">Hide</button>
+      </div>
+      <ol class="howto-steps">
+        <li><strong>Pick or Type a Video Idea / Clip Group Name:</strong> Choose a default Corona Cut / Forge preset or type your own, and use <strong>+ Add Idea</strong> or <strong>Delete Idea</strong> (Corona Cut defaults stay protected).</li>
+        <li><strong>Choose Kind of Video &amp; Color Look:</strong> Pick from the built-in presets (including open-source and classic film looks) or add/edit/delete your own custom options.</li>
+        <li><strong>Drop Media Into the Media Bin:</strong> Drag and drop video, photo, or audio files onto the drop box or click <strong>+ Import Media</strong>, and delete any item you do not need.</li>
+        <li><strong>Write in Your Collated Story &amp; Finish Plan:</strong> Edit the plan like a notepad, click <strong>🔊 Read Notes Aloud</strong> to hear your notes read back, or click <strong>Notes</strong> on the timer to stamp progress.</li>
+        <li><strong>Send to Forge Bay:</strong> Click <strong>Send Plan to Forge Bay →</strong> when ready to stitch clips, apply color/LUT grades, and sync audio.</li>
+      </ol>
+    </section>
+
+    <!-- Header -->
+    <section class="forge-header">
+      <div>
+        <div class="eyebrow" id="header-eyebrow">Media Collector · Clip Collator · Storyboard Plan Maker</div>
+        <h1 id="header-title">Corona Forge — Collect, Group &amp; Plan Your Video Story</h1>
+        <p id="header-subtitle">
+          Gather incoming clips, organize Video Ideas / Clip Groups, shape your editable story plan, and hand off to Forge Bay for final stitching, color/LUT grading, and audio/beat sync.
+        </p>
+      </div>
+      <div class="header-actions no-print">
+        <button type="button" class="btn-secondary" onclick="openProfileModal()">Set Studio Profile</button>
+        <a href="../corona-cut.html" class="btn-primary">Open Forge Bay →</a>
+        <a href="../scene-vault.html" class="btn-secondary">Scene Vault</a>
+        <button type="button" class="btn-secondary" onclick="window.print()">Print / PDF</button>
+      </div>
+    </section>
+
+    <!-- Live Telemetry -->
+    <section class="stats-grid" aria-label="Forge Telemetry">
       <div class="stat-card">
-        <div class="stat-label"><span class="easy-only">My Videos</span><span class="pro-only">Active Productions</span></div>
+        <div class="stat-label">Media in Bin</div>
+        <div class="stat-value" id="stat-media">0</div>
+        <div class="stat-sub">Local files &amp; clip references</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Collected Story Plans</div>
         <div class="stat-value" id="stat-total">0</div>
-        <div class="stat-sub"><span class="easy-only">Saved in this browser</span><span class="pro-only">Stored in coronaforge_projects_v1</span></div>
+        <div class="stat-sub" id="stat-storage-sub">Saved in browser localStorage</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label"><span class="easy-only">Ready to Edit</span><span class="pro-only">Ready for Edit Bay</span></div>
+        <div class="stat-label">Ready for Forge Bay</div>
         <div class="stat-value" id="stat-ready">0</div>
-        <div class="stat-sub"><span class="easy-only">Step 3 or further</span><span class="pro-only">Rough Cut / Final Master stage</span></div>
+        <div class="stat-sub">Stage 3 (Rough Cut) or higher</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label"><span class="easy-only">Timers Finished</span><span class="pro-only">Completed Edit Sprints</span></div>
+        <div class="stat-label">Focus Sprints Done</div>
         <div class="stat-value" id="stat-sprints">0</div>
         <div class="stat-sub" id="stat-sprint-mins">0 total sprint minutes</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label"><span class="easy-only">Current Helper Role</span><span class="pro-only">Active RBAC Role</span></div>
-        <div class="stat-value" style="color: var(--emerald); font-size: 1.3rem; padding-top: 4px;" id="stat-rbac">GG-Senior-Editors</div>
-        <div class="stat-sub" id="stat-user-sub">CORONA CUT STUDIO · Local Session</div>
-      </div>
     </section>
 
+    <!-- Main Two-Column Workspace -->
     <section class="workspace-grid">
-      <div class="card">
+      <!-- Left: Story & Clip Collator + Editable Plan Notepad -->
+      <div class="card" style="margin-bottom:0;">
         <div class="card-header">
-          <h2>
-            <span class="easy-only">1. Make a Video Story Plan</span>
-            <span class="pro-only">1. Episode &amp; 30s Reel Template Generator</span>
-          </h2>
-          <span class="tag tag-reel"><span class="easy-only">Story Helper</span><span class="pro-only">Blueprint Engine</span></span>
+          <h2>1. Story Plan &amp; Clip Group Builder</h2>
+          <span class="tag tag-reel">Collector &amp; Notepad</span>
+        </div>
+
+        <!-- Video Idea / Clip Group Name (Defaults + Add/Delete + Corona Cut Protected) -->
+        <div style="margin-bottom:12px;">
+          <label for="idea-preset-select">Video Idea / Clip Group Name (Defaults + Custom)</label>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <select id="idea-preset-select" onchange="onIdeaPresetChange()">
+            </select>
+            <input type="text" id="tpl-title" placeholder="Type or pick Video Idea / Clip Group Name" oninput="syncIdeaToPlanIfFresh()" />
+          </div>
+          <div class="inline-actions no-print">
+            <button type="button" class="btn-secondary btn-sm" onclick="addVideoIdea()">+ Add Idea</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="deleteSelectedVideoIdea()">Delete Idea</button>
+          </div>
+          <div class="protected-note">Corona Cut defaults are preserved and cannot be deleted; you can add or delete custom ideas.</div>
+        </div>
+
+        <!-- Kind of Video + Color Look -->
+        <div class="form-row">
+          <div>
+            <label for="tpl-format">Kind of Video</label>
+            <select id="tpl-format" onchange="onFormatChange()"></select>
+            <div class="inline-actions no-print">
+              <button type="button" class="btn-secondary btn-sm" onclick="addVideoKind()">+ Add Kind</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="editVideoKind()">Edit Kind</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="deleteVideoKind()">Delete Kind</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="tpl-lut">Color Look (Defaults + Custom)</label>
+            <select id="tpl-lut" onchange="onColorLookChange()"></select>
+            <div class="inline-actions no-print">
+              <button type="button" class="btn-secondary btn-sm" onclick="addColorLook()">+ Add Look</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="editColorLook()">Edit Look</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="deleteColorLook()">Delete Look</button>
+            </div>
+            <div class="protected-note">Corona Cut default looks stay protected; custom looks can be added, edited, or deleted.</div>
+          </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="tpl-format"><span class="easy-only">What kind of video?</span><span class="pro-only">Production Format</span></label>
-            <select id="tpl-format" onchange="generateBlueprintPreview()">
-              <option value="corona-cut-30s">Corona Cut — 30-Second Showcase Reel (4 Clips)</option>
-              <option value="feature-episode">Feature Episode — Full Production Cut (5 Beats)</option>
-              <option value="vertical-short">45s Vertical Short / Teaser Cut (3 Beats)</option>
+            <label for="tpl-location">Where Is Your Plan Now?</label>
+            <select id="tpl-location" onchange="onLocationChange()">
+              <option value="Collecting Clips in Corona Forge">Collecting Clips in Corona Forge</option>
+              <option value="Drafting Story &amp; Beat Sheet">Drafting Story &amp; Beat Sheet</option>
+              <option value="Ready to Hand Off to Forge Bay">Ready to Hand Off to Forge Bay</option>
+              <option value="In Forge Bay for Color/LUT &amp; Audio Sync">In Forge Bay for Color/LUT &amp; Audio Sync</option>
             </select>
           </div>
           <div>
-            <label for="tpl-lut"><span class="easy-only">Pick a Color Look</span><span class="pro-only">Target Color Grade (LUT Preset)</span></label>
-            <select id="tpl-lut" onchange="generateBlueprintPreview()">
-              <option value="Teal &amp; Orange Cinematic">Teal &amp; Orange Cinematic</option>
-              <option value="Rec.709 Clean">Rec.709 Clean</option>
-              <option value="Moody Noir">Moody Noir</option>
-              <option value="Vintage 16mm Film">Vintage 16mm Film</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div>
-            <label for="tpl-title"><span class="easy-only">Video Title / Idea</span><span class="pro-only">Project / Episode Title</span></label>
-            <input type="text" id="tpl-title" placeholder="e.g., My Cool Robot Build" oninput="generateBlueprintPreview()" />
-          </div>
-          <div>
-            <label for="tpl-stage"><span class="easy-only">Where are you right now?</span><span class="pro-only">Initial Pipeline Stage</span></label>
+            <label for="tpl-stage">Initial Pipeline Stage</label>
             <select id="tpl-stage">
-              <option value="1">1. Concept &amp; Script (20%)</option>
-              <option value="2">2. A-Roll / B-Roll Capture (40%)</option>
-              <option value="3">3. Assembly &amp; Rough Cut (60%)</option>
-              <option value="4">4. Color LUT &amp; Audio Mix (80%)</option>
-              <option value="5">5. Master Export &amp; Published (100%)</option>
+              <option value="1">1. Concept &amp; Clip Gather (20%)</option>
+              <option value="2">2. Media &amp; B-Roll Collated (40%)</option>
+              <option value="3">3. Story Rough Cut Ready (60%)</option>
+              <option value="4">4. Color/LUT &amp; Audio Sync (80%)</option>
+              <option value="5">5. Mastered &amp; Published (100%)</option>
             </select>
           </div>
         </div>
 
-        <div class="buddy-box" id="kid-buddy-tip">
-          <strong>Easy Creator Tip:</strong> Pick a video idea and color look to get a friendly starting tip.
-        </div>
-
+        <!-- Editable Notes / Collated Story & Finish Plan -->
         <div style="margin-bottom: 12px;">
-          <label for="tpl-output"><span class="easy-only">Your Step-by-Step Story Plan</span><span class="pro-only">Generated Beat Sheet &amp; Corona Cut EDL Blueprint</span></label>
-          <textarea id="tpl-output" readonly></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+            <label for="tpl-output" style="margin-bottom:0;">Your Collated Story &amp; Finish Plan (Editable Notepad)</label>
+            <div class="inline-actions no-print" style="margin-top:0;">
+              <button type="button" class="btn-amber btn-sm" id="read-notes-btn" onclick="toggleReadAloud(document.getElementById('tpl-output').value, 'notes')">🔊 Read Notes Aloud</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="insertDropdownSummaryIntoPlan()">+ Insert Selection</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="resetPlanTemplate()">Reset Template</button>
+            </div>
+          </div>
+          <textarea id="tpl-output" aria-label="Your Collated Story and Finish Plan"></textarea>
         </div>
 
         <div style="display: flex; flex-wrap: wrap; gap: 8px;" class="no-print">
-          <button type="button" class="btn btn-primary" onclick="addProjectToPipeline()">
-            <span class="easy-only">+ Add to My List</span>
-            <span class="pro-only">+ Add to Pipeline</span>
-          </button>
-          <button type="button" class="btn btn-secondary" onclick="copyBlueprint()">
-            <span class="easy-only">Copy Plan</span>
-            <span class="pro-only">Copy Blueprint</span>
-          </button>
-          <button type="button" class="btn btn-emerald" onclick="handoffToCoronaCut()">
-            <span class="easy-only">Send to Edit Video →</span>
-            <span class="pro-only">Send Blueprint to Edit Bay →</span>
-          </button>
+          <button type="button" class="btn-primary" onclick="addProjectToPipeline()">+ Save Plan to Pipeline</button>
+          <button type="button" class="btn-secondary" onclick="copyBlueprint()">Copy Plan</button>
+          <button type="button" class="btn-emerald" onclick="handoffToCoronaCut()">Send Plan to Forge Bay →</button>
         </div>
       </div>
 
-      <div class="card">
+      <!-- Right: Focused Planning Timer + Notes Shortcut -->
+      <div class="card" style="margin-bottom:0;">
         <div class="card-header">
-          <h2>
-            <span class="easy-only">2. Focus Timer</span>
-            <span class="pro-only">2. Edit Sprint Timer</span>
-          </h2>
+          <h2>2. Focused Planning Timer</h2>
           <span class="tag tag-stage" id="sprint-status-tag">READY</span>
         </div>
 
         <div class="sprint-box">
-          <div style="font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;">
-            <span class="easy-only">Focused Editing Timer</span>
-            <span class="pro-only">Focused Rough-Cut / Grading Sprint</span>
+          <div style="font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;">
+            Story &amp; Clip Gathering Sprint
           </div>
           <div class="sprint-clock" id="sprint-display">20:00</div>
           <div style="margin-bottom: 12px;">
-            <input type="text" id="sprint-task" placeholder="What are you working on? (e.g., Trim opening clip)" />
+            <input type="text" id="sprint-task" placeholder="Focus goal (e.g., Group travel clips &amp; write hook)" />
           </div>
           <div class="sprint-controls no-print">
-            <button type="button" class="btn btn-primary btn-sm" onclick="startSprint()">
-              <span class="easy-only">Start Timer</span>
-              <span class="pro-only">Start Sprint</span>
-            </button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="pauseSprint()">Pause</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="resetSprint()">Reset</button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="cycleSprintDuration()">15m / 20m / 30m</button>
+            <button type="button" class="btn-primary btn-sm" onclick="startSprint()">Start</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="pauseSprint()">Pause</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="resetSprint()">Reset</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="cycleSprintDuration()">15m / 20m / 30m</button>
+            <button type="button" class="btn-emerald btn-sm" onclick="openNotesFromTimer()">📝 Notes</button>
           </div>
         </div>
 
         <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
-            <span style="font-size: 0.84rem; font-weight: 700;">
-              <span class="easy-only">Finished Timers &amp; Save File</span>
-              <span class="pro-only">Recent Sprint Log</span>
-            </span>
-            <div style="display: flex; gap: 6px;" class="no-print">
-              <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="handleImportForgeJSON(event)" />
-              <button type="button" class="btn btn-secondary btn-sm" onclick="triggerImportForgeJSON()">Import JSON</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="exportForgeJSON()">Export JSON</button>
-            </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 0.82rem; font-weight: 700;">Sprint Log</span>
+            <button type="button" class="btn-secondary btn-sm no-print" onclick="exportForgeJSON()">Export JSON</button>
           </div>
-          <div id="sprint-log-list" style="font-size: 0.82rem; color: var(--muted); display: grid; gap: 6px; max-height: 170px; overflow-y: auto;">
-            <div>No timers finished yet. Click Start Timer to begin!</div>
+          <div id="sprint-log-list" style="font-size: 0.8rem; color: var(--muted); display: grid; gap: 6px; max-height: 185px; overflow-y: auto;">
+            <div>No focus sprints logged yet.</div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- Visible Media Bin (Drag-and-Drop + Device Import + Delete) -->
+    <section class="card" aria-label="Media Bin">
+      <div class="card-header">
+        <h2>3. Media Bin (Drag &amp; Drop or Import From Device)</h2>
+        <div class="header-actions no-print">
+          <button type="button" class="btn-emerald btn-sm" onclick="document.getElementById('media-file-input').click()">+ Import Media</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="addMediaNamesToPlan()">+ Add Media Names to Plan</button>
+          <input type="file" id="media-file-input" multiple accept="video/*,image/*,audio/*" style="display:none;" onchange="handleFileInput(event)" />
+        </div>
+      </div>
+
+      <div class="dropzone no-print" id="media-dropzone"
+           ondragover="handleDragOver(event)"
+           ondragleave="handleDragLeave(event)"
+           ondrop="handleDrop(event)">
+        <div style="font-weight:700; font-size:0.92rem; margin-bottom:4px;">Drop video, image, or audio files here</div>
+        <div style="font-size:0.8rem; color:var(--muted);">Or click <strong>+ Import Media</strong> to choose files from your computer or device.</div>
+      </div>
+
+      <div class="media-list" id="media-bin-list"></div>
+    </section>
+
+    <!-- Stage-Based Story & Clip Pipeline -->
     <section class="card">
       <div class="pipeline-toolbar">
         <div>
-          <h2 style="font-size: 1.1rem; font-weight: 700;">
-            <span class="easy-only">3. My Video List</span>
-            <span class="pro-only">3. Stage-Based Production Tracker</span>
-          </h2>
-          <div style="font-size: 0.82rem; color: var(--muted);">
-            <span class="easy-only">Click Next Step as your video moves forward, or open Edit Video.</span>
-            <span class="pro-only">Advance deliverables across 5 post-production stages or launch directly into Corona Cut Edit Bay.</span>
-          </div>
+          <h2 style="font-size: 1.08rem; font-weight: 700;">4. Collected Story Plans &amp; Pipeline Tracker</h2>
+          <div style="font-size: 0.8rem; color: var(--muted);">Advance stages or open Forge Bay (<code>../corona-cut.html</code>) to stitch, color-grade, and sync audio.</div>
         </div>
-        <div class="filter-tabs no-print" role="tablist" aria-label="Filter Pipeline Projects">
+        <div class="filter-tabs no-print" role="tablist" aria-label="Filter Story Plans">
           <button type="button" class="tab-btn active" onclick="setFilter('all', this)">All</button>
-          <button type="button" class="tab-btn" onclick="setFilter('corona-cut-30s', this)">Corona Cut 30s</button>
-          <button type="button" class="tab-btn" onclick="setFilter('feature-episode', this)">Feature Episodes</button>
+          <button type="button" class="tab-btn" onclick="setFilter('Vlog', this)">Vlog</button>
+          <button type="button" class="tab-btn" onclick="setFilter('How-To', this)">How-To</button>
+          <button type="button" class="tab-btn" onclick="setFilter('Travel', this)">Travel</button>
           <button type="button" class="tab-btn" onclick="setFilter('completed', this)">Mastered (100%)</button>
         </div>
       </div>
@@ -609,254 +925,619 @@
     </section>
   </main>
 
-  <footer>
-    <strong>CORONA FORGE v2.0.0-wip</strong> (<span id="footer-studio-name">CORONA CUT STUDIO</span>)<br />
-    <span class="pro-only">Client-Side Storage: <code>coronaforge_*</code> &amp; <code>coronacut_active_session</code> · MIT License</span>
-    <span class="easy-only">Saved safely in this browser · Works offline with zero sign-up needed</span>
-  </footer>
-
-  <div class="modal-backdrop" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <!-- Studio Profile Modal -->
+  <div class="modal-backdrop" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
     <div class="modal-card">
-      <div class="card-header">
-        <h2 id="modal-title">Custom Studio Credentials &amp; Workspace</h2>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeProfileModal()">✕</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 id="profile-modal-title" style="font-size:1.05rem;">Studio Profile &amp; Session</h2>
+        <button type="button" class="btn-secondary btn-sm" onclick="closeProfileModal()">✕</button>
       </div>
-      <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 14px;">
-        Enter your own name and studio details below. Saved locally in your browser (<code>coronacut_active_session</code>).
-      </p>
-
-      <div class="form-row">
+      <div style="display:grid; gap:10px; margin-bottom:14px;">
         <div>
-          <label for="prof-name">Creator / Editor Name</label>
-          <input type="text" id="prof-name" placeholder="e.g., Sam Rivera" />
+          <label for="prof-name">Display Name</label>
+          <input type="text" id="prof-name" placeholder="Studio Editor" />
         </div>
         <div>
-          <label for="prof-user">Short Handle</label>
-          <input type="text" id="prof-user" placeholder="e.g., samr" />
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div>
-          <label for="prof-studio">Studio / Channel Name</label>
-          <input type="text" id="prof-studio" placeholder="e.g., CORONA CUT STUDIO" />
+          <label for="prof-username">Username / Handle</label>
+          <input type="text" id="prof-username" placeholder="studio_admin" />
         </div>
         <div>
-          <label for="prof-role">Studio AD Security Role</label>
-          <select id="prof-role">
-            <option value="GG-Studio-Admins">GG-Studio-Admins (Full Edit &amp; Export)</option>
-            <option value="GG-Senior-Editors">GG-Senior-Editors (Timeline &amp; Vault)</option>
-            <option value="GG-Colorists-VFX">GG-Colorists-VFX (LUTs &amp; Preview)</option>
-            <option value="GG-Client-Reviewers">GG-Client-Reviewers (Read-Only)</option>
-          </select>
+          <label for="prof-studio">Studio Name</label>
+          <input type="text" id="prof-studio" placeholder="CORONA CUT STUDIO" />
+        </div>
+        <div>
+          <label for="prof-role">Role</label>
+          <input type="text" id="prof-role" placeholder="Studio Helper / Admin" />
         </div>
       </div>
-
-      <div style="margin-bottom: 16px;">
-        <label for="prof-hub-url">Optional Personal Portfolio / Hub URL (Leave blank for standalone)</label>
-        <input type="url" id="prof-hub-url" placeholder="https://your-portfolio.example.com" />
-      </div>
-
-      <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="resetProfileToNeutral()">Reset to Default</button>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-secondary" onclick="closeProfileModal()">Cancel</button>
-          <button type="button" class="btn btn-primary" onclick="saveStudioProfile()">Save</button>
-        </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn-secondary btn-sm" onclick="resetProfileDefault()">Reset Default</button>
+        <button type="button" class="btn-primary btn-sm" onclick="saveProfileFromModal()">Save Profile</button>
       </div>
     </div>
   </div>
 
+  <footer>
+    <strong>CORONA FORGE v3.0.0-wip</strong> · Media Collector, Collator &amp; Story Plan Maker → Forge Bay (<code>../corona-cut.html</code>)<br />
+    Local Browser Storage: <code>reginald_coronaforge_*</code> &amp; <code>coronaforge_*</code>
+  </footer>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./corona-bridge.js"></script>
   <script>
     const STORAGE_KEYS = {
-      PROJECTS: "coronaforge_projects_v1",
-      SPRINTS: "coronaforge_sprints_v1",
-      HANDOFF: "coronaforge_handoff_blueprint",
-      AD_SESSION: "coronacut_active_session",
-      UI_MODE: "coronaforge_ui_mode_v1"
+      PROJECTS: "reginald_coronaforge_projects_v1",
+      SPRINTS: "reginald_coronaforge_sprints_v1",
+      HANDOFF: "reginald_coronaforge_handoff_blueprint",
+      MEDIA: "coronaforge_media_bin_v1",
+      VIDEO_KINDS: "coronaforge_video_kinds_v1",
+      COLOR_LOOKS: "coronaforge_color_looks_v1",
+      VIDEO_IDEAS: "coronaforge_video_ideas_v1",
+      MODE: "coronaforge_ui_mode_v1",
+      SESSION: "coronacut_active_session"
     };
 
-    const DEFAULT_PROFILE = {
-      name: "Studio Editor",
-      username: "editor",
-      studio: "CORONA CUT STUDIO",
-      role: "GG-Senior-Editors",
-      hubUrl: "",
-      ou: "OU=Post-Production Editors",
-      status: "Enabled"
-    };
+    const CORONA_CUT_DEFAULT_IDEAS = [
+      "Corona Cut — 30s Highlight Reel",
+      "Corona Cut — Weekend Vlog & Clips",
+      "Corona Cut — Step-by-Step How-To",
+      "Corona Cut — Road Trip & Travel Log",
+      "Corona Cut — Quick 45s Vertical Short"
+    ];
+
+    const CORONA_CUT_DEFAULT_KINDS = [
+      "Vlog",
+      "How-To",
+      "Travel",
+      "Corona Cut 30s",
+      "Feature Episode",
+      "Vertical Short"
+    ];
+
+    const CORONA_CUT_DEFAULT_LOOKS = [
+      "Teal & Orange Cinematic",
+      "Rec.709 Clean",
+      "Moody Noir",
+      "Vintage 16mm Film",
+      "ACES / AgX Filmic Punch",
+      "Darktable / RawTherapee Crisp",
+      "sRGB Web & Creator Bright",
+      "Fujifilm Velvia Vivid",
+      "Kodak 2383 Print Warmth",
+      "Bleach Bypass Silver"
+    ];
 
     const STAGES = {
-      1: { name: "1. Concept & Script", pct: 20 },
-      2: { name: "2. A-Roll / B-Roll Capture", pct: 40 },
-      3: { name: "3. Assembly & Rough Cut", pct: 60 },
-      4: { name: "4. Color LUT & Audio Mix", pct: 80 },
-      5: { name: "5. Master Export & Published", pct: 100 }
+      1: { name: "1. Concept & Clip Gather", pct: 20 },
+      2: { name: "2. Media & B-Roll Collated", pct: 40 },
+      3: { name: "3. Story Rough Cut Ready", pct: 60 },
+      4: { name: "4. Color/LUT & Audio Sync", pct: 80 },
+      5: { name: "5. Mastered & Published", pct: 100 }
     };
 
     const SEED_PROJECTS = [
       {
-        id: "CF-101",
-        title: "CORONA CUT — 30s Interactive Showreel Master",
-        format: "corona-cut-30s",
+        id: "CF-301",
+        title: "Corona Cut — 30s Highlight Reel",
+        format: "Corona Cut 30s",
         lut: "Teal & Orange Cinematic",
-        stage: 4,
-        updatedAt: "2026-12-16"
-      },
-      {
-        id: "CF-102",
-        title: "EP-01 — Multi-Camera Post-Production Pipeline Overview",
-        format: "feature-episode",
-        lut: "Rec.709 Clean",
-        stage: 3,
-        updatedAt: "2026-12-16"
+        location: "Collecting Clips in Corona Forge",
+        stage: 2,
+        updatedAt: new Date().toISOString().slice(0, 10)
       }
     ];
 
-    let activeProfile = { ...DEFAULT_PROFILE };
+    const DEFAULT_SESSION = {
+      name: "Studio Helper / Admin",
+      username: "studio_admin",
+      studio: "CORONA CUT STUDIO",
+      role: "Studio Helper / Admin",
+      status: "Enabled"
+    };
+
+    let session = { ...DEFAULT_SESSION };
+    let videoIdeas = [];
+    let videoKinds = [];
+    let colorLooks = [];
+    let mediaItems = [];
+    const mediaBlobUrls = new Map();
     let projects = [];
     let sprints = [];
     let activeFilter = "all";
     let uiMode = "easy";
+    let planTouchedByUser = false;
 
     const SPRINT_DURATIONS = [20, 30, 15];
     let durationIndex = 0;
     let remainingSeconds = SPRINT_DURATIONS[0] * 60;
     let timerInterval = null;
 
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function setTextSafe(id, text) {
+      const el = byId(id);
+      if (el) el.textContent = text;
+    }
+
     function showToast(msg) {
-      const el = document.getElementById("toast");
+      const el = byId("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function setUiMode(mode) {
-      uiMode = mode === "pro" ? "pro" : "easy";
-      document.body.classList.toggle("mode-pro", uiMode === "pro");
-      document.body.classList.toggle("mode-easy", uiMode === "easy");
-      document.getElementById("btn-mode-easy").classList.toggle("active", uiMode === "easy");
-      document.getElementById("btn-mode-pro").classList.toggle("active", uiMode === "pro");
-      try { localStorage.setItem(STORAGE_KEYS.UI_MODE, uiMode); } catch (e) {}
-    }
-
-    function loadUiMode() {
-      try {
-        const savedMode = localStorage.getItem(STORAGE_KEYS.UI_MODE);
-        setUiMode(savedMode === "pro" ? "pro" : "easy");
-      } catch (e) {
-        setUiMode("easy");
-      }
-    }
-
-    function updateKidBuddyTip(lut, bpm) {
-      const box = document.getElementById("kid-buddy-tip");
-      if (!box) return;
-      if (window.CoronaBridge && window.CoronaBridge.SimpleAI && typeof window.CoronaBridge.SimpleAI.explainForKids === "function") {
-        const tip = window.CoronaBridge.SimpleAI.explainForKids({ lut, bpm });
-        box.innerHTML = `<strong>${escapeHtml(tip.headline)}:</strong> ${escapeHtml(tip.summary)}`;
-      } else {
-        box.innerHTML = `<strong>Easy Creator Tip:</strong> Start with your chosen color look and keep a steady beat.`;
-      }
+    function applyProfileToUI() {
+      const principalText = `${session.name || "Studio Editor"} (${session.username || "editor"})`;
+      setTextSafe("ad-principal-pill", principalText);
+      setTextSafe("stat-storage-sub", `Profile: ${session.username || "editor"} · Local browser`);
     }
 
     function loadStudioProfile() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.AD_SESSION);
+        const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
         if (raw) {
           const parsed = JSON.parse(raw);
-          activeProfile = {
-            ...DEFAULT_PROFILE,
-            ...parsed,
-            name: parsed.name || parsed.displayName || DEFAULT_PROFILE.name,
-            username: parsed.username || parsed.sAMAccountName || DEFAULT_PROFILE.username,
-            role: parsed.role || parsed.memberOf || DEFAULT_PROFILE.role
-          };
-        } else {
-          activeProfile = { ...DEFAULT_PROFILE };
+          if (parsed && typeof parsed === "object") {
+            session = { ...DEFAULT_SESSION, ...parsed };
+          }
         }
       } catch (e) {
-        activeProfile = { ...DEFAULT_PROFILE };
+        session = { ...DEFAULT_SESSION };
       }
       applyProfileToUI();
-    }
-
-    function applyProfileToUI() {
-      document.getElementById("ad-principal-pill").textContent =
-        `👤 ${activeProfile.name} (${activeProfile.username}) ▾`;
-      document.getElementById("stat-rbac").textContent = activeProfile.role;
-      document.getElementById("stat-user-sub").textContent =
-        `${activeProfile.studio} · Local Session`;
-      document.getElementById("footer-studio-name").textContent = activeProfile.studio;
-
-      const nav = document.getElementById("nav-links");
-      const existingCustomLink = document.getElementById("custom-hub-nav-link");
-      if (existingCustomLink) existingCustomLink.remove();
-
-      if (activeProfile.hubUrl && activeProfile.hubUrl.trim()) {
-        const a = document.createElement("a");
-        a.id = "custom-hub-nav-link";
-        a.href = activeProfile.hubUrl.trim();
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = "My Hub ↗";
-        nav.appendChild(a);
-      }
     }
 
     function openProfileModal() {
-      document.getElementById("prof-name").value = activeProfile.name;
-      document.getElementById("prof-user").value = activeProfile.username;
-      document.getElementById("prof-studio").value = activeProfile.studio;
-      document.getElementById("prof-role").value = activeProfile.role;
-      document.getElementById("prof-hub-url").value = activeProfile.hubUrl || "";
-      document.getElementById("profile-modal").classList.add("open");
+      const n = byId("prof-name");
+      const u = byId("prof-username");
+      const s = byId("prof-studio");
+      const r = byId("prof-role");
+      if (n) n.value = session.name || "";
+      if (u) u.value = session.username || "";
+      if (s) s.value = session.studio || "";
+      if (r) r.value = session.role || "";
+      const modal = byId("profile-modal");
+      if (modal) modal.classList.add("open");
     }
 
     function closeProfileModal() {
-      document.getElementById("profile-modal").classList.remove("open");
+      const modal = byId("profile-modal");
+      if (modal) modal.classList.remove("open");
     }
 
-    function saveStudioProfile() {
-      const name = document.getElementById("prof-name").value.trim() || DEFAULT_PROFILE.name;
-      const username = document.getElementById("prof-user").value.trim() || DEFAULT_PROFILE.username;
-      const studio = document.getElementById("prof-studio").value.trim() || DEFAULT_PROFILE.studio;
-      const role = document.getElementById("prof-role").value;
-      const hubUrl = document.getElementById("prof-hub-url").value.trim();
-
-      activeProfile = {
-        ...activeProfile,
-        name,
-        displayName: name,
-        username,
-        sAMAccountName: username,
-        studio,
-        role,
-        memberOf: role,
-        hubUrl,
-        status: "Enabled"
+    function saveProfileFromModal() {
+      session = {
+        ...session,
+        name: (byId("prof-name")?.value || "").trim() || DEFAULT_SESSION.name,
+        username: (byId("prof-username")?.value || "").trim() || DEFAULT_SESSION.username,
+        studio: (byId("prof-studio")?.value || "").trim() || DEFAULT_SESSION.studio,
+        role: (byId("prof-role")?.value || "").trim() || DEFAULT_SESSION.role
       };
-
-      localStorage.setItem(STORAGE_KEYS.AD_SESSION, JSON.stringify(activeProfile));
+      try {
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+      } catch (e) {}
       applyProfileToUI();
-      generateBlueprintPreview();
       closeProfileModal();
-      showToast(`Saved credentials for ${name}.`);
+      showToast("Studio profile updated.");
     }
 
-    function resetProfileToNeutral() {
-      activeProfile = { ...DEFAULT_PROFILE };
-      localStorage.setItem(STORAGE_KEYS.AD_SESSION, JSON.stringify(activeProfile));
-      openProfileModal();
+    function resetProfileDefault() {
+      session = { ...DEFAULT_SESSION };
+      try {
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+      } catch (e) {}
       applyProfileToUI();
-      generateBlueprintPreview();
-      showToast("Reset to default Studio Editor.");
+      openProfileModal();
+      showToast("Reset studio profile to default.");
     }
 
+    function ensureDefaultsMerged(savedArr, requiredDefaults) {
+      const base = Array.isArray(savedArr) ? savedArr.filter(Boolean) : [];
+      const merged = [...requiredDefaults];
+      for (const item of base) {
+        if (!merged.includes(item)) merged.push(item);
+      }
+      return merged;
+    }
+
+    function loadCatalogs() {
+      try {
+        const savedIdeas = JSON.parse(localStorage.getItem(STORAGE_KEYS.VIDEO_IDEAS) || "null");
+        videoIdeas = ensureDefaultsMerged(savedIdeas, CORONA_CUT_DEFAULT_IDEAS);
+        localStorage.setItem(STORAGE_KEYS.VIDEO_IDEAS, JSON.stringify(videoIdeas));
+      } catch (e) {
+        videoIdeas = [...CORONA_CUT_DEFAULT_IDEAS];
+      }
+
+      try {
+        const savedKinds = JSON.parse(localStorage.getItem(STORAGE_KEYS.VIDEO_KINDS) || "null");
+        videoKinds = ensureDefaultsMerged(savedKinds, CORONA_CUT_DEFAULT_KINDS);
+        localStorage.setItem(STORAGE_KEYS.VIDEO_KINDS, JSON.stringify(videoKinds));
+      } catch (e) {
+        videoKinds = [...CORONA_CUT_DEFAULT_KINDS];
+      }
+
+      try {
+        const savedLooks = JSON.parse(localStorage.getItem(STORAGE_KEYS.COLOR_LOOKS) || "null");
+        colorLooks = ensureDefaultsMerged(savedLooks, CORONA_CUT_DEFAULT_LOOKS);
+        localStorage.setItem(STORAGE_KEYS.COLOR_LOOKS, JSON.stringify(colorLooks));
+      } catch (e) {
+        colorLooks = [...CORONA_CUT_DEFAULT_LOOKS];
+      }
+
+      renderIdeaSelect();
+      renderKindSelect(videoKinds[0]);
+      renderColorLookSelect(colorLooks[0]);
+    }
+
+    function renderIdeaSelect(preferredValue) {
+      const sel = byId("idea-preset-select");
+      const titleInput = byId("tpl-title");
+      if (!sel) return;
+      const current = preferredValue || sel.value || videoIdeas[0] || "";
+      sel.innerHTML = "";
+      videoIdeas.forEach((idea) => {
+        const opt = document.createElement("option");
+        opt.value = idea;
+        opt.textContent = CORONA_CUT_DEFAULT_IDEAS.includes(idea) ? `${idea} (Corona Cut)` : idea;
+        sel.appendChild(opt);
+      });
+      if (videoIdeas.includes(current)) {
+        sel.value = current;
+      } else if (videoIdeas.length) {
+        sel.value = videoIdeas[0];
+      }
+      if (titleInput && !titleInput.value.trim()) {
+        titleInput.value = sel.value;
+      }
+    }
+
+    function onIdeaPresetChange() {
+      const sel = byId("idea-preset-select");
+      const titleInput = byId("tpl-title");
+      if (sel && titleInput) {
+        titleInput.value = sel.value;
+      }
+      if (!planTouchedByUser) {
+        generateBlueprintPreview();
+      }
+    }
+
+    function syncIdeaToPlanIfFresh() {
+      if (!planTouchedByUser) {
+        generateBlueprintPreview();
+      }
+    }
+
+    function addVideoIdea() {
+      const titleInput = byId("tpl-title");
+      const typed = (titleInput?.value || "").trim();
+      const entered = typed || window.prompt("Enter a new Video Idea / Clip Group Name:");
+      const clean = (entered || "").trim();
+      if (!clean) return;
+      if (!videoIdeas.includes(clean)) {
+        videoIdeas.push(clean);
+        localStorage.setItem(STORAGE_KEYS.VIDEO_IDEAS, JSON.stringify(videoIdeas));
+      }
+      renderIdeaSelect(clean);
+      if (titleInput) titleInput.value = clean;
+      if (!planTouchedByUser) generateBlueprintPreview();
+      showToast(`Added Video Idea "${clean}".`);
+    }
+
+    function deleteSelectedVideoIdea() {
+      const sel = byId("idea-preset-select");
+      const titleInput = byId("tpl-title");
+      const target = (titleInput?.value || "").trim() || sel?.value || "";
+      if (!target) return;
+      if (CORONA_CUT_DEFAULT_IDEAS.includes(target)) {
+        showToast("Corona Cut default ideas are protected and cannot be deleted.");
+        return;
+      }
+      videoIdeas = videoIdeas.filter((item) => item !== target);
+      localStorage.setItem(STORAGE_KEYS.VIDEO_IDEAS, JSON.stringify(videoIdeas));
+      renderIdeaSelect(CORONA_CUT_DEFAULT_IDEAS[0]);
+      if (titleInput) titleInput.value = byId("idea-preset-select")?.value || "";
+      if (!planTouchedByUser) generateBlueprintPreview();
+      showToast(`Deleted custom idea "${target}".`);
+    }
+
+    function renderKindSelect(preferredValue) {
+      const sel = byId("tpl-format");
+      if (!sel) return;
+      const current = preferredValue || sel.value || videoKinds[0] || "";
+      sel.innerHTML = "";
+      videoKinds.forEach((k) => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = k;
+        sel.appendChild(opt);
+      });
+      sel.value = videoKinds.includes(current) ? current : (videoKinds[0] || "");
+    }
+
+    function onFormatChange() {
+      if (!planTouchedByUser) generateBlueprintPreview();
+    }
+
+    function addVideoKind() {
+      const entered = window.prompt("Enter new Kind of Video (e.g., Review, Unboxing, Tutorial):");
+      const clean = (entered || "").trim();
+      if (!clean) return;
+      if (!videoKinds.includes(clean)) {
+        videoKinds.push(clean);
+        localStorage.setItem(STORAGE_KEYS.VIDEO_KINDS, JSON.stringify(videoKinds));
+      }
+      renderKindSelect(clean);
+      if (!planTouchedByUser) generateBlueprintPreview();
+      showToast(`Added Kind of Video "${clean}".`);
+    }
+
+    function editVideoKind() {
+      const sel = byId("tpl-format");
+      if (!sel || !sel.value) return;
+      const oldVal = sel.value;
+      if (CORONA_CUT_DEFAULT_KINDS.includes(oldVal)) {
+        showToast("Corona Cut default video kinds are protected.");
+        return;
+      }
+      const updated = window.prompt("Rename Kind of Video:", oldVal);
+      const clean = (updated || "").trim();
+      if (!clean || clean === oldVal) return;
+      videoKinds = videoKinds.map((k) => (k === oldVal ? clean : k));
+      localStorage.setItem(STORAGE_KEYS.VIDEO_KINDS, JSON.stringify(videoKinds));
+      renderKindSelect(clean);
+      if (!planTouchedByUser) generateBlueprintPreview();
+      showToast(`Renamed "${oldVal}" to "${clean}".`);
+    }
+
+    function deleteVideoKind() {
+      const sel = byId("tpl-format");
+      if (!sel || !sel.value) return;
+      const target = sel.value;
+      if (CORONA_CUT_DEFAULT_KINDS.includes(target)) {
+        showToast("Corona Cut default video kinds are protected and cannot be deleted.");
+        return;
+      }
+      videoKinds = videoKinds.filter((k) => k !== target);
+      localStorage.setItem(STORAGE_KEYS.VIDEO_KINDS, JSON.stringify(videoKinds));
+      renderKindSelect(CORONA_CUT_DEFAULT_KINDS[0]);
+      if (!planTouchedByUser) generateBlueprintPreview();
+      showToast(`Deleted "${target}".`);
+    }
+
+    function renderColorLookSelect(preferredValue) {
+      const sel = byId("tpl-lut");
+      if (!sel) return;
+      const current = preferredValue || sel.value || colorLooks[0] || "";
+      sel.innerHTML = "";
+      colorLooks.forEach((look) => {
+        const opt = document.createElement("option");
+        opt.value = look;
+        opt.textContent = CORONA_CUT_DEFAULT_LOOKS.includes(look) ? `${look} (Corona Cut Default)` : look;
+        sel.appendChild(opt);
+      });
+      sel.value = colorLooks.includes(current) ? current : (colorLooks[0] || "");
+    }
+
+    function onColorLookChange() {
+      if (!planTouchedByUser) generateBlueprintPreview();
+    }
+
+    function addColorLook() {
+      const entered = window.prompt("Enter a new Color Look name (e.g., Warm Sunset Grade):");
+      const clean = (entered || "").trim();
+      if (!clean) return;
+      if (!colorLooks.includes(clean)) {
+        colorLooks.push(clean);
+        localStorage.setItem(STORAGE_KEYS.COLOR_LOOKS, JSON.stringify(colorLooks));
+      }
+      renderColorLookSelect(clean);
+      if (!planTouchedByUser) generateBlueprintPreview();
+      showToast(`Added Color Look "${clean}".`);
+    }
+
+    function editColorLook() {
+      const sel = byId("tpl-lut");
+      if (!sel || !sel.value) return;
+      const oldVal = sel.value;
+      if (CORONA_CUT_DEFAULT_LOOKS.includes(oldVal)) {
+        showToast("Corona Cut default color looks are protected.");
+        return;
+      }
+      const updated = window.prompt("Rename Color Look:", oldVal);
+      const clean = (updated || "").trim();
+      if (!clean || clean === oldVal) return;
+      colorLooks = colorLooks.map((l) => (l === oldVal ? clean : l));
+      localStorage.setItem(STORAGE_KEYS.COLOR_LOOKS, JSON.stringify(colorLooks));
+      renderColorLookSelect(clean);
+      if (!planTouchedByUser) generateBlueprintPreview();
+      showToast(`Renamed Color Look to "${clean}".`);
+    }
+
+    function deleteColorLook() {
+      const sel = byId("tpl-lut");
+      if (!sel || !sel.value) return;
+      const target = sel.value;
+      if (CORONA_CUT_DEFAULT_LOOKS.includes(target)) {
+        showToast("Corona Cut default color looks are protected and cannot be deleted.");
+        return;
+      }
+      colorLooks = colorLooks.filter((l) => l !== target);
+      localStorage.setItem(STORAGE_KEYS.COLOR_LOOKS, JSON.stringify(colorLooks));
+      renderColorLookSelect(CORONA_CUT_DEFAULT_LOOKS[0]);
+      if (!planTouchedByUser) generateBlueprintPreview();
+      showToast(`Deleted custom Color Look "${target}".`);
+    }
+
+    function onLocationChange() {
+      if (!planTouchedByUser) generateBlueprintPreview();
+    }
+
+    function buildSummaryBlock() {
+      const title = (byId("tpl-title")?.value || "").trim() || "Corona Cut — 30s Highlight Reel";
+      const kind = byId("tpl-format")?.value || "Vlog";
+      const look = byId("tpl-lut")?.value || "Teal & Orange Cinematic";
+      const loc = byId("tpl-location")?.value || "Collecting Clips in Corona Forge";
+      const mediaNames = mediaItems.length ? mediaItems.map((m) => m.name).join(", ") : "None yet";
+
+      return [
+        `Video Idea / Clip Group: ${title}`,
+        `Kind of Video: ${kind} | Color Look: ${look}`,
+        `Plan Status: ${loc}`,
+        `Media in Bin: ${mediaNames}`,
+        `Storyboard Notes:`,
+        `- Hook / Opening Clip:`,
+        `- Main Clips & Beats:`,
+        `- Ending & Finish Notes for Forge Bay (color/LUT & audio sync):`
+      ].join("\n");
+    }
+
+    function generateBlueprintPreview() {
+      const ta = byId("tpl-output");
+      if (!ta) return;
+      ta.value = buildSummaryBlock();
+      planTouchedByUser = false;
+    }
+
+    function resetPlanTemplate() {
+      generateBlueprintPreview();
+      showToast("Reset plan notepad from current selections.");
+    }
+
+    function insertDropdownSummaryIntoPlan() {
+      const ta = byId("tpl-output");
+      if (!ta) return;
+      const snippet = `\n[Updated] ${byId("tpl-title")?.value || "Clip Group"} · ${byId("tpl-format")?.value || ""} · ${byId("tpl-lut")?.value || ""}`;
+      ta.value = (ta.value || "") + snippet;
+      planTouchedByUser = true;
+      showToast("Inserted current selection into plan notes.");
+    }
+
+    function openNotesFromTimer() {
+      const ta = byId("tpl-output");
+      if (!ta) return;
+      const task = (byId("sprint-task")?.value || "").trim();
+      const mins = SPRINT_DURATIONS[durationIndex];
+      const stamp = `\n[Timer Note · ${mins}m] ${task || "Story & clip gathering checkpoint"}`;
+      ta.value = (ta.value || "") + stamp;
+      planTouchedByUser = true;
+      ta.scrollIntoView({ behavior: "smooth", block: "center" });
+      ta.focus();
+      showToast("Added timer note to Your Collated Story & Finish Plan.");
+    }
+
+    /* Media Bin */
+    function loadMediaBin() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.MEDIA) || "[]");
+        mediaItems = Array.isArray(saved) ? saved : [];
+      } catch (e) {
+        mediaItems = [];
+      }
+      renderMediaBin();
+    }
+
+    function saveMediaBin() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MEDIA, JSON.stringify(mediaItems));
+      } catch (e) {}
+      renderMediaBin();
+      renderStats();
+    }
+
+    function addFilesToMediaBin(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      files.forEach((f) => {
+        const id = "MED-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+        try {
+          mediaBlobUrls.set(id, URL.createObjectURL(f));
+        } catch (e) {}
+        mediaItems.unshift({
+          id,
+          name: f.name,
+          type: f.type || "media/file",
+          sizeKb: Math.max(1, Math.round(f.size / 1024))
+        });
+      });
+      saveMediaBin();
+      showToast(`Added ${files.length} media item(s) to Media Bin.`);
+    }
+
+    function handleFileInput(e) {
+      addFilesToMediaBin(e.target.files);
+      e.target.value = "";
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      byId("media-dropzone")?.classList.add("dragover");
+    }
+
+    function handleDragLeave() {
+      byId("media-dropzone")?.classList.remove("dragover");
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      byId("media-dropzone")?.classList.remove("dragover");
+      addFilesToMediaBin(e.dataTransfer?.files);
+    }
+
+    function deleteMediaItem(id) {
+      const url = mediaBlobUrls.get(id);
+      if (url) {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (e) {}
+        mediaBlobUrls.delete(id);
+      }
+      mediaItems = mediaItems.filter((m) => m.id !== id);
+      saveMediaBin();
+      showToast("Removed media item from bin.");
+    }
+
+    function addMediaNamesToPlan() {
+      const ta = byId("tpl-output");
+      if (!ta) return;
+      if (!mediaItems.length) {
+        showToast("Media Bin is empty.");
+        return;
+      }
+      const namesLine = "\n[Media Bin Clips] " + mediaItems.map((m) => m.name).join(", ");
+      ta.value = (ta.value || "") + namesLine;
+      planTouchedByUser = true;
+      showToast("Added Media Bin file names to plan notes.");
+    }
+
+    function renderMediaBin() {
+      const list = byId("media-bin-list");
+      if (!list) return;
+      if (!mediaItems.length) {
+        list.innerHTML = `<div style="color:var(--muted); font-size:0.84rem;">No media in bin yet. Drag and drop files above or click <strong>+ Import Media</strong>.</div>`;
+        return;
+      }
+      list.innerHTML = mediaItems
+        .map(
+          (m) => `
+          <div class="media-card">
+            <div>
+              <strong>${escapeHtml(m.name)}</strong>
+              <div style="font-size:0.75rem; color:var(--muted);">${escapeHtml(m.type)} · ${m.sizeKb} KB</div>
+            </div>
+            <button type="button" class="btn-secondary btn-sm no-print" onclick="deleteMediaItem('${m.id}')">Delete</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    /* Pipeline & Handoff */
     function loadState() {
       try {
         const savedProjects = localStorage.getItem(STORAGE_KEYS.PROJECTS);
@@ -881,130 +1562,88 @@
       renderAll();
     }
 
-    function generateBlueprintPreview() {
-      const format = document.getElementById("tpl-format").value;
-      const lut = document.getElementById("tpl-lut").value;
-      const rawTitle = document.getElementById("tpl-title").value.trim();
-      const title = rawTitle || (format === "corona-cut-30s"
-        ? `${activeProfile.studio.toUpperCase()} // 30s SHOWCASE REEL`
-        : `${activeProfile.studio.toUpperCase()} // EPISODE CUT`);
-
-      let text = "";
-      if (format === "corona-cut-30s") {
-        text = [
-          `TITLE: ${title}`,
-          `EDITOR: ${activeProfile.name} (@${activeProfile.username}) | ROLE: ${activeProfile.role}`,
-          `TARGET: Corona Cut Edit Bay v2.0.0-wip (00:30.0 | 16:9 | LUT: ${lut})`,
-          `--------------------------------------------------`,
-          `00:00.0 - 00:07.5 | CLIP 01: Cyber Grid Intro (Hard Cut) — Hook & Lower-Third`,
-          `00:07.5 - 00:15.0 | CLIP 02: Kinetic Wave B-Roll (Cross Dissolve) — Core Showcase`,
-          `00:15.0 - 00:22.5 | CLIP 03: Neon Pulse Action (Whip Slide) — High-Tempo Highlights`,
-          `00:22.5 - 00:30.0 | CLIP 04: Minimal Outro Card (Dip to Black) — End Slate & CTA`
-        ].join("\n");
-      } else if (format === "feature-episode") {
-        text = [
-          `EPISODE: ${title}`,
-          `EDITOR: ${activeProfile.name} (@${activeProfile.username}) | MASTER LUT: ${lut}`,
-          `--------------------------------------------------`,
-          `[01] Cold Open & Hook (0:00 - 0:30) — Problem / Showcase Teaser`,
-          `[02] Intro Bumper & Overview (0:30 - 1:15) — Lower-Third Title Card`,
-          `[03] Deep Dive / Build Walkthrough (1:15 - 6:30) — Multi-Angle + B-Roll Inserts`,
-          `[04] Live Benchmark & Demo (6:30 - 8:30) — Screen Capture + Callouts`,
-          `[05] Verdict & End Screen CTA (8:30 - 9:30) — Outro & Next Sequence Card`
-        ].join("\n");
-      } else {
-        text = [
-          `SHORT: ${title}`,
-          `EDITOR: ${activeProfile.name} (@${activeProfile.username}) | 9:16 Vertical | 45s | LUT: ${lut}`,
-          `--------------------------------------------------`,
-          `00:00 - 00:04 | Visual Pattern Interrupt + Bold On-Screen Hook`,
-          `00:04 - 00:36 | Fast-Paced 3-Beat Demonstration (2.5s avg shot length)`,
-          `00:36 - 00:45 | Payoff Frame + Loopable Outro CTA`
-        ].join("\n");
-      }
-
-      document.getElementById("tpl-output").value = text;
-      updateKidBuddyTip(lut, format === "corona-cut-30s" ? 124 : 112);
-    }
-
     function addProjectToPipeline() {
-      const format = document.getElementById("tpl-format").value;
-      const lut = document.getElementById("tpl-lut").value;
-      const stage = Number(document.getElementById("tpl-stage").value);
-      const rawTitle = document.getElementById("tpl-title").value.trim();
+      const title = (byId("tpl-title")?.value || "").trim() || `Story Plan #${projects.length + 1}`;
+      const format = byId("tpl-format")?.value || "Vlog";
+      const lut = byId("tpl-lut")?.value || "Teal & Orange Cinematic";
+      const location = byId("tpl-location")?.value || "Collecting Clips in Corona Forge";
+      const stage = Number(byId("tpl-stage")?.value || 1);
+      const notes = byId("tpl-output")?.value || "";
 
-      const title = rawTitle || (format === "corona-cut-30s"
-        ? `Corona Cut 30s Sequence #${projects.length + 1}`
-        : `Feature Episode #${projects.length + 1}`);
-
-      const newItem = {
+      const item = {
         id: "CF-" + Math.floor(100 + Math.random() * 900),
         title,
         format,
         lut,
+        location,
+        notes,
         stage,
         updatedAt: new Date().toISOString().slice(0, 10)
       };
 
-      projects.unshift(newItem);
-      document.getElementById("tpl-title").value = "";
-      generateBlueprintPreview();
+      projects.unshift(item);
       saveProjects();
-      showToast(`Added "${newItem.title}" to your list.`);
+      showToast(`Saved "${item.title}" to pipeline.`);
     }
 
     function copyBlueprint() {
-      const output = document.getElementById("tpl-output").value;
-      navigator.clipboard.writeText(output).then(() => {
-        showToast("Copied plan to clipboard.");
-      });
+      const text = byId("tpl-output")?.value || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Copied story plan to clipboard."));
+      } else {
+        showToast("Plan ready to copy from the notepad.");
+      }
     }
 
     function handoffToCoronaCut() {
       const payload = {
-        source: "corona-forge-v2.0.0-wip",
-        editor: activeProfile,
-        title: document.getElementById("tpl-title").value.trim() || "Corona Forge Reel Blueprint",
-        lut: document.getElementById("tpl-lut").value,
-        blueprint: document.getElementById("tpl-output").value,
+        source: "corona-forge-v3.0.0-wip",
+        title: (byId("tpl-title")?.value || "").trim() || "Corona Forge Story Plan",
+        format: byId("tpl-format")?.value || "Vlog",
+        lut: byId("tpl-lut")?.value || "Teal & Orange Cinematic",
+        location: byId("tpl-location")?.value || "Ready to Hand Off to Forge Bay",
+        blueprint: byId("tpl-output")?.value || "",
+        media: mediaItems.map((m) => ({ name: m.name, type: m.type, sizeKb: m.sizeKb })),
         timestamp: new Date().toISOString()
       };
-      localStorage.setItem(STORAGE_KEYS.HANDOFF, JSON.stringify(payload));
-      window.location.href = "./edit-bay.html?from=corona-forge";
+      try {
+        localStorage.setItem(STORAGE_KEYS.HANDOFF, JSON.stringify(payload));
+      } catch (e) {}
+      window.location.href = "../corona-cut.html?from=corona-forge";
     }
 
     function advanceStage(id) {
-      const item = projects.find(p => p.id === id);
+      const item = projects.find((p) => p.id === id);
       if (!item) return;
       item.stage = item.stage < 5 ? item.stage + 1 : 1;
       item.updatedAt = new Date().toISOString().slice(0, 10);
       saveProjects();
-      showToast(`${item.id} moved to ${STAGES[item.stage].name}`);
+      showToast(`${item.id} → ${STAGES[item.stage].name}`);
     }
 
     function removeProject(id) {
-      projects = projects.filter(p => p.id !== id);
+      projects = projects.filter((p) => p.id !== id);
       saveProjects();
       showToast(`Removed ${id}.`);
     }
 
     function setFilter(filter, btn) {
       activeFilter = filter;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
       renderProjects();
     }
 
+    /* Timer */
     function updateSprintClock() {
       const mins = Math.floor(remainingSeconds / 60);
       const secs = remainingSeconds % 60;
-      document.getElementById("sprint-display").textContent =
-        `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      setTextSafe("sprint-display", `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`);
     }
 
     function startSprint() {
       if (timerInterval) return;
-      document.getElementById("sprint-status-tag").textContent = "RUNNING";
+      setTextSafe("sprint-status-tag", "RUNNING");
       timerInterval = setInterval(() => {
         if (remainingSeconds > 0) {
           remainingSeconds--;
@@ -1012,9 +1651,9 @@
         } else {
           clearInterval(timerInterval);
           timerInterval = null;
-          document.getElementById("sprint-status-tag").textContent = "COMPLETED";
+          setTextSafe("sprint-status-tag", "COMPLETED");
           const minsCompleted = SPRINT_DURATIONS[durationIndex];
-          const taskName = document.getElementById("sprint-task").value.trim() || "Video Editing";
+          const taskName = (byId("sprint-task")?.value || "").trim() || "Story & Clip Gathering";
           sprints.unshift({
             task: taskName,
             minutes: minsCompleted,
@@ -1023,7 +1662,7 @@
           remainingSeconds = minsCompleted * 60;
           updateSprintClock();
           saveSprints();
-          showToast(`Timer finished (${minsCompleted}m logged)!`);
+          showToast(`Sprint complete (${minsCompleted}m logged)!`);
         }
       }, 1000);
     }
@@ -1032,13 +1671,13 @@
       if (!timerInterval) return;
       clearInterval(timerInterval);
       timerInterval = null;
-      document.getElementById("sprint-status-tag").textContent = "PAUSED";
+      setTextSafe("sprint-status-tag", "PAUSED");
     }
 
     function resetSprint() {
       pauseSprint();
       remainingSeconds = SPRINT_DURATIONS[durationIndex] * 60;
-      document.getElementById("sprint-status-tag").textContent = "READY";
+      setTextSafe("sprint-status-tag", "READY");
       updateSprintClock();
     }
 
@@ -1046,16 +1685,19 @@
       pauseSprint();
       durationIndex = (durationIndex + 1) % SPRINT_DURATIONS.length;
       remainingSeconds = SPRINT_DURATIONS[durationIndex] * 60;
-      document.getElementById("sprint-status-tag").textContent = "READY";
+      setTextSafe("sprint-status-tag", "READY");
       updateSprintClock();
     }
 
     function exportForgeJSON() {
       const backup = {
         app: "Corona Forge",
-        version: "2.0.0-wip",
-        profile: activeProfile,
+        version: "3.0.0-wip",
         exportedAt: new Date().toISOString(),
+        videoIdeas,
+        videoKinds,
+        colorLooks,
+        mediaItems,
         projects,
         sprints
       };
@@ -1063,113 +1705,156 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `corona-forge-v2.0.0-wip-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `corona-forge-v3-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Exported Corona Forge JSON backup.");
+      showToast("Exported Corona Forge v3.0.0-wip backup JSON.");
     }
 
-    function triggerImportForgeJSON() {
-      const input = document.getElementById("import-json-input");
-      input.value = "";
-      input.click();
+    /* Easy / Pro Mode + Read Aloud + How To */
+    function setViewMode(mode) {
+      uiMode = mode === "pro" ? "pro" : "easy";
+      try {
+        localStorage.setItem(STORAGE_KEYS.MODE, uiMode);
+      } catch (e) {}
+      byId("btn-mode-easy")?.classList.toggle("active", uiMode === "easy");
+      byId("btn-mode-pro")?.classList.toggle("active", uiMode === "pro");
+
+      if (uiMode === "easy") {
+        setTextSafe("header-eyebrow", "Media Collector · Clip Collator · Storyboard Plan Maker");
+        setTextSafe("header-title", "Corona Forge — Collect, Group & Plan Your Video Story");
+        setTextSafe(
+          "header-subtitle",
+          "Gather incoming clips, organize Video Ideas / Clip Groups, shape your editable story plan, and hand off to Forge Bay for final stitching, color/LUT grading, and audio/beat sync."
+        );
+      } else {
+        setTextSafe("header-eyebrow", "Ingest & Sequence Blueprint Engine · v3.0.0-wip");
+        setTextSafe("header-title", "Corona Forge — Media Collector, Collator & Finish Blueprint");
+        setTextSafe(
+          "header-subtitle",
+          "Collate source media, manage custom video formats, LUT/color looks, and editable beat sheets, then dispatch blueprints to Forge Bay (../corona-cut.html)."
+        );
+      }
     }
 
-    function handleImportForgeJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || !Array.isArray(parsed.projects)) {
-            showToast("Invalid Corona Forge JSON backup file.");
-            return;
-          }
-          projects = parsed.projects;
-          sprints = Array.isArray(parsed.sprints) ? parsed.sprints : [];
-          if (parsed.profile) {
-            activeProfile = { ...DEFAULT_PROFILE, ...parsed.profile };
-            localStorage.setItem(STORAGE_KEYS.AD_SESSION, JSON.stringify(activeProfile));
-            applyProfileToUI();
-          }
-          saveProjects();
-          saveSprints();
-          generateBlueprintPreview();
-          showToast(`Restored ${projects.length} item(s) from backup.`);
-        } catch (err) {
-          showToast("Error reading JSON backup file.");
-        }
+    function getGuideSpeechText() {
+      return "Corona Cut gives you first cuts and raw media. Corona Forge is your media collector, collator, and story plan maker. Pick a video idea, kind of video, and color look, drop files into the Media Bin, write your plan in the notes box, and send it to Forge Bay for final stitching, color grading, and audio sync.";
+    }
+
+    function toggleReadAloud(text, target) {
+      if (typeof window.speechSynthesis === "undefined") {
+        showToast("Read Aloud is not supported in this browser.");
+        return;
+      }
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        setTextSafe("read-guide-btn", "🔊 Read Aloud");
+        setTextSafe("read-notes-btn", "🔊 Read Notes Aloud");
+        return;
+      }
+      const cleanText = (text || "").trim() || "Your notes box is empty right now.";
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.rate = 0.96;
+      utter.onend = () => {
+        setTextSafe("read-guide-btn", "🔊 Read Aloud");
+        setTextSafe("read-notes-btn", "🔊 Read Notes Aloud");
       };
-      reader.readAsText(file);
+      utter.onerror = () => {
+        setTextSafe("read-guide-btn", "🔊 Read Aloud");
+        setTextSafe("read-notes-btn", "🔊 Read Notes Aloud");
+      };
+      if (target === "notes") {
+        setTextSafe("read-notes-btn", "⏹ Stop Reading");
+      } else {
+        setTextSafe("read-guide-btn", "⏹ Stop Reading");
+      }
+      window.speechSynthesis.speak(utter);
     }
 
+    function toggleHowToGuide() {
+      const panel = byId("howto-panel");
+      if (panel) panel.classList.toggle("open");
+    }
+
+    /* Renderers */
     function renderStats() {
-      document.getElementById("stat-total").textContent = projects.length;
-      const readyCount = projects.filter(p => p.stage >= 3).length;
-      document.getElementById("stat-ready").textContent = readyCount;
-      document.getElementById("stat-sprints").textContent = sprints.length;
+      setTextSafe("stat-media", String(mediaItems.length));
+      setTextSafe("stat-total", String(projects.length));
+      const readyCount = projects.filter((p) => p.stage >= 3).length;
+      setTextSafe("stat-ready", String(readyCount));
+      setTextSafe("stat-sprints", String(sprints.length));
       const totalMins = sprints.reduce((sum, s) => sum + (s.minutes || 0), 0);
-      document.getElementById("stat-sprint-mins").textContent = `${totalMins} total sprint minutes`;
+      setTextSafe("stat-sprint-mins", `${totalMins} total sprint minutes`);
     }
 
     function renderSprints() {
-      const list = document.getElementById("sprint-log-list");
+      const list = byId("sprint-log-list");
+      if (!list) return;
       if (!sprints.length) {
-        list.innerHTML = `<div>No timers finished yet. Click Start Timer to begin!</div>`;
+        list.innerHTML = `<div>No focus sprints logged yet.</div>`;
         return;
       }
-      list.innerHTML = sprints.slice(0, 8).map(s => `
-        <div style="display:flex; justify-content:space-between; background:var(--panel-alt); padding:6px 10px; border-radius:6px; border:1px solid var(--border);">
-          <span><strong>${s.minutes}m</strong> — ${escapeHtml(s.task)}</span>
-          <span>${escapeHtml(s.completedAt)}</span>
-        </div>
-      `).join("");
+      list.innerHTML = sprints
+        .slice(0, 8)
+        .map(
+          (s) => `
+          <div style="display:flex; justify-content:space-between; background:var(--panel-alt); padding:6px 10px; border-radius:6px; border:1px solid var(--border);">
+            <span><strong>${s.minutes}m</strong> — ${escapeHtml(s.task)}</span>
+            <span>${escapeHtml(s.completedAt)}</span>
+          </div>
+        `
+        )
+        .join("");
     }
 
     function renderProjects() {
-      const list = document.getElementById("project-list");
-      const filtered = projects.filter(p => {
+      const list = byId("project-list");
+      if (!list) return;
+      const filtered = projects.filter((p) => {
         if (activeFilter === "all") return true;
         if (activeFilter === "completed") return p.stage === 5;
         return p.format === activeFilter;
       });
 
       if (!filtered.length) {
-        list.innerHTML = `<div style="color:var(--muted); font-size:0.88rem; padding:12px 0;">No videos in this view yet. Add one above!</div>`;
+        list.innerHTML = `<div style="color:var(--muted); font-size:0.88rem; padding:12px 0;">No story plans match this filter yet.</div>`;
         return;
       }
 
-      list.innerHTML = filtered.map(p => {
-        const st = STAGES[p.stage] || STAGES[1];
-        const isReel = p.format === "corona-cut-30s";
-        const formatLabel = isReel ? "Corona Cut 30s" : (p.format === "feature-episode" ? "Feature Episode" : "Vertical Short");
-        return `
-          <div class="project-item">
-            <div class="project-meta">
-              <div class="project-title-row">
-                <span class="project-title">${escapeHtml(p.title)}</span>
-                <span class="tag ${isReel ? "tag-reel" : "tag-episode"}">${formatLabel}</span>
-                <span class="tag tag-stage">${st.name} (${st.pct}%)</span>
+      list.innerHTML = filtered
+        .map((p) => {
+          const st = STAGES[p.stage] || STAGES[1];
+          return `
+            <div class="project-item">
+              <div class="project-meta">
+                <div class="project-title-row">
+                  <span class="project-title">${escapeHtml(p.title)}</span>
+                  <span class="tag tag-reel">${escapeHtml(p.format)}</span>
+                  <span class="tag tag-stage">${st.name} (${st.pct}%)</span>
+                </div>
+                <div class="project-notes">ID: ${escapeHtml(p.id)} · Color Look: ${escapeHtml(p.lut)} · ${escapeHtml(p.location || "Corona Forge")} · Updated: ${escapeHtml(p.updatedAt)}</div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${st.pct}%;"></div>
+                </div>
               </div>
-              <div class="project-notes">ID: ${escapeHtml(p.id)} · Look: ${escapeHtml(p.lut)} · Updated: ${escapeHtml(p.updatedAt)}</div>
-              <div class="progress-track">
-                <div class="progress-fill" style="width:${st.pct}%;"></div>
+              <div class="project-actions no-print">
+                <button type="button" class="btn-secondary btn-sm" onclick="advanceStage('${p.id}')">Advance Stage</button>
+                <a href="../corona-cut.html" class="btn-primary btn-sm">Open Forge Bay</a>
+                <button type="button" class="btn-secondary btn-sm" onclick="removeProject('${p.id}')" title="Delete">✕</button>
               </div>
             </div>
-            <div class="project-actions no-print">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="advanceStage('${p.id}')">Next Step</button>
-              <a href="./edit-bay.html" class="btn btn-primary btn-sm">Open Edit</a>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="removeProject('${p.id}')" title="Delete">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        })
+        .join("");
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
       }[m]));
     }
 
@@ -1179,11 +1864,18 @@
       renderSprints();
     }
 
-    loadUiMode();
+    // Boot
     loadStudioProfile();
+    loadCatalogs();
+    loadMediaBin();
     loadState();
     generateBlueprintPreview();
     updateSprintClock();
+    try {
+      setViewMode(localStorage.getItem(STORAGE_KEYS.MODE) || "easy");
+    } catch (e) {
+      setViewMode("easy");
+    }
     renderAll();
   </script>
 </body>
