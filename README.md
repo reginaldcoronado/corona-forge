@@ -1,52 +1,32 @@
-# CORONA FORGE (`v2.0.0-wip`) // Standalone Video Production Pipeline & Multi-Track NLE Suite
+# CORONA FORGE (`v3.0.0-wip`) // Media Collector, Collator & Story Plan Maker
 
-![Version](https://img.shields.io/badge/Version-v2.0.0--wip_Standalone-ef4444?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v3.0.0--wip-ef4444?style=flat-square)
 ![Architecture](https://img.shields.io/badge/Architecture-Zero--Dependency_HTML5%2FJS-10b981?style=flat-square)
-![Modes](https://img.shields.io/badge/Interface-Kid_%26_Pro_Mode-3b82f6?style=flat-square)
+![Role](https://img.shields.io/badge/Role-Collector_%26_Story_Planner-3b82f6?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-6b7280?style=flat-square)
 
-**Corona Forge (`v2.0.0-wip`)** is a standalone, zero-dependency browser-based video production pipeline, multi-track Non-Linear Editor (NLE), scene preset vault, and studio role/session workspace.
+**Corona Forge (`v3.0.0-wip`)** is a zero-dependency, browser-based **media collector, clip collator, and story plan maker** for the **CORONA CUT STUDIO** post-production workflow[cite: 7, 8, 9].
 
-Built as an independent, white-label suite, Corona Forge supports both a simplified **Kid Mode** (plain-English controls and **Read Aloud** speech synthesis helpers) and a full **Pro Mode** finishing desk—while keeping client-side storage isolated in the browser with zero backend servers or tracking.
-
----
-
-## Included Standalone Modules
-
-| Module | File | Description |
-| :--- | :--- | :--- |
-| **Forge Pipeline** | `index.html` | Episode & 30s reel blueprint generator, 15m/20m/30m Edit Sprint timer, 5-stage production tracker, JSON backup/restore, and Custom Studio Credentials manager. |
-| **Forge Bay (NLE)** | `edit-bay.html` | Kid Mode & Pro Mode multi-track NLE with compact preview stage, universal media intake & drag-and-drop/eject transport, `15m`–`60m` timeline scaling, audio silencing/solo bus, and `try/catch`-guarded `window.ForgePlugins` hooks (`vosk`, `tesseract`, `jsqr`, `ical`). |
-| **Scene Vault** | `scene-vault.html` | Kid Mode & Pro Mode preset vault with Read Aloud support, coordinate/LUT/FX metadata, and two-way preset sync (`coronaforge_scene_vault_v1` & `coronaforge_handoff_blueprint`) with Forge Bay. |
-| **Studio AD & RBAC** | `studio-ad.html` | Kid Mode & Pro Mode profile cards, Safe Reset, `coronacut_active_session` synchronization, live RBAC matrix, and Pro Mode **+ Provision New Studio User** workflow (`GG-Studio-Admins`, `GG-Senior-Editors`, `GG-Colorists-VFX`, `GG-Client-Reviewers`). |
+In the studio workflow, **Corona Cut** supplies initial media and cuts, **Corona Forge (`index.html`)** gathers and organizes incoming clips, video ideas/clip groups, video kinds, and color looks in a freely editable story plan notepad, and **Forge Bay** (`../corona-cut.html` / `./edit-bay.html`) handles final stitching, **color/LUT grading**, and **audio/beat sync**.
 
 ---
 
-## Client-Side Storage Keys
+## Key Capabilities (`v3.0.0-wip`)
 
-* `coronacut_active_session` — Active studio user, studio label, and RBAC group context.
-* `coronaforge_projects_v1` — Production pipeline items and stage progress (`20%`–`100%`).
-* `coronaforge_sprints_v1` — Edit Sprint timer session history.
-* `coronaforge_handoff_blueprint` — Blueprint and preset payload passed from `index.html` or `scene-vault.html` to `edit-bay.html`.
-* `coronaforge_editbay_project_v1` & `coronaforge_nle_clips_v1` — Persisted timeline tracks, clips, canvas coordinates, and layout lock state.
-* `coronaforge_vlc_playlist_v1` — Queued sequences for playlist playback and `.webm` batch rendering.
-* `coronaforge_scene_vault_v1` — Saved scene, transform, LUT, and FX presets synced with Forge Bay.
-* `coronaforge_ad_users` — Directory principals managed in Studio AD & RBAC.
+* **Easy / Pro Mode + Read Aloud + How To Guide:** Defaults to **Easy** mode with a toggle to **Pro**, includes **Read Aloud** speech synthesis on the guide and story plan notes, and provides a collapsible **How To?** step-by-step guide.
+* **Video Idea / Clip Group Name & Color Look Defaults + Add / Delete:** Pre-populates default Video Idea / Clip Group Name presets and Color Look presets (including open-source and classic film looks such as `ACES / AgX Filmic Punch`, `Darktable / RawTherapee Crisp`, `sRGB Web & Creator Bright`, `Fujifilm Velvia Vivid`, `Kodak 2383 Print Warmth`, `Bleach Bypass Silver`, `Teal & Orange Cinematic`, `Rec.709 Clean`, `Moody Noir`, and `Vintage 16mm Film`), supports adding/editing/deleting custom items, and keeps **Corona Cut** defaults protected.
+* **Editable Storyboard Notepad & Timer Notes:** Keeps **Your Collated Story & Finish Plan** freely editable like a notepad, paired with a **Notes** button on the **Focused Planning Timer** to stamp checkpoints directly into the plan.
+* **Visible Media Bin:** Supports drag-and-drop or device file import (`+ Import Media`), item deletion, and inserting media names into your plan.
+* **Pipeline Tracker & Forge Bay Handoff:** Tracks plans across 5 stages (`20%` to `100%`), exports JSON backups, and hands off plans to **Forge Bay**.
 
 ---
 
-## Companion Apps & Ecosystem Links
+## Companion Modules & Storage
 
-* **Ofis DeskPal:** [https://ofisdesk-pal.pages.dev](https://ofisdesk-pal.pages.dev)
-* **SiTa Grandparent Mode:** [https://senior-care.sita-dxk.pages.dev](https://senior-care.sita-dxk.pages.dev)
-
----
-
-## Quick Start & Multi-PC Sync
-
-1. Open `index.html`, `edit-bay.html`, `scene-vault.html`, or `studio-ad.html` directly in any modern browser (Chrome, Edge, Firefox, or Safari) — no build step or local server required.
-2. Toggle **Kid Mode** or **Pro Mode** in the top bar as needed, or click **🔊 Read Aloud** for spoken guidance.
-3. Commit and push changes to `main` via GitHub Desktop, and pull updates across workstations (Windows 11 desktop and Windows 10 laptop) using `Sync-Portfolios.bat`.
+* **Forge Bay (`../corona-cut.html` / `./edit-bay.html`):** Timeline stitching, color/LUT finishing, and audio/beat sync.
+* **Scene Vault (`./scene-vault.html` / `../scene-vault.html`):** Reusable scene and lower-third presets (`coronaforge_scene_vault_v1`).
+* **Studio AD & RBAC (`./studio-ad.html` / `../active-directory.html`):** Local directory and session profile (`coronacut_active_session`).
+* **Local Storage Keys:** `reginald_coronaforge_*`, `coronaforge_*`, and `coronacut_active_session`.
 
 ---
 
