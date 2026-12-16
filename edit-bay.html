@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CORONA FORGE // Forge Bay (v2.0.0 · Kid Mode &amp; Pro Studio NLE)</title>
+  <title>CORONA FORGE // Forge Bay (v2.0.0 · Adjustable Dock, Cut Bay Deck &amp; Pro NLE)</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -14,11 +14,11 @@
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #ef4444;
-      --accent-hover: #dc2626;
       --emerald: #10b981;
       --blue: #3b82f6;
       --amber: #f59e0b;
       --purple: #8b5cf6;
+      --monitor-max-h: 235px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -29,21 +29,21 @@
       min-height: 100vh;
     }
 
-    /* Top Navigation */
+    /* Top Bar */
     .studio-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 12px 20px;
+      padding: 10px 18px;
       background: var(--panel-deep);
       border-bottom: 1px solid var(--border);
     }
     .brand {
       font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: 0.05em;
+      font-size: 0.98rem;
+      letter-spacing: 0.04em;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -69,28 +69,22 @@
     .mode-btn {
       border: none;
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.82rem;
+      padding: 5px 13px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       background: transparent;
       color: var(--muted);
     }
-    .mode-btn.active-kid {
-      background: var(--emerald);
-      color: #062118;
-    }
-    .mode-btn.active-pro {
-      background: var(--blue);
-      color: #fff;
-    }
+    .mode-btn.active-kid { background: var(--emerald); color: #052e16; }
+    .mode-btn.active-pro { background: var(--blue); color: #fff; }
     .nav-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 6px;
     }
     .nav-links a:hover, .nav-links a.active {
@@ -99,12 +93,12 @@
       border: 1px solid var(--border);
     }
 
-    /* Kid Mode 3-Step Guide Banner */
+    /* Kid 3-Step Banner */
     .kid-steps-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      padding: 12px 20px;
+      gap: 8px;
+      padding: 10px 18px;
       background: linear-gradient(90deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.12));
       border-bottom: 1px solid var(--border);
     }
@@ -112,224 +106,279 @@
     .kid-step-pill {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
+      border-radius: 9px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
     .kid-step-num {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--emerald);
       color: #052e16;
       font-weight: 900;
+      font-size: 0.82rem;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .kid-step-title { font-weight: 800; font-size: 0.9rem; }
-    .kid-step-sub { font-size: 0.76rem; color: var(--muted); }
 
-    /* Session & Ownership Bar */
+    /* Session & Layout Control Bar */
     .session-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      padding: 8px 20px;
+      gap: 8px;
+      padding: 7px 18px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
     .pill {
       background: var(--panel-alt);
       border: 1px solid var(--border);
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
     }
 
-    /* Main 3-Pane NLE Workspace */
-    .workspace {
-      display: grid;
-      grid-template-columns: 290px 1fr 330px;
+    /* Reorganizable & Resizable Dock Windows */
+    .dock-grid {
+      display: flex;
+      flex-wrap: wrap;
       gap: 12px;
-      padding: 12px 16px;
+      padding: 12px 16px 24px;
+      align-items: flex-start;
     }
-    @media (max-width: 1180px) { .workspace { grid-template-columns: 1fr; } }
-    .pane {
+    .dock-window {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      resize: both;
+      min-width: 270px;
+      min-height: 150px;
+      flex: 1 1 320px;
     }
-    .pane h2 {
-      font-size: 0.92rem;
-      padding-bottom: 8px;
+    .dock-window[data-win-id="win-monitor"] { flex: 1.35 1 420px; }
+    .dock-window[data-win-id="win-timeline"] { flex: 1 1 100%; }
+    body.layout-locked .dock-window { resize: none; }
+    .dock-window.drag-over-win { outline: 2px dashed var(--emerald); }
+
+    .win-header {
+      background: var(--panel-deep);
       border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: grab;
+      user-select: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .win-header:active { cursor: grabbing; }
+    body.layout-locked .win-header { cursor: default; }
+    .win-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      overflow: auto;
     }
 
-    /* Buttons & Inputs */
+    /* Controls */
     button, select, input[type="text"], input[type="number"] {
       background: var(--panel-alt);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
       font-weight: 600;
     }
-    button { cursor: pointer; transition: opacity 0.15s ease; }
+    button { cursor: pointer; }
     button:hover:not(:disabled) { opacity: 0.92; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-emerald { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
     .btn-blue { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
     .btn-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
-    .btn-kid-big {
-      padding: 11px 15px;
-      font-size: 0.92rem;
-      font-weight: 800;
-      border-radius: 10px;
-    }
+    .btn-purple { background: rgba(139, 92, 246, 0.2); color: #ddd6fe; border-color: rgba(139, 92, 246, 0.45); }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    .btn-kid-big { padding: 9px 13px; font-size: 0.86rem; font-weight: 800; border-radius: 9px; }
 
-    /* Kid Mode Visibility Rules */
     body.kid-mode .pro-only { display: none !important; }
     body.pro-mode .kid-only { display: none !important; }
 
-    /* Media & Starter Template Cards */
-    .template-grid { display: grid; gap: 8px; }
+    /* Cut Bay Dropzone & Notice */
+    .bay-dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: var(--bg);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .bay-dropzone.dragover {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .bay-notice {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #dbeafe;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+    }
+    .bay-notice.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .template-grid { display: grid; gap: 6px; }
     .template-card {
       background: var(--panel-alt);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 11px;
+      border-radius: 8px;
+      padding: 7px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      font-size: 0.78rem;
     }
-    .media-list { display: grid; gap: 6px; max-height: 250px; overflow-y: auto; }
+    .media-list { display: grid; gap: 5px; max-height: 150px; overflow-y: auto; }
     .media-item {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-radius: 7px;
+      padding: 6px 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
+      gap: 6px;
+      font-size: 0.76rem;
     }
 
-    /* Monitor Canvas */
-    .monitor-wrap {
-      background: #06080b;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-    }
-    canvas#preview-canvas {
-      width: 100%;
-      aspect-ratio: 16 / 9;
+    /* Compact & Size-Adjustable Master Compositor Monitor */
+    .monitor-stage-box {
+      position: relative;
       background: #05070a;
-      border-radius: 6px;
-      display: block;
-      cursor: move;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      height: var(--monitor-max-h);
+      min-height: 120px;
+      max-height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
-    .transport-bar {
+    canvas#preview-canvas, video#bay-video-preview {
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      background: #040608;
+      display: block;
+    }
+    video#bay-video-preview { display: none; }
+    .monitor-size-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    /* Cut Bay Transport & Eject Dropzone */
+    .transport-deck {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .timecode-readout {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #38bdf8;
-      background: var(--bg);
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-
-    /* Stereo Meter */
-    .meter-box {
-      display: flex;
-      align-items: center;
       gap: 6px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 0.74rem;
+      padding: 7px 9px;
     }
-    .meter-bars { display: flex; flex-direction: column; gap: 3px; width: 90px; }
-    .meter-track { height: 5px; background: #1f2937; border-radius: 3px; overflow: hidden; }
-    .meter-fill {
-      height: 100%;
-      width: 20%;
-      background: linear-gradient(90deg, #10b981 0%, #f59e0b 75%, #ef4444 95%);
-      transition: width 0.08s linear;
-    }
-
-    /* Inspector Tabs */
-    .tab-strip { display: flex; flex-wrap: wrap; gap: 4px; }
-    .tab-btn {
-      padding: 5px 9px;
+    .transport-btns { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .eject-dropzone {
+      border: 2px dashed rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.08);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 6px 10px;
       font-size: 0.75rem;
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.15s ease;
     }
-    .tab-btn.active {
-      background: var(--blue);
+    .eject-dropzone.eject-hover {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.25);
       color: #fff;
-      border-color: var(--blue);
     }
-    .inspector-section { display: none; flex-direction: column; gap: 9px; }
-    .inspector-section.active { display: flex; }
-    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    label.field-lbl {
-      display: block;
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-bottom: 3px;
-      font-weight: 600;
+    .timecode-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #38bdf8;
+      background: var(--panel);
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
     }
-    input[type="range"] { width: 100%; accent-color: var(--blue); }
 
-    /* Multi-Track Timeline Dock */
-    .timeline-dock {
-      margin: 0 16px 24px;
+    /* Meter & Inspector */
+    .meter-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
     }
+    .meter-bars { display: flex; flex-direction: column; gap: 3px; width: 76px; }
+    .meter-track { height: 4px; background: #1f2937; border-radius: 3px; overflow: hidden; }
+    .meter-fill {
+      height: 100%;
+      width: 15%;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 75%, #ef4444 95%);
+    }
+    .tab-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tab-btn { padding: 4px 8px; font-size: 0.73rem; border-radius: 6px; background: var(--bg); color: var(--muted); }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .inspector-section { display: none; flex-direction: column; gap: 8px; }
+    .inspector-section.active { display: flex; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label.field-lbl { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); }
+
+    /* Timeline */
     .timeline-toolbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 10px;
     }
     .timeline-scroll {
       overflow-x: auto;
@@ -337,22 +386,14 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       position: relative;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
     }
-    .ruler-row {
-      display: flex;
-      align-items: stretch;
-      border-bottom: 1px solid var(--border);
-      background: var(--panel-deep);
-      position: sticky;
-      top: 0;
-      z-index: 4;
-    }
+    .ruler-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); background: var(--panel-deep); }
     .track-header-spacer {
-      width: 220px;
-      min-width: 220px;
+      width: 215px;
+      min-width: 215px;
       padding: 6px 10px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
       border-right: 1px solid var(--border);
@@ -361,21 +402,15 @@
       left: 0;
       z-index: 5;
     }
-    .ruler-canvas-wrap { position: relative; height: 34px; cursor: pointer; }
-    canvas#ruler-canvas { display: block; height: 34px; }
-
-    .track-row {
-      display: flex;
-      align-items: stretch;
-      border-bottom: 1px solid var(--border);
-      min-height: 54px;
-    }
+    .ruler-canvas-wrap { position: relative; height: 32px; cursor: pointer; }
+    canvas#ruler-canvas { display: block; height: 32px; }
+    .track-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); min-height: 50px; }
     .track-header {
-      width: 220px;
-      min-width: 220px;
+      width: 215px;
+      min-width: 215px;
       background: var(--panel);
       border-right: 1px solid var(--border);
-      padding: 6px 8px;
+      padding: 5px 8px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -383,36 +418,23 @@
       left: 0;
       z-index: 3;
     }
-    .track-title-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
+    .track-title-bar { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 0.76rem; font-weight: 700; }
     .track-controls { display: flex; flex-wrap: wrap; gap: 3px; }
-    .mini-btn {
-      padding: 2px 6px;
-      font-size: 0.68rem;
-      border-radius: 5px;
-      font-weight: 700;
-    }
+    .mini-btn { padding: 2px 6px; font-size: 0.68rem; border-radius: 5px; font-weight: 700; }
     .mini-btn.on-mute { background: var(--accent); color: #fff; border-color: var(--accent); }
     .mini-btn.on-solo { background: var(--amber); color: #111; border-color: var(--amber); }
-
     .track-lane {
       position: relative;
-      min-height: 54px;
+      min-height: 50px;
       background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px);
     }
     .clip-block {
       position: absolute;
-      top: 6px;
-      height: 42px;
+      top: 5px;
+      height: 40px;
       border-radius: 7px;
       padding: 4px 8px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: #fff;
       overflow: hidden;
@@ -425,81 +447,40 @@
       align-items: center;
       justify-content: space-between;
     }
-    .clip-block.selected {
-      border-color: #fde047;
-      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35);
-    }
+    .clip-block.selected { border-color: #fde047; box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35); }
     .clip-block.video-clip { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
     .clip-block.audio-clip { background: linear-gradient(135deg, #059669, #047857); }
     .clip-block.text-clip { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
-    .clip-silenced-badge {
-      background: rgba(239, 68, 68, 0.9);
-      color: #fff;
-      font-size: 0.64rem;
-      padding: 1px 5px;
-      border-radius: 4px;
-      margin-left: 4px;
-    }
-    .trim-handle {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 7px;
-      cursor: ew-resize;
-      background: rgba(255, 255, 255, 0.25);
-    }
+    .clip-silenced-badge { background: rgba(239, 68, 68, 0.92); color: #fff; font-size: 0.62rem; padding: 1px 4px; border-radius: 4px; margin-left: 4px; }
+    .trim-handle { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; background: rgba(255,255,255,0.25); }
     .trim-handle.left { left: 0; border-radius: 5px 0 0 5px; }
     .trim-handle.right { right: 0; border-radius: 0 5px 5px 0; }
-
-    .playhead-line {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: var(--accent);
-      pointer-events: none;
-      z-index: 6;
-    }
-    .playhead-cap {
-      position: absolute;
-      top: 0;
-      left: -5px;
-      width: 12px;
-      height: 12px;
-      background: var(--accent);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-    }
+    .playhead-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); pointer-events: none; z-index: 6; }
+    .playhead-cap { position: absolute; top: 0; left: -5px; width: 12px; height: 12px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 
     .plugin-card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
-    .status-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 5px;
-      background: #6b7280;
-    }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: #6b7280; }
     .status-dot.on { background: var(--emerald); }
     .toast-banner {
       position: fixed;
-      bottom: 16px;
-      right: 16px;
+      bottom: 14px;
+      right: 14px;
       background: #111827;
       color: #f9fafb;
       border: 1px solid var(--emerald);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.82rem;
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-size: 0.8rem;
       font-weight: 600;
       z-index: 999;
       display: none;
@@ -508,14 +489,14 @@
 </head>
 <body class="kid-mode">
 
-  <!-- Top Navigation & Kid / Pro Mode Switch -->
+  <!-- Top Navigation -->
   <nav class="studio-nav">
     <div class="brand">
       CORONA <span>FORGE</span> // FORGE BAY
       <span class="badge-ver">v2.0.0</span>
     </div>
 
-    <div class="mode-switch" role="group" aria-label="Editor Complexity Mode">
+    <div class="mode-switch" role="group" aria-label="Editor Mode">
       <button type="button" id="btn-mode-kid" class="mode-btn active-kid" onclick="setEditorMode('kid')">
         🌟 Kid Mode ("Make My Video")
       </button>
@@ -532,357 +513,332 @@
     </div>
   </nav>
 
-  <!-- Kid Mode 3 Simple Steps Banner -->
+  <!-- Kid Mode 3-Step Flow -->
   <section class="kid-steps-bar kid-only" aria-label="3 Simple Video Steps">
     <div class="kid-step-pill">
       <div class="kid-step-num">1</div>
       <div>
-        <div class="kid-step-title">Pick Clips &amp; Sound</div>
-        <div class="kid-step-sub">Choose a starter story or add your videos &amp; music</div>
+        <div style="font-weight:800; font-size:0.86rem;">Pick Clips &amp; Sound</div>
+        <div style="font-size:0.74rem; color:var(--muted);">Drop or pick any file or starter story</div>
       </div>
     </div>
     <div class="kid-step-pill">
       <div class="kid-step-num">2</div>
       <div>
-        <div class="kid-step-title">Drag onto Timeline &amp; Add Words</div>
-        <div class="kid-step-sub">Move blocks, cut clips, and type title words</div>
+        <div style="font-weight:800; font-size:0.86rem;">Drag onto Timeline &amp; Add Words</div>
+        <div style="font-size:0.74rem; color:var(--muted);">Move blocks, cut clips, and type title words</div>
       </div>
     </div>
     <div class="kid-step-pill">
       <div class="kid-step-num">3</div>
       <div>
-        <div class="kid-step-title">Watch &amp; Save Video</div>
-        <div class="kid-step-sub">Press Watch to preview and Save My Video when done!</div>
+        <div style="font-weight:800; font-size:0.86rem;">Watch &amp; Save Video</div>
+        <div style="font-size:0.74rem; color:var(--muted);">Press Watch, Eject if needed, and Save My Video</div>
       </div>
     </div>
   </section>
 
-  <!-- Active Session, Ownership & Quick Reset Bar -->
+  <!-- Session, Layout Lock & Reset Bar -->
   <section class="session-bar">
     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
       <span>Editor: <strong id="session-user">Creator / Kid Editor</strong></span>
       <span class="pill" id="session-role-badge">Can edit &amp; save videos</span>
-      <span class="pill pro-only" style="color:#93c5fd;">Sole Owner: Finishing · Audio Silencing/Muting · Scene Vault · Studio AD</span>
+      <span class="pill pro-only" style="color:#93c5fd;">Forge Owns: Finishing · Audio Silencing/Muting · Scene Vault · Studio AD</span>
     </div>
-    <div style="display:flex; gap:6px; align-items:center;">
-      <button type="button" class="btn-amber" style="padding:4px 10px; font-size:0.76rem;" onclick="safeResetTimeline()">↺ Safe Reset</button>
-      <button type="button" class="pro-only" style="padding:4px 10px; font-size:0.76rem;" onclick="exportProjectJSON()">Export JSON</button>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+      <button type="button" id="lock-layout-btn" class="mini-btn btn-blue" onclick="toggleLayoutLock()">🔓 Layout: Unlocked</button>
+      <button type="button" class="mini-btn" onclick="resetWindowOrderAndSizes()">↺ Reset Windows</button>
+      <button type="button" class="mini-btn btn-amber" onclick="safeResetTimeline()">↺ Safe Reset</button>
+      <button type="button" class="mini-btn pro-only" onclick="exportProjectJSON()">Export JSON</button>
     </div>
   </section>
 
-  <!-- 3-Pane Studio Workspace -->
-  <main class="workspace">
+  <!-- Reorganizable & Resizable Studio Windows -->
+  <main class="dock-grid" id="dock-grid">
 
-    <!-- PANE 1: Media Bin & Kid Starter Templates -->
-    <section class="pane">
-      <h2>
-        <span class="kid-only">1. Pick Clips &amp; Starter Stories</span>
-        <span class="pro-only">1. Media Bin &amp; Starter Packs</span>
-        <button type="button" class="btn-blue" style="padding:4px 8px; font-size:0.74rem;" onclick="document.getElementById('media-upload').click()">+ Add Files</button>
-      </h2>
-      <input type="file" id="media-upload" accept="video/*,audio/*,image/*" multiple style="display:none;" onchange="handleMediaUpload(event)" />
+    <!-- WINDOW 1: Cut Bay Any-Media Intake, Dropzone & Templates -->
+    <section class="dock-window" id="win-media" data-win-id="win-media">
+      <div class="win-header" data-drag-handle="true">
+        <span>
+          <span class="kid-only">1. Pick Clips &amp; Starter Stories</span>
+          <span class="pro-only">1. Cut Bay Media Bin &amp; Any-File Dropzone</span>
+        </span>
+        <button type="button" class="mini-btn btn-blue" onclick="document.getElementById('media-upload').click()">📂 Pick File</button>
+      </div>
+      <div class="win-body">
+        <input type="file" id="media-upload" accept="*/*" multiple style="display:none;" onchange="handleMediaUpload(event)" />
 
-      <div>
-        <div style="font-size:0.75rem; color:var(--muted); font-weight:700; margin-bottom:6px;">
-          <span class="kid-only">✨ One-Click Fun &amp; School Templates:</span>
-          <span class="pro-only">Guided &amp; Sequence Templates:</span>
+        <div id="bay-dropzone" class="bay-dropzone" tabindex="0"
+             onclick="document.getElementById('media-upload').click()"
+             ondragover="handleDropzoneDragOver(event)"
+             ondragleave="handleDropzoneDragLeave(event)"
+             ondrop="handleDropzoneDrop(event)">
+          <div style="font-weight:800; font-size:0.82rem;">📥 Drag &amp; Drop or Tap to Add Any Media File</div>
+          <div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">
+            Video (.mp4, .mov, .webm) · Audio (.mp3, .wav) · Images (.png, .jpg, .webp, .svg, .gif) · RAW/3D/JSON/Text
+          </div>
         </div>
+
+        <div id="bay-media-notice" class="bay-notice" role="status" aria-live="polite">
+          Ready: Drop or pick any media file or choose a starter template below.
+        </div>
+
         <div class="template-grid">
           <div class="template-card">
-            <div>
-              <strong style="font-size:0.82rem;">🎒 Show &amp; Tell</strong>
-              <div style="font-size:0.72rem; color:var(--muted);">Intro title + main clip + cheerful music</div>
-            </div>
-            <button type="button" class="btn-emerald" style="padding:5px 9px; font-size:0.74rem;" onclick="loadStarterTemplate('show-and-tell')">Use</button>
+            <div><strong>🎒 Show &amp; Tell</strong> <span style="color:var(--muted);">· Intro + clip + music</span></div>
+            <button type="button" class="mini-btn btn-emerald" onclick="loadStarterTemplate('show-and-tell')">Use</button>
           </div>
           <div class="template-card">
-            <div>
-              <strong style="font-size:0.82rem;">🔬 Science Story</strong>
-              <div style="font-size:0.72rem; color:var(--muted);">Question card + experiment + result</div>
-            </div>
-            <button type="button" class="btn-emerald" style="padding:5px 9px; font-size:0.74rem;" onclick="loadStarterTemplate('science-story')">Use</button>
+            <div><strong>🔬 Science Story</strong> <span style="color:var(--muted);">· Question + experiment</span></div>
+            <button type="button" class="mini-btn btn-emerald" onclick="loadStarterTemplate('science-story')">Use</button>
           </div>
           <div class="template-card">
-            <div>
-              <strong style="font-size:0.82rem;">🚀 30-Second Adventure</strong>
-              <div style="font-size:0.72rem; color:var(--muted);">Fast 4-clip action reel (30s)</div>
-            </div>
-            <button type="button" class="btn-emerald" style="padding:5px 9px; font-size:0.74rem;" onclick="loadStarterTemplate('adventure-30s')">Use</button>
+            <div><strong>🚀 30s Adventure</strong> <span style="color:var(--muted);">· Fast 3-part reel</span></div>
+            <button type="button" class="mini-btn btn-emerald" onclick="loadStarterTemplate('adventure-30s')">Use</button>
           </div>
         </div>
-      </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-        <span style="font-size:0.75rem; color:var(--muted); font-weight:700;">Project Clips &amp; Sounds</span>
-        <button type="button" class="btn-blue" style="padding:3px 8px; font-size:0.72rem;" onclick="addDemoClip('audio')">+ Music Bed</button>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.73rem; color:var(--muted); font-weight:700;">Staged Clips</span>
+          <button type="button" class="mini-btn btn-blue" onclick="addDemoClip('audio')">+ Music Bed</button>
+        </div>
+        <div class="media-list" id="media-bin-list"></div>
+        <button type="button" class="btn-amber kid-only" onclick="readStepsAloud()">🗣️ Read Steps Aloud</button>
       </div>
-      <div class="media-list" id="media-bin-list"></div>
-
-      <button type="button" class="btn-amber kid-only" onclick="readStepsAloud()">🗣️ Read Steps Aloud</button>
     </section>
 
-    <!-- PANE 2: 1280x720 Preview Monitor & Transport -->
-    <section class="pane">
-      <h2>
-        <span class="kid-only">3. Watch &amp; Save Video</span>
-        <span class="pro-only">2. Master Compositor Monitor (1280×720)</span>
+    <!-- WINDOW 2: Compact & Size-Adjustable Master Compositor Monitor + Cut Bay Deck -->
+    <section class="dock-window" id="win-monitor" data-win-id="win-monitor">
+      <div class="win-header" data-drag-handle="true">
+        <span>
+          <span class="kid-only">3. Watch, Eject &amp; Save Video</span>
+          <span class="pro-only">2. Master Compositor Monitor &amp; Cut Bay Deck</span>
+        </span>
         <span class="timecode-readout" id="timecode-display">00:00.0 / 15:00.0</span>
-      </h2>
-
-      <div class="monitor-wrap">
-        <canvas id="preview-canvas" width="1280" height="720"></canvas>
       </div>
+      <div class="win-body">
+        <div class="monitor-size-bar">
+          <span>Monitor Height:</span>
+          <input type="range" id="monitor-height-slider" min="130" max="440" value="235" oninput="setMonitorHeight(this.value)" />
+          <span id="monitor-height-val">235px</span>
+        </div>
 
-      <div class="transport-bar">
+        <div class="monitor-stage-box" id="monitor-stage-box">
+          <canvas id="preview-canvas" width="1280" height="720"></canvas>
+          <video id="bay-video-preview" playsinline controls></video>
+        </div>
+
+        <!-- Cut Bay Functioning Transport + Eject + Drag-and-Drop Eject Zone -->
+        <div class="transport-deck">
+          <div class="transport-btns">
+            <button type="button" class="mini-btn btn-blue" onclick="document.getElementById('media-upload').click()">📂 Media</button>
+            <button type="button" class="mini-btn" onclick="rewindTransport()">⏪ Rewind</button>
+            <button type="button" class="mini-btn btn-emerald" id="btn-play-toggle" onclick="togglePlay()">▶ Play</button>
+            <button type="button" class="mini-btn btn-amber" onclick="pauseTransport()">⏸ Pause</button>
+            <button type="button" class="mini-btn" onclick="stopTransport()">⏹ Stop</button>
+            <button type="button" class="mini-btn" onclick="forwardTransport()">⏩ Forward</button>
+            <button type="button" class="mini-btn btn-danger" onclick="ejectSelectedMedia()">⏏️ Eject</button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <div id="eject-drop-zone" class="eject-dropzone"
+                 ondragover="handleEjectDragOver(event)"
+                 ondragleave="handleEjectDragLeave(event)"
+                 ondrop="handleEjectDrop(event)">
+              ⏏️ Drop Clip Here to Eject
+            </div>
+            <div class="meter-box pro-only" title="Stereo Level">
+              <span>L/R</span>
+              <div class="meter-bars">
+                <div class="meter-track"><div class="meter-fill" id="meter-l"></div></div>
+                <div class="meter-track"><div class="meter-fill" id="meter-r"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-          <button type="button" class="btn-primary btn-kid-big" id="btn-play-toggle" onclick="togglePlay()">
-            ▶ <span class="kid-only">Watch</span><span class="pro-only">Play / Pause</span>
-          </button>
-          <button type="button" onclick="seekTo(0)">⏮ Start</button>
           <button type="button" class="btn-emerald btn-kid-big" id="btn-render-video" onclick="renderMasterWebM()">
             🎬 <span class="kid-only">Save My Video</span><span class="pro-only">Render .WebM Master</span>
           </button>
+          <button type="button" class="btn-blue pro-only" onclick="grabVideoFrameToStage()">🎞️ Grab Frame</button>
+          <button type="button" class="btn-blue kid-only" onclick="splitSelectedAtPlayhead()">✂ Cut Clip</button>
+          <button type="button" class="btn-amber kid-only" onclick="toggleSelectedMute()">🔊 Sound / 🔇 Quiet</button>
+          <button type="button" class="btn-emerald kid-only" onclick="cycleKidColorLook()">🎨 Color Look</button>
+          <button type="button" class="btn-purple kid-only" onclick="readSelectedWordsAloud()">🗣️ Read Words</button>
         </div>
-
-        <div class="meter-box pro-only" title="Stereo Master Bus Level">
-          <span>L/R</span>
-          <div class="meter-bars">
-            <div class="meter-track"><div class="meter-fill" id="meter-l"></div></div>
-            <div class="meter-track"><div class="meter-fill" id="meter-r"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Kid Mode Big Friendly Action Strip -->
-      <div class="kid-only" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
-        <button type="button" class="btn-blue btn-kid-big" onclick="splitSelectedAtPlayhead()">✂ Cut Clip</button>
-        <button type="button" class="btn-amber btn-kid-big" onclick="toggleSelectedMute()">🔊 Sound / 🔇 Quiet</button>
-        <button type="button" class="btn-emerald btn-kid-big" onclick="cycleKidColorLook()">🎨 Color Look</button>
-        <button type="button" class="btn-blue btn-kid-big" onclick="readSelectedWordsAloud()">🗣️ Read My Words</button>
       </div>
     </section>
 
-    <!-- PANE 3: Kid Easy Inspector / Pro Finishing Drawer -->
-    <section class="pane">
-      <h2>
-        <span class="kid-only">Clip Words, Color &amp; Sound</span>
-        <span class="pro-only">3. Finishing &amp; Studio Drawer</span>
-      </h2>
-
-      <!-- Pro Mode Inspector Tabs -->
-      <div class="tab-strip pro-only" role="tablist">
-        <button type="button" class="tab-btn active" onclick="switchInspectorTab('tab-clip', this)">Clip &amp; Keyframes</button>
-        <button type="button" class="tab-btn" onclick="switchInspectorTab('tab-audio', this)">Audio Bus</button>
-        <button type="button" class="tab-btn" onclick="switchInspectorTab('tab-lut', this)">Color / LUT</button>
-        <button type="button" class="tab-btn" onclick="switchInspectorTab('tab-vault', this)">Scene Vault</button>
-        <button type="button" class="tab-btn" onclick="switchInspectorTab('tab-ad', this)">Studio AD</button>
-        <button type="button" class="tab-btn" onclick="switchInspectorTab('tab-plugins', this)">Plug-Ins</button>
+    <!-- WINDOW 3: Inspector, Audio Silencing, LUT, Scene Vault, Studio AD & Plug-Ins -->
+    <section class="dock-window" id="win-inspector" data-win-id="win-inspector">
+      <div class="win-header" data-drag-handle="true">
+        <span>
+          <span class="kid-only">Clip Words, Color &amp; Sound</span>
+          <span class="pro-only">3. Finishing, Vault, AD &amp; Plug-Ins</span>
+        </span>
       </div>
-
-      <!-- TAB 1: Clip Properties & Keyframes (Shared Kid + Pro) -->
-      <div id="tab-clip" class="inspector-section active">
-        <div>
-          <label class="field-lbl" for="prop-label">
-            <span class="kid-only">Clip Name / Title Words on Screen</span>
-            <span class="pro-only">Clip Name &amp; Overlay Text</span>
-          </label>
-          <input type="text" id="prop-label" oninput="updateSelectedClip('text', this.value)" placeholder="Type words to show on screen..." />
+      <div class="win-body">
+        <div class="tab-strip pro-only" role="tablist">
+          <button type="button" class="tab-btn active" onclick="switchInspectorTab('tab-clip', this)">Clip &amp; Easing</button>
+          <button type="button" class="tab-btn" onclick="switchInspectorTab('tab-audio', this)">Audio Bus</button>
+          <button type="button" class="tab-btn" onclick="switchInspectorTab('tab-lut', this)">Color/LUT</button>
+          <button type="button" class="tab-btn" onclick="switchInspectorTab('tab-vault', this)">Scene Vault</button>
+          <button type="button" class="tab-btn" onclick="switchInspectorTab('tab-ad', this)">Studio AD</button>
+          <button type="button" class="tab-btn" onclick="switchInspectorTab('tab-plugins', this)">Plug-Ins</button>
         </div>
 
-        <div class="field-row">
+        <div id="tab-clip" class="inspector-section active">
           <div>
-            <label class="field-lbl" for="prop-lut-kid">
-              <span class="kid-only">🎨 Color Look</span>
-              <span class="pro-only">Color LUT Preset</span>
+            <label class="field-lbl" for="prop-label">
+              <span class="kid-only">Clip Name / Title Words</span>
+              <span class="pro-only">Clip Title / Overlay Text</span>
             </label>
-            <select id="prop-lut-kid" onchange="updateSelectedClip('lut', this.value)">
-              <option value="Clean Bright">Clean Bright (Rec.709)</option>
-              <option value="Movie Adventure">Movie Adventure (Teal &amp; Orange)</option>
-              <option value="Storybook Warm">Storybook Warm (16mm)</option>
-              <option value="Classic Black & White">Classic Black &amp; White</option>
-            </select>
+            <input type="text" id="prop-label" oninput="updateSelectedClip('text', this.value)" placeholder="Type words to show on screen..." />
+          </div>
+          <div class="field-row">
+            <div>
+              <label class="field-lbl" for="prop-lut-kid">🎨 Color Look / LUT</label>
+              <select id="prop-lut-kid" onchange="updateSelectedClip('lut', this.value)">
+                <option value="Clean Bright">Clean Bright</option>
+                <option value="Movie Adventure">Movie Adventure</option>
+                <option value="Storybook Warm">Storybook Warm</option>
+                <option value="Classic Black & White">Classic B&amp;W</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl" for="prop-transition">✨ Scene Transition</label>
+              <select id="prop-transition" onchange="updateSelectedClip('transition', this.value)">
+                <option value="cut">Hard Cut</option>
+                <option value="dissolve">Cross Dissolve</option>
+                <option value="wipe-right">Wipe Right</option>
+                <option value="dip-black">Dip to Black</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row pro-only">
+            <div>
+              <label class="field-lbl" for="prop-easing">Keyframe Easing</label>
+              <select id="prop-easing" onchange="updateSelectedClip('easing', this.value)">
+                <option value="linear">Linear</option>
+                <option value="ease-in-out">Ease-In / Ease-Out</option>
+                <option value="bezier">Smooth Bézier</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-lbl" for="prop-scale-end">End Scale %</label>
+              <input type="number" id="prop-scale-end" min="20" max="250" value="105" onchange="updateSelectedClip('endScale', Number(this.value))" />
+            </div>
           </div>
           <div>
-            <label class="field-lbl" for="prop-transition">
-              <span class="kid-only">✨ Scene Change</span>
-              <span class="pro-only">Transition Wipe/Dissolve</span>
-            </label>
-            <select id="prop-transition" onchange="updateSelectedClip('transition', this.value)">
-              <option value="cut">Hard Cut</option>
-              <option value="dissolve">Smooth Cross Dissolve</option>
-              <option value="wipe-right">Slide / Wipe Right</option>
-              <option value="dip-black">Dip to Black</option>
-            </select>
+            <label class="field-lbl" for="prop-gain">🔊 Sound Loudness (<span id="gain-val-lbl">100%</span>)</label>
+            <input type="range" id="prop-gain" min="0" max="200" value="100" oninput="updateSelectedGain(this.value)" />
           </div>
         </div>
 
-        <div class="field-row pro-only">
-          <div>
-            <label class="field-lbl" for="prop-easing">Keyframe Easing Curve</label>
-            <select id="prop-easing" onchange="updateSelectedClip('easing', this.value)">
-              <option value="linear">Linear</option>
-              <option value="ease-in-out">Ease-In / Ease-Out</option>
-              <option value="bezier">Smooth Bézier</option>
-            </select>
+        <div id="tab-audio" class="inspector-section pro-only">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="mini-btn btn-primary" onclick="toggleSelectedMute()">🔇 Mute / Unmute Clip</button>
+            <button type="button" class="mini-btn btn-amber" onclick="silenceSelectionGap()">✂ Silence 4s Gap</button>
           </div>
-          <div>
-            <label class="field-lbl" for="prop-scale-end">End Scale % (Zoom Tween)</label>
-            <input type="number" id="prop-scale-end" min="20" max="250" value="100" onchange="updateSelectedClip('endScale', Number(this.value))" />
+          <div id="silence-ranges-list" style="font-size:0.74rem; color:var(--muted);">No silenced audio gaps active.</div>
+        </div>
+
+        <div id="tab-lut" class="inspector-section pro-only">
+          <label class="field-lbl">Brightness (<span id="fx-b-val">100%</span>)</label>
+          <input type="range" min="50" max="150" value="100" oninput="updateVlcFx('brightness', this.value)" />
+          <label class="field-lbl">Contrast (<span id="fx-c-val">100%</span>)</label>
+          <input type="range" min="50" max="180" value="100" oninput="updateVlcFx('contrast', this.value)" />
+          <label class="field-lbl">Saturation (<span id="fx-s-val">100%</span>)</label>
+          <input type="range" min="0" max="200" value="100" oninput="updateVlcFx('saturation', this.value)" />
+        </div>
+
+        <div id="tab-vault" class="inspector-section pro-only">
+          <button type="button" class="mini-btn btn-emerald" onclick="pushClipToSceneVault()">💾 Save Look to Scene Vault</button>
+          <div id="vault-drawer-list" style="display:grid; gap:5px; max-height:150px; overflow-y:auto;"></div>
+        </div>
+
+        <div id="tab-ad" class="inspector-section pro-only">
+          <div style="display:grid; gap:5px;">
+            <button type="button" class="mini-btn btn-emerald" onclick="quickSwitchProfile('Creator / Kid Editor', 'kid-creator', 'GG-Senior-Editors')">🎒 Creator / Kid Editor (Edit &amp; Save)</button>
+            <button type="button" class="mini-btn btn-blue" onclick="quickSwitchProfile('Studio Admin', 'admin', 'GG-Studio-Admins')">🛠️ Helper / Studio Admin (Full Finishing)</button>
+            <button type="button" class="mini-btn" onclick="quickSwitchProfile('Guest Reviewer', 'reviewer', 'GG-Client-Reviewers')">👀 Guest Reviewer (View &amp; Test Only)</button>
           </div>
         </div>
 
-        <div class="field-row pro-only">
-          <div>
-            <label class="field-lbl" for="prop-x">Canvas X (px)</label>
-            <input type="number" id="prop-x" value="64" onchange="updateSelectedClip('x', Number(this.value))" />
-          </div>
-          <div>
-            <label class="field-lbl" for="prop-y">Canvas Y (px)</label>
-            <input type="number" id="prop-y" value="540" onchange="updateSelectedClip('y', Number(this.value))" />
-          </div>
+        <div id="tab-plugins" class="inspector-section pro-only">
+          <div style="font-size:0.72rem; color:var(--muted);">Plug-in hooks (<code>window.ForgePlugins</code>) isolated in <code>try/catch</code> guards.</div>
+          <div id="plugin-list" style="display:grid; gap:5px;"></div>
         </div>
-
-        <div>
-          <label class="field-lbl" for="prop-gain">
-            <span class="kid-only">🔊 Sound Loudness (<span id="gain-val-lbl">100%</span>)</span>
-            <span class="pro-only">Clip Audio Gain / Remix (<span id="gain-val-lbl-pro">100%</span>)</span>
-          </label>
-          <input type="range" id="prop-gain" min="0" max="200" value="100" oninput="updateSelectedGain(this.value)" />
-        </div>
-      </div>
-
-      <!-- TAB 2: Pro Audio Remixing, Silencing & Solo Bus -->
-      <div id="tab-audio" class="inspector-section pro-only">
-        <div style="font-size:0.76rem; color:var(--muted);">
-          Corona Forge is the sole owner of audio silencing, muting, and multi-track mastering.
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px;">
-          <button type="button" class="btn-primary" onclick="toggleSelectedMute()">🔇 Mute / Unmute Clip</button>
-          <button type="button" class="btn-amber" onclick="silenceSelectionGap()">✂ Silence Selection (4s Gap)</button>
-        </div>
-        <div style="font-size:0.75rem; color:var(--muted);" id="silence-ranges-list">No silenced audio gaps active.</div>
-      </div>
-
-      <!-- TAB 3: Pro Color / LUT Mastering -->
-      <div id="tab-lut" class="inspector-section pro-only">
-        <label class="field-lbl">Brightness (<span id="fx-b-val">100%</span>)</label>
-        <input type="range" min="50" max="150" value="100" oninput="updateVlcFx('brightness', this.value)" />
-        <label class="field-lbl">Contrast (<span id="fx-c-val">100%</span>)</label>
-        <input type="range" min="50" max="180" value="100" oninput="updateVlcFx('contrast', this.value)" />
-        <label class="field-lbl">Saturation (<span id="fx-s-val">100%</span>)</label>
-        <input type="range" min="0" max="200" value="100" oninput="updateVlcFx('saturation', this.value)" />
-      </div>
-
-      <!-- TAB 4: Scene Vault Sync Drawer -->
-      <div id="tab-vault" class="inspector-section pro-only">
-        <button type="button" class="btn-emerald" onclick="pushClipToSceneVault()">💾 Save Selected Look to Scene Vault</button>
-        <div id="vault-drawer-list" style="display:grid; gap:6px; max-height:210px; overflow-y:auto;"></div>
-      </div>
-
-      <!-- TAB 5: Studio AD & RBAC Drawer -->
-      <div id="tab-ad" class="inspector-section pro-only">
-        <div style="font-size:0.76rem; color:var(--muted);">Quick Studio Profile Switcher (<code>coronacut_active_session</code>):</div>
-        <div style="display:grid; gap:6px;">
-          <button type="button" class="btn-emerald" onclick="quickSwitchProfile('Creator / Kid Editor', 'kid-creator', 'GG-Senior-Editors')">
-            🎒 Creator / Kid Editor (Can edit &amp; save videos)
-          </button>
-          <button type="button" class="btn-blue" onclick="quickSwitchProfile('Studio Admin', 'admin', 'GG-Studio-Admins')">
-            🛠️ Helper / Studio Admin (Full studio finishing)
-          </button>
-          <button type="button" onclick="quickSwitchProfile('Guest Reviewer', 'reviewer', 'GG-Client-Reviewers')">
-            👀 Guest Reviewer (View &amp; test only)
-          </button>
-        </div>
-      </div>
-
-      <!-- TAB 6: Built-In Toggleable Browser Plug-Ins (window.ForgePlugins) -->
-      <div id="tab-plugins" class="inspector-section pro-only">
-        <div style="font-size:0.75rem; color:var(--muted);">
-          Zero-server plug-in sockets (<code>window.ForgePlugins</code>). Each <code>register()</code> is isolated in a <code>try/catch</code> guard.
-        </div>
-        <div id="plugin-list" style="display:grid; gap:6px;"></div>
       </div>
     </section>
+
+    <!-- WINDOW 4: Multi-Track Timeline (15m -> 60m Ruler, Dynamic Tracks & Beat Snap) -->
+    <section class="dock-window" id="win-timeline" data-win-id="win-timeline">
+      <div class="win-header" data-drag-handle="true">
+        <span>4. Multi-Track Timeline</span>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;" onclick="event.stopPropagation()">
+          <button type="button" class="mini-btn btn-blue" onclick="splitSelectedAtPlayhead()">✂ <span class="kid-only">Cut Clip</span><span class="pro-only">Razor Split</span></button>
+          <button type="button" class="mini-btn btn-emerald pro-only" onclick="addTrack('video')">+ Video Track</button>
+          <button type="button" class="mini-btn btn-emerald pro-only" onclick="addTrack('audio')">+ Audio Track</button>
+          <button type="button" class="mini-btn btn-danger" onclick="deleteSelectedClip()">🗑️ Remove</button>
+          <span class="pro-only" style="margin-left:6px; font-size:0.72rem; color:var(--muted);">Ruler:</span>
+          <button type="button" class="mini-btn pro-only" onclick="setTimelineDuration(900)">15m</button>
+          <button type="button" class="mini-btn pro-only" onclick="setTimelineDuration(1800)">30m</button>
+          <button type="button" class="mini-btn pro-only" onclick="setTimelineDuration(2700)">45m</button>
+          <button type="button" class="mini-btn pro-only" onclick="setTimelineDuration(3600)">60m</button>
+          <label class="pro-only" style="font-size:0.72rem; color:var(--muted);">BPM:</label>
+          <input type="number" id="bpm-input" class="pro-only" value="120" min="40" max="240" style="width:58px; padding:2px 5px;" onchange="setBpm(this.value)" />
+          <button type="button" id="btn-beat-snap" class="mini-btn pro-only on-solo" onclick="toggleBeatSnap()">🧲 Snap: ON</button>
+        </div>
+      </div>
+      <div class="win-body">
+        <div class="timeline-scroll" id="timeline-scroll">
+          <div class="ruler-row">
+            <div class="track-header-spacer">Tracks (Drag / Trim)</div>
+            <div class="ruler-canvas-wrap" id="ruler-wrap" onclick="handleRulerClick(event)">
+              <canvas id="ruler-canvas" height="32"></canvas>
+            </div>
+          </div>
+          <div id="tracks-container" style="position:relative;"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
-
-  <!-- Bottom Multi-Track Timeline Dock -->
-  <section class="timeline-dock">
-    <div class="timeline-toolbar">
-      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-        <button type="button" class="btn-blue" onclick="splitSelectedAtPlayhead()">✂ <span class="kid-only">Cut Clip</span><span class="pro-only">Razor Split</span></button>
-        <button type="button" class="btn-emerald pro-only" onclick="addTrack('video')">+ Video Track</button>
-        <button type="button" class="btn-emerald pro-only" onclick="addTrack('audio')">+ Audio Track</button>
-        <button type="button" class="btn-primary" onclick="deleteSelectedClip()">🗑️ <span class="kid-only">Remove Clip</span><span class="pro-only">Delete Clip</span></button>
-      </div>
-
-      <!-- Pro Timeline Duration (15m -> 60m / 3600s) & BPM Beat Grid Controls -->
-      <div class="pro-only" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-        <span style="font-size:0.75rem; color:var(--muted); font-weight:700;">Ruler:</span>
-        <button type="button" class="mini-btn" onclick="setTimelineDuration(900)">15m (900s)</button>
-        <button type="button" class="mini-btn" onclick="setTimelineDuration(1800)">30m</button>
-        <button type="button" class="mini-btn" onclick="setTimelineDuration(2700)">45m</button>
-        <button type="button" class="mini-btn" onclick="setTimelineDuration(3600)">60m (3600s)</button>
-
-        <label style="font-size:0.75rem; color:var(--muted); margin-left:6px;">BPM:</label>
-        <input type="number" id="bpm-input" value="120" min="40" max="240" style="width:66px; padding:4px 6px;" onchange="setBpm(this.value)" />
-        <button type="button" id="btn-beat-snap" class="mini-btn on-solo" onclick="toggleBeatSnap()">🧲 Beat/Bar Snap: ON</button>
-      </div>
-    </div>
-
-    <div class="timeline-scroll" id="timeline-scroll">
-      <div class="ruler-row">
-        <div class="track-header-spacer">
-          <span class="kid-only">Tracks (Drag Blocks)</span>
-          <span class="pro-only">Tracks · Mute / Solo / Order</span>
-        </div>
-        <div class="ruler-canvas-wrap" id="ruler-wrap" onclick="handleRulerClick(event)">
-          <canvas id="ruler-canvas" height="34"></canvas>
-        </div>
-      </div>
-      <div id="tracks-container" style="position:relative;"></div>
-    </div>
-  </section>
 
   <div class="toast-banner" id="toast-banner"></div>
 
   <script>
     /* =========================================================================
-       1. BUILT-IN FAULT-TOLERANT PLUGIN BRIDGE (window.ForgePlugins)
-       Supports: vosk (Vosk-Browser), tesseract (Tesseract.js), jsqr (jsQR), ical (ical.js)
+       1. FAULT-TOLERANT PLUGIN BRIDGE (window.ForgePlugins)
+       Hooks: vosk (Vosk-Browser), tesseract (Tesseract.js), jsqr (jsQR), ical (ical.js)
+       Every register() and invoke() is wrapped in a try/catch guard.
        ========================================================================= */
     (function initForgePlugins() {
-      const PLUGIN_DEFS = [
+      const DEFS = [
         { id: "vosk", name: "Vosk-Browser", role: "Offline voice notes & markers", storageKey: "forge_plugin_vosk_v1" },
         { id: "tesseract", name: "Tesseract.js", role: "OCR on slates & script notes", storageKey: "forge_plugin_tesseract_v1" },
         { id: "jsqr", name: "jsQR", role: "Quick mobile #import= QR handoffs", storageKey: "forge_plugin_jsqr_v1" },
         { id: "ical", name: "ical.js", role: "Release & edit schedule .ics export", storageKey: "forge_plugin_ical_v1" }
       ];
-
       const registry = {};
-      PLUGIN_DEFS.forEach(def => {
+      DEFS.forEach(d => {
         let enabled = false;
-        try {
-          enabled = localStorage.getItem(def.storageKey) === "true";
-        } catch (e) {}
-        registry[def.id] = {
-          ...def,
-          enabled,
-          loaded: false,
-          hooks: null,
-          lastError: null
-        };
+        try { enabled = localStorage.getItem(d.storageKey) === "true"; } catch (e) {}
+        registry[d.id] = { ...d, enabled, loaded: false, hooks: null, lastError: null };
       });
 
       window.ForgePlugins = {
         list() {
-          return Object.values(registry).map(p => ({
-            id: p.id,
-            name: p.name,
-            role: p.role,
-            enabled: p.enabled,
-            loaded: p.loaded,
-            lastError: p.lastError
-          }));
+          try {
+            return Object.values(registry).map(p => ({
+              id: p.id, name: p.name, role: p.role, enabled: p.enabled, loaded: p.loaded, lastError: p.lastError
+            }));
+          } catch (err) {
+            console.warn("[ForgePlugins.list] guard:", err);
+            return [];
+          }
         },
         setEnabled(id, flag) {
           try {
@@ -892,26 +848,21 @@
             if (typeof renderPluginDrawer === "function") renderPluginDrawer();
             return true;
           } catch (err) {
-            console.warn("[ForgePlugins] setEnabled guard caught:", err);
+            console.warn("[ForgePlugins.setEnabled] guard:", err);
             return false;
           }
         },
         register(id, hooks) {
           try {
+            if (!id || typeof id !== "string") throw new Error("Plug-in id must be a non-empty string.");
             if (!registry[id]) {
               registry[id] = {
-                id,
-                name: id,
-                role: "Custom runtime plug-in",
-                storageKey: `forge_plugin_${id}_v1`,
-                enabled: true,
-                loaded: false,
-                hooks: null,
-                lastError: null
+                id, name: id, role: "Runtime plug-in",
+                storageKey: `forge_plugin_${id}_v1`, enabled: true, loaded: false, hooks: null, lastError: null
               };
             }
             if (!hooks || typeof hooks !== "object") {
-              throw new Error(`Invalid hooks object supplied for plug-in "${id}".`);
+              throw new Error(`Plug-in "${id}" requires a hooks object.`);
             }
             registry[id].hooks = hooks;
             registry[id].loaded = true;
@@ -923,7 +874,7 @@
               registry[id].loaded = false;
               registry[id].lastError = err && err.message ? err.message : String(err);
             }
-            console.warn(`[ForgePlugins] Isolated register() failure for "${id}":`, err);
+            console.warn(`[ForgePlugins.register] isolated error for "${id}":`, err);
             if (typeof renderPluginDrawer === "function") renderPluginDrawer();
             return { ok: false, id, error: err && err.message ? err.message : String(err) };
           }
@@ -934,11 +885,11 @@
             if (!p) return { ok: false, reason: "unknown-plugin" };
             if (!p.enabled) return { ok: false, reason: "plugin-disabled" };
             if (!p.loaded || !p.hooks || typeof p.hooks[method] !== "function") {
-              return { ok: false, reason: "plugin-ready-not-wired" };
+              return { ok: false, reason: "ready-not-wired" };
             }
             return { ok: true, result: p.hooks[method](...args) };
           } catch (err) {
-            console.warn(`[ForgePlugins] Isolated invoke() failure for "${id}.${method}":`, err);
+            console.warn(`[ForgePlugins.invoke] isolated error for "${id}.${method}":`, err);
             return { ok: false, reason: "runtime-error", error: err && err.message ? err.message : String(err) };
           }
         }
@@ -946,7 +897,7 @@
     })();
 
     /* =========================================================================
-       2. STATE, STORAGE & SESSION / RBAC ALIGNMENT
+       2. STATE, STORAGE & SESSION
        ========================================================================= */
     const STORAGE_PROJECT = "coronaforge_editbay_project_v1";
     const STORAGE_VAULT = "coronaforge_scene_vault_v1";
@@ -962,81 +913,33 @@
 
     let state = {
       mode: "kid",
-      durationSec: 900, // Default 15m (900s), stretchable up to 60m (3600s)
+      layoutLocked: false,
+      monitorHeight: 235,
+      windowOrder: ["win-media", "win-monitor", "win-inspector", "win-timeline"],
+      windowSizes: {},
+      durationSec: 900,
       pxPerSec: 18,
       bpm: 120,
       beatSnap: true,
       playhead: 0,
       isPlaying: false,
       selectedClipId: "clip-1",
-      silencedRanges: [], // [{ start, end }]
+      silencedRanges: [],
       tracks: [
         { id: "trk-v2", name: "Words & Stickers (V2)", type: "video", muted: false, solo: false },
         { id: "trk-v1", name: "Main Video (V1)", type: "video", muted: false, solo: false },
         { id: "trk-a1", name: "Music & Voice (A1)", type: "audio", muted: false, solo: false }
       ],
       clips: [
-        {
-          id: "clip-1",
-          trackId: "trk-v1",
-          type: "video",
-          label: "Opening Scene",
-          text: "MY STUDIO VIDEO",
-          start: 0,
-          duration: 8,
-          lut: "Clean Bright",
-          transition: "cut",
-          easing: "ease-in-out",
-          x: 64,
-          y: 520,
-          scale: 100,
-          endScale: 108,
-          gain: 100,
-          muted: false,
-          vlcFx: { brightness: 100, contrast: 100, saturation: 100 }
-        },
-        {
-          id: "clip-2",
-          trackId: "trk-v2",
-          type: "text",
-          label: "Title Words",
-          text: "WELCOME TO FORGE BAY!",
-          start: 1,
-          duration: 6,
-          lut: "Movie Adventure",
-          transition: "dissolve",
-          easing: "bezier",
-          x: 64,
-          y: 80,
-          scale: 100,
-          endScale: 100,
-          gain: 100,
-          muted: false,
-          vlcFx: { brightness: 100, contrast: 100, saturation: 100 }
-        },
-        {
-          id: "clip-3",
-          trackId: "trk-a1",
-          type: "audio",
-          label: "Happy Beat Track",
-          text: "Upbeat Synth Bed",
-          start: 0,
-          duration: 12,
-          lut: "Clean Bright",
-          transition: "cut",
-          easing: "linear",
-          x: 64,
-          y: 520,
-          scale: 100,
-          endScale: 100,
-          gain: 90,
-          muted: false,
-          vlcFx: { brightness: 100, contrast: 100, saturation: 100 }
-        }
+        { id: "clip-1", trackId: "trk-v1", type: "video", label: "Opening Scene", text: "MY STUDIO VIDEO", start: 0, duration: 8, lut: "Clean Bright", transition: "cut", easing: "ease-in-out", scale: 100, endScale: 108, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } },
+        { id: "clip-2", trackId: "trk-v2", type: "text", label: "Title Words", text: "WELCOME TO FORGE BAY!", start: 1, duration: 6, lut: "Movie Adventure", transition: "dissolve", easing: "bezier", scale: 100, endScale: 100, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } },
+        { id: "clip-3", trackId: "trk-a1", type: "audio", label: "Happy Beat Track", text: "Music Bed", start: 0, duration: 12, lut: "Clean Bright", transition: "cut", easing: "linear", scale: 100, endScale: 100, gain: 90, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } }
       ]
     };
 
     let session = { ...DEFAULT_SESSION };
+    let stagedObjectUrl = null;
+    let draggedClipIdForEject = null;
     let rafId = null;
     let lastFrameTs = 0;
 
@@ -1045,13 +948,25 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(el._t);
-      el._t = setTimeout(() => { el.style.display = "none"; }, 2800);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function setBayNotice(msg, isWarn = false) {
+      const el = document.getElementById("bay-media-notice");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isWarn ? "bay-notice warn" : "bay-notice";
     }
 
     function saveProjectAuto() {
       try {
+        captureWindowSizes();
         localStorage.setItem(STORAGE_PROJECT, JSON.stringify({
           mode: state.mode,
+          layoutLocked: state.layoutLocked,
+          monitorHeight: state.monitorHeight,
+          windowOrder: state.windowOrder,
+          windowSizes: state.windowSizes,
           durationSec: state.durationSec,
           bpm: state.bpm,
           beatSnap: state.beatSnap,
@@ -1064,31 +979,13 @@
 
     function loadSavedState() {
       try {
-        const rawSess = localStorage.getItem(STORAGE_SESSION);
-        if (rawSess) session = { ...DEFAULT_SESSION, ...JSON.parse(rawSess) };
+        const s = localStorage.getItem(STORAGE_SESSION);
+        if (s) session = { ...DEFAULT_SESSION, ...JSON.parse(s) };
       } catch (e) {}
-
       try {
-        const rawProj = JSON.parse(localStorage.getItem(STORAGE_PROJECT) || "null");
-        if (rawProj && Array.isArray(rawProj.tracks) && Array.isArray(rawProj.clips)) {
-          state.mode = rawProj.mode || "kid";
-          state.durationSec = rawProj.durationSec || 900;
-          state.bpm = rawProj.bpm || 120;
-          state.beatSnap = rawProj.beatSnap !== false;
-          state.silencedRanges = Array.isArray(rawProj.silencedRanges) ? rawProj.silencedRanges : [];
-          state.tracks = rawProj.tracks;
-          state.clips = rawProj.clips;
-        }
-      } catch (e) {}
-
-      // Check ?from=scene-vault or #import= handoff
-      try {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get("from") === "scene-vault") {
-          const handoff = JSON.parse(localStorage.getItem("coronaforge_handoff_blueprint") || "null");
-          if (handoff && handoff.title) {
-            showToast(`Loaded Scene Vault preset: ${handoff.title}`);
-          }
+        const p = JSON.parse(localStorage.getItem(STORAGE_PROJECT) || "null");
+        if (p && Array.isArray(p.tracks) && Array.isArray(p.clips)) {
+          state = { ...state, ...p };
         }
       } catch (e) {}
     }
@@ -1096,9 +993,7 @@
     function applySessionUI() {
       document.getElementById("session-user").textContent = `${session.name} (${session.username})`;
       const canEdit = session.status === "Enabled" && session.role !== "GG-Client-Reviewers";
-      document.getElementById("session-role-badge").textContent = canEdit
-        ? "Can edit & save videos"
-        : "View & test only";
+      document.getElementById("session-role-badge").textContent = canEdit ? "Can edit & save videos" : "View & test only";
       document.getElementById("btn-render-video").disabled = !canEdit;
     }
 
@@ -1111,19 +1006,122 @@
     }
 
     /* =========================================================================
-       3. KID MODE ("MAKE MY VIDEO") & PRO MODE SWITCHING
+       3. REORGANIZABLE & RESIZABLE WINDOWS + ADJUSTABLE MONITOR HEIGHT
+       ========================================================================= */
+    function setMonitorHeight(px) {
+      const val = Math.max(120, Math.min(460, Number(px) || 235));
+      state.monitorHeight = val;
+      document.documentElement.style.setProperty("--monitor-max-h", `${val}px`);
+      document.getElementById("monitor-height-slider").value = val;
+      document.getElementById("monitor-height-val").textContent = `${val}px`;
+      saveProjectAuto();
+    }
+
+    function applyWindowLayout() {
+      const grid = document.getElementById("dock-grid");
+      const order = Array.isArray(state.windowOrder) ? state.windowOrder : [];
+      order.forEach(winId => {
+        const win = grid.querySelector(`.dock-window[data-win-id="${winId}"]`);
+        if (win) grid.appendChild(win);
+      });
+      Object.entries(state.windowSizes || {}).forEach(([winId, sz]) => {
+        const win = grid.querySelector(`.dock-window[data-win-id="${winId}"]`);
+        if (win && sz && sz.width) win.style.width = `${sz.width}px`;
+        if (win && sz && sz.height) win.style.height = `${sz.height}px`;
+      });
+      applyLayoutLockState();
+    }
+
+    function captureWindowSizes() {
+      const sizes = {};
+      document.querySelectorAll(".dock-window").forEach(win => {
+        const id = win.getAttribute("data-win-id");
+        if (id) sizes[id] = { width: Math.round(win.offsetWidth), height: Math.round(win.offsetHeight) };
+      });
+      state.windowSizes = sizes;
+    }
+
+    function toggleLayoutLock() {
+      state.layoutLocked = !state.layoutLocked;
+      applyLayoutLockState();
+      saveProjectAuto();
+    }
+
+    function applyLayoutLockState() {
+      document.body.classList.toggle("layout-locked", Boolean(state.layoutLocked));
+      const btn = document.getElementById("lock-layout-btn");
+      if (btn) {
+        btn.textContent = state.layoutLocked ? "🔒 Layout: Locked" : "🔓 Layout: Unlocked";
+        btn.className = state.layoutLocked ? "mini-btn btn-amber" : "mini-btn btn-blue";
+      }
+      document.querySelectorAll(".dock-window").forEach(win => {
+        win.draggable = !state.layoutLocked;
+      });
+    }
+
+    function initWindowReordering() {
+      let draggedWin = null;
+      document.querySelectorAll(".dock-window").forEach(win => {
+        win.draggable = !state.layoutLocked;
+        win.addEventListener("dragstart", (e) => {
+          if (state.layoutLocked) { e.preventDefault(); return; }
+          // Only start window reorder when dragging header or non-clip/non-input area
+          const handle = e.target.closest(".win-header");
+          if (!handle) { e.preventDefault(); return; }
+          draggedWin = win;
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", win.getAttribute("data-win-id"));
+        });
+        win.addEventListener("dragover", (e) => {
+          if (state.layoutLocked || !draggedWin || draggedWin === win) return;
+          e.preventDefault();
+          win.classList.add("drag-over-win");
+        });
+        win.addEventListener("dragleave", () => win.classList.remove("drag-over-win"));
+        win.addEventListener("drop", (e) => {
+          win.classList.remove("drag-over-win");
+          if (state.layoutLocked || !draggedWin || draggedWin === win) return;
+          e.preventDefault();
+          const grid = document.getElementById("dock-grid");
+          const cards = Array.from(grid.children);
+          const fromIdx = cards.indexOf(draggedWin);
+          const toIdx = cards.indexOf(win);
+          if (fromIdx < toIdx) grid.insertBefore(draggedWin, win.nextSibling);
+          else grid.insertBefore(draggedWin, win);
+          state.windowOrder = Array.from(grid.children).map(c => c.getAttribute("data-win-id"));
+          draggedWin = null;
+          saveProjectAuto();
+          showToast("Reorganized studio windows");
+        });
+        win.addEventListener("dragend", () => {
+          draggedWin = null;
+          document.querySelectorAll(".dock-window").forEach(w => w.classList.remove("drag-over-win"));
+        });
+      });
+    }
+
+    function resetWindowOrderAndSizes() {
+      state.windowOrder = ["win-media", "win-monitor", "win-inspector", "win-timeline"];
+      state.windowSizes = {};
+      state.layoutLocked = false;
+      document.querySelectorAll(".dock-window").forEach(w => { w.style.width = ""; w.style.height = ""; });
+      setMonitorHeight(235);
+      applyWindowLayout();
+      initWindowReordering();
+      saveProjectAuto();
+      showToast("Reset studio windows to default layout");
+    }
+
+    /* =========================================================================
+       4. MODE SWITCHING, CUT BAY MEDIA INTAKE & TRANSPORT / EJECT
        ========================================================================= */
     function setEditorMode(mode) {
       state.mode = mode === "pro" ? "pro" : "kid";
       document.body.classList.toggle("kid-mode", state.mode === "kid");
       document.body.classList.toggle("pro-mode", state.mode === "pro");
-
       document.getElementById("btn-mode-kid").className = state.mode === "kid" ? "mode-btn active-kid" : "mode-btn";
       document.getElementById("btn-mode-pro").className = state.mode === "pro" ? "mode-btn active-pro" : "mode-btn";
-
-      if (state.mode === "kid") {
-        switchInspectorTab("tab-clip");
-      }
+      if (state.mode === "kid") switchInspectorTab("tab-clip");
       renderAll();
       saveProjectAuto();
     }
@@ -1132,60 +1130,56 @@
       document.querySelectorAll(".inspector-section").forEach(sec => sec.classList.remove("active"));
       const target = document.getElementById(tabId);
       if (target) target.classList.add("active");
-
       if (btnEl) {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btnEl.classList.add("active");
       }
     }
 
-    /* =========================================================================
-       4. STARTER TEMPLATES, MEDIA BIN & READ-ALOUD HELPERS
-       ========================================================================= */
-    function loadStarterTemplate(key) {
-      const presets = {
-        "show-and-tell": [
-          { id: "c-" + Date.now() + "-1", trackId: "trk-v1", type: "video", label: "Show & Tell Intro", text: "MY FAVORITE OBJECT", start: 0, duration: 6, lut: "Clean Bright", transition: "dissolve", easing: "ease-in-out", x: 64, y: 520, scale: 100, endScale: 106, gain: 100, muted: false, vlcFx: { brightness: 105, contrast: 102, saturation: 110 } },
-          { id: "c-" + Date.now() + "-2", trackId: "trk-v1", type: "video", label: "Why It Is Cool", text: "HERE IS HOW IT WORKS!", start: 6, duration: 8, lut: "Storybook Warm", transition: "wipe-right", easing: "bezier", x: 64, y: 520, scale: 100, endScale: 100, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 105 } },
-          { id: "c-" + Date.now() + "-3", trackId: "trk-a1", type: "audio", label: "Friendly Background Music", text: "Music Bed", start: 0, duration: 14, lut: "Clean Bright", transition: "cut", easing: "linear", x: 0, y: 0, scale: 100, endScale: 100, gain: 85, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } }
-        ],
-        "science-story": [
-          { id: "c-" + Date.now() + "-1", trackId: "trk-v1", type: "video", label: "Big Question", text: "WHAT HAPPENS NEXT?", start: 0, duration: 5, lut: "Clean Bright", transition: "cut", easing: "linear", x: 64, y: 520, scale: 100, endScale: 105, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 105, saturation: 100 } },
-          { id: "c-" + Date.now() + "-2", trackId: "trk-v1", type: "video", label: "The Experiment", text: "STEP 1: TEST & OBSERVE", start: 5, duration: 10, lut: "Movie Adventure", transition: "dissolve", easing: "ease-in-out", x: 64, y: 520, scale: 100, endScale: 110, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 108, saturation: 115 } }
-        ],
-        "adventure-30s": [
-          { id: "c-" + Date.now() + "-1", trackId: "trk-v1", type: "video", label: "Action Opener", text: "30-SECOND ADVENTURE!", start: 0, duration: 7.5, lut: "Movie Adventure", transition: "cut", easing: "ease-in-out", x: 64, y: 520, scale: 100, endScale: 112, gain: 100, muted: false, vlcFx: { brightness: 102, contrast: 110, saturation: 120 } },
-          { id: "c-" + Date.now() + "-2", trackId: "trk-v1", type: "video", label: "Fast Middle Clip", text: "KEEP MOVING!", start: 7.5, duration: 7.5, lut: "Movie Adventure", transition: "wipe-right", easing: "bezier", x: 64, y: 520, scale: 100, endScale: 108, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 105, saturation: 115 } },
-          { id: "c-" + Date.now() + "-3", trackId: "trk-v1", type: "video", label: "Grand Finale", text: "THE END — GREAT JOB!", start: 15, duration: 15, lut: "Storybook Warm", transition: "dip-black", easing: "ease-in-out", x: 64, y: 520, scale: 100, endScale: 100, gain: 100, muted: false, vlcFx: { brightness: 105, contrast: 100, saturation: 110 } }
-        ]
-      };
-      if (!presets[key]) return;
-      state.clips = presets[key];
-      state.selectedClipId = state.clips[0].id;
-      state.playhead = 0;
-      renderAll();
-      saveProjectAuto();
-      showToast(`Loaded "${key}" template onto your timeline!`);
+    function handleDropzoneDragOver(e) {
+      e.preventDefault();
+      document.getElementById("bay-dropzone").classList.add("dragover");
     }
-
+    function handleDropzoneDragLeave() {
+      document.getElementById("bay-dropzone").classList.remove("dragover");
+    }
+    function handleDropzoneDrop(e) {
+      e.preventDefault();
+      document.getElementById("bay-dropzone").classList.remove("dragover");
+      const files = Array.from(e.dataTransfer.files || []);
+      if (files.length) ingestMediaFiles(files);
+    }
     function handleMediaUpload(evt) {
       const files = Array.from(evt.target.files || []);
+      if (files.length) ingestMediaFiles(files);
+      evt.target.value = "";
+    }
+
+    function ingestMediaFiles(files) {
+      const videoEl = document.getElementById("bay-video-preview");
       files.forEach((f, idx) => {
-        const isAudio = f.type.startsWith("audio/");
+        const lower = f.name.toLowerCase();
+        const isVideo = f.type.startsWith("video/") || /\.(mp4|mov|webm|mkv|avi|m4v)$/.test(lower);
+        const isAudio = f.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|aac)$/.test(lower);
+        const isImage = f.type.startsWith("image/") || /\.(png|jpg|jpeg|webp|gif|svg|bmp|avif|ico|tiff|tif|psd|raw|cr2|nef|arw|dng)$/.test(lower);
+
+        const url = URL.createObjectURL(f);
+        if (idx === 0 && stagedObjectUrl) URL.revokeObjectURL(stagedObjectUrl);
+        if (idx === 0) stagedObjectUrl = url;
+
         const targetTrack = state.tracks.find(t => t.type === (isAudio ? "audio" : "video")) || state.tracks[0];
         const newClip = {
           id: "clip-" + Date.now() + "-" + idx,
           trackId: targetTrack.id,
-          type: isAudio ? "audio" : "video",
-          label: f.name.slice(0, 26),
+          type: isAudio ? "audio" : (isImage ? "image" : "video"),
+          label: f.name.slice(0, 24),
           text: f.name.replace(/\.[^.]+$/, "").toUpperCase(),
-          start: Math.round(state.playhead * 2) / 2,
+          srcUrl: isVideo || isAudio || isImage ? url : null,
+          start: snapTime(state.playhead),
           duration: 6,
           lut: "Clean Bright",
           transition: "cut",
           easing: "linear",
-          x: 64,
-          y: 520,
           scale: 100,
           endScale: 100,
           gain: 100,
@@ -1194,28 +1188,142 @@
         };
         state.clips.push(newClip);
         state.selectedClipId = newClip.id;
+
+        if (idx === 0) {
+          if (isVideo) {
+            videoEl.src = url;
+            videoEl.style.display = "block";
+            document.getElementById("preview-canvas").style.display = "none";
+            setBayNotice(`Loaded video "${f.name}" into Cut Bay & timeline.`);
+          } else {
+            videoEl.pause();
+            videoEl.style.display = "none";
+            document.getElementById("preview-canvas").style.display = "block";
+            setBayNotice(
+              isAudio || isImage
+                ? `Loaded ${f.name} (${f.type || "media"}) into Cut Bay & timeline.`
+                : `Loaded file "${f.name}" (non-standard/RAW/3D/text container) — staged safely without crashing.`,
+              !isAudio && !isImage
+            );
+          }
+        }
       });
-      evt.target.value = "";
+
       renderAll();
       saveProjectAuto();
-      if (files.length) showToast(`Added ${files.length} file(s) to timeline!`);
+    }
+
+    function grabVideoFrameToStage() {
+      const videoEl = document.getElementById("bay-video-preview");
+      const canvas = document.getElementById("preview-canvas");
+      if (!videoEl.src || videoEl.readyState < 2) {
+        setBayNotice("Load and play/scrub a playable video file first to grab a frame.", true);
+        return;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+      videoEl.style.display = "none";
+      canvas.style.display = "block";
+      setBayNotice("Grabbed video frame onto Master Compositor canvas.");
+      showToast("🎞️ Grabbed frame to stage");
+    }
+
+    function rewindTransport() { seekTo(state.playhead - 5); }
+    function forwardTransport() { seekTo(state.playhead + 5); }
+    function pauseTransport() {
+      if (state.isPlaying) togglePlay();
+      const videoEl = document.getElementById("bay-video-preview");
+      if (videoEl && videoEl.style.display !== "none") videoEl.pause();
+    }
+    function stopTransport() {
+      if (state.isPlaying) togglePlay();
+      const videoEl = document.getElementById("bay-video-preview");
+      if (videoEl && videoEl.style.display !== "none") { videoEl.pause(); videoEl.currentTime = 0; }
+      seekTo(0);
+    }
+
+    function ejectSelectedMedia() {
+      const videoEl = document.getElementById("bay-video-preview");
+      if (videoEl && videoEl.src) {
+        videoEl.pause();
+        videoEl.removeAttribute("src");
+        videoEl.load();
+        videoEl.style.display = "none";
+        document.getElementById("preview-canvas").style.display = "block";
+      }
+      if (state.selectedClipId) {
+        state.clips = state.clips.filter(c => c.id !== state.selectedClipId);
+        state.selectedClipId = state.clips[0] ? state.clips[0].id : null;
+      }
+      setBayNotice("Ejected selected media from stage and timeline.");
+      renderAll();
+      saveProjectAuto();
+      showToast("⏏️ Media ejected");
+    }
+
+    function handleEjectDragOver(e) {
+      e.preventDefault();
+      document.getElementById("eject-drop-zone").classList.add("eject-hover");
+    }
+    function handleEjectDragLeave() {
+      document.getElementById("eject-drop-zone").classList.remove("eject-hover");
+    }
+    function handleEjectDrop(e) {
+      e.preventDefault();
+      document.getElementById("eject-drop-zone").classList.remove("eject-hover");
+      const clipId = e.dataTransfer.getData("text/plain") || draggedClipIdForEject;
+      if (!clipId) return;
+      state.clips = state.clips.filter(c => c.id !== clipId);
+      if (state.selectedClipId === clipId) state.selectedClipId = state.clips[0] ? state.clips[0].id : null;
+      draggedClipIdForEject = null;
+      setBayNotice("Clip ejected via Drop Zone.");
+      renderAll();
+      saveProjectAuto();
+      showToast("⏏️ Clip ejected");
+    }
+
+    /* =========================================================================
+       5. STARTER TEMPLATES, READ-ALOUD, TRACKS, SILENCING & BEAT GRID
+       ========================================================================= */
+    function loadStarterTemplate(key) {
+      const presets = {
+        "show-and-tell": [
+          { id: "c-" + Date.now() + "-1", trackId: "trk-v1", type: "video", label: "Show & Tell Intro", text: "MY FAVORITE OBJECT", start: 0, duration: 6, lut: "Clean Bright", transition: "dissolve", easing: "ease-in-out", scale: 100, endScale: 106, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } },
+          { id: "c-" + Date.now() + "-2", trackId: "trk-v1", type: "video", label: "Why It Is Cool", text: "HERE IS HOW IT WORKS!", start: 6, duration: 8, lut: "Storybook Warm", transition: "wipe-right", easing: "bezier", scale: 100, endScale: 100, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } },
+          { id: "c-" + Date.now() + "-3", trackId: "trk-a1", type: "audio", label: "Friendly Music Bed", text: "Music Bed", start: 0, duration: 14, lut: "Clean Bright", transition: "cut", easing: "linear", scale: 100, endScale: 100, gain: 85, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } }
+        ],
+        "science-story": [
+          { id: "c-" + Date.now() + "-1", trackId: "trk-v1", type: "video", label: "Big Question", text: "WHAT HAPPENS NEXT?", start: 0, duration: 5, lut: "Clean Bright", transition: "cut", easing: "linear", scale: 100, endScale: 105, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } },
+          { id: "c-" + Date.now() + "-2", trackId: "trk-v1", type: "video", label: "The Experiment", text: "STEP 1: TEST & OBSERVE", start: 5, duration: 10, lut: "Movie Adventure", transition: "dissolve", easing: "ease-in-out", scale: 100, endScale: 110, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } }
+        ],
+        "adventure-30s": [
+          { id: "c-" + Date.now() + "-1", trackId: "trk-v1", type: "video", label: "Action Opener", text: "30-SECOND ADVENTURE!", start: 0, duration: 10, lut: "Movie Adventure", transition: "cut", easing: "ease-in-out", scale: 100, endScale: 112, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } },
+          { id: "c-" + Date.now() + "-2", trackId: "trk-v1", type: "video", label: "Fast Middle Clip", text: "KEEP MOVING!", start: 10, duration: 10, lut: "Movie Adventure", transition: "wipe-right", easing: "bezier", scale: 100, endScale: 108, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } },
+          { id: "c-" + Date.now() + "-3", trackId: "trk-v1", type: "video", label: "Grand Finale", text: "THE END — GREAT JOB!", start: 20, duration: 10, lut: "Storybook Warm", transition: "dip-black", easing: "ease-in-out", scale: 100, endScale: 100, gain: 100, muted: false, vlcFx: { brightness: 100, contrast: 100, saturation: 100 } }
+        ]
+      };
+      if (!presets[key]) return;
+      state.clips = presets[key];
+      state.selectedClipId = state.clips[0].id;
+      seekTo(0);
+      renderAll();
+      saveProjectAuto();
+      showToast(`Loaded "${key}" template`);
     }
 
     function addDemoClip(type) {
-      const targetTrack = state.tracks.find(t => t.type === type) || state.tracks[0];
+      const trk = state.tracks.find(t => t.type === type) || state.tracks[0];
       const clip = {
         id: "clip-" + Date.now(),
-        trackId: targetTrack.id,
+        trackId: trk.id,
         type,
-        label: type === "audio" ? "Music Bed Clip" : "New Video Block",
+        label: type === "audio" ? "Music Bed Clip" : "New Scene Clip",
         text: type === "audio" ? "Music Bed" : "NEW SCENE",
-        start: Math.round(state.playhead * 2) / 2,
+        start: snapTime(state.playhead),
         duration: 5,
         lut: "Clean Bright",
         transition: "dissolve",
         easing: "linear",
-        x: 64,
-        y: 520,
         scale: 100,
         endScale: 100,
         gain: 100,
@@ -1230,51 +1338,39 @@
 
     function speakText(text) {
       try {
-        if (!("speechSynthesis" in window)) {
-          showToast("Read-aloud is not supported in this browser.");
-          return;
-        }
+        if (!("speechSynthesis" in window)) return showToast("Read-aloud unsupported here.");
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.rate = 0.96;
-        window.speechSynthesis.speak(utter);
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.96;
+        window.speechSynthesis.speak(u);
       } catch (e) {}
     }
-
     function readStepsAloud() {
-      speakText("Step 1: Pick clips and sound. Step 2: Drag blocks onto the timeline and add your words. Step 3: Press Watch to preview, and press Save My Video when you are ready!");
+      speakText("Step 1: Pick clips and sound. Step 2: Drag blocks onto the timeline and add words. Step 3: Watch, eject if needed, and Save My Video.");
     }
-
     function readSelectedWordsAloud() {
       const c = getSelectedClip();
-      speakText(c && c.text ? c.text : "Pick a clip on the timeline first to hear its words.");
+      speakText(c && c.text ? c.text : "Select a clip first.");
     }
 
-    /* =========================================================================
-       5. DYNAMIC TRACK STACK, TIMELINE RULER (15m -> 60m) & BPM BEAT GRID
-       ========================================================================= */
     function setTimelineDuration(sec) {
       state.durationSec = Math.min(3600, Math.max(60, sec));
       renderTimeline();
       updateTimecodeUI();
       saveProjectAuto();
-      showToast(`Timeline ruler set to ${Math.round(state.durationSec / 60)}m (${state.durationSec}s)`);
     }
-
     function setBpm(val) {
       state.bpm = Math.min(240, Math.max(40, Number(val) || 120));
       drawRuler();
       saveProjectAuto();
     }
-
     function toggleBeatSnap() {
       state.beatSnap = !state.beatSnap;
       const btn = document.getElementById("btn-beat-snap");
-      btn.textContent = state.beatSnap ? "🧲 Beat/Bar Snap: ON" : "🧲 Beat/Bar Snap: OFF";
+      btn.textContent = state.beatSnap ? "🧲 Snap: ON" : "🧲 Snap: OFF";
       btn.classList.toggle("on-solo", state.beatSnap);
       saveProjectAuto();
     }
-
     function snapTime(rawSec) {
       const clamped = Math.max(0, Math.min(state.durationSec, rawSec));
       if (!state.beatSnap) return Math.round(clamped * 4) / 4;
@@ -1284,88 +1380,45 @@
 
     function addTrack(type) {
       const count = state.tracks.filter(t => t.type === type).length + 1;
-      const newTrack = {
+      const trk = {
         id: "trk-" + type[0] + "-" + Date.now(),
         name: type === "video" ? `Video Track (V${count})` : `Audio Track (A${count})`,
-        type,
-        muted: false,
-        solo: false
+        type, muted: false, solo: false
       };
-      if (type === "video") state.tracks.unshift(newTrack);
-      else state.tracks.push(newTrack);
+      if (type === "video") state.tracks.unshift(trk);
+      else state.tracks.push(trk);
       renderTimeline();
       saveProjectAuto();
     }
-
-    function renameTrack(trackId) {
-      const trk = state.tracks.find(t => t.id === trackId);
-      if (!trk) return;
-      const next = prompt("Enter new track name:", trk.name);
-      if (next && next.trim()) {
-        trk.name = next.trim();
-        renderTimeline();
-        saveProjectAuto();
-      }
-    }
-
-    function moveTrack(trackId, dir) {
-      const idx = state.tracks.findIndex(t => t.id === trackId);
-      const target = idx + dir;
-      if (idx < 0 || target < 0 || target >= state.tracks.length) return;
-      const [item] = state.tracks.splice(idx, 1);
-      state.tracks.splice(target, 0, item);
-      renderTimeline();
-      saveProjectAuto();
-    }
-
     function deleteTrackSafe(trackId) {
-      if (state.tracks.length <= 1) {
-        showToast("At least one track must remain on the timeline.");
-        return;
-      }
-      const clipsOnTrack = state.clips.filter(c => c.trackId === trackId);
-      if (clipsOnTrack.length > 0) {
-        const ok = confirm(`This track currently has ${clipsOnTrack.length} clip(s). Delete track and its clips?`);
-        if (!ok) return;
-      }
+      if (state.tracks.length <= 1) return showToast("Keep at least one track.");
+      const count = state.clips.filter(c => c.trackId === trackId).length;
+      if (count > 0 && !confirm(`Delete track with ${count} clip(s)?`)) return;
       state.tracks = state.tracks.filter(t => t.id !== trackId);
       state.clips = state.clips.filter(c => c.trackId !== trackId);
       renderAll();
       saveProjectAuto();
     }
-
-    function toggleTrackMute(trackId) {
-      const trk = state.tracks.find(t => t.id === trackId);
-      if (!trk) return;
-      trk.muted = !trk.muted;
-      renderTimeline();
-      drawMonitorFrame();
-      saveProjectAuto();
+    function toggleTrackMute(id) {
+      const t = state.tracks.find(x => x.id === id);
+      if (!t) return;
+      t.muted = !t.muted;
+      renderTimeline(); drawMonitorFrame(); saveProjectAuto();
+    }
+    function toggleTrackSolo(id) {
+      const t = state.tracks.find(x => x.id === id);
+      if (!t) return;
+      t.solo = !t.solo;
+      renderTimeline(); drawMonitorFrame(); saveProjectAuto();
     }
 
-    function toggleTrackSolo(trackId) {
-      const trk = state.tracks.find(t => t.id === trackId);
-      if (!trk) return;
-      trk.solo = !trk.solo;
-      renderTimeline();
-      drawMonitorFrame();
-      saveProjectAuto();
-    }
-
-    /* =========================================================================
-       6. CLIP SELECTION, SPLITTING, AUDIO SILENCING & KID HELPERS
-       ========================================================================= */
-    function getSelectedClip() {
-      return state.clips.find(c => c.id === state.selectedClipId) || null;
-    }
-
-    function selectClip(clipId) {
-      state.selectedClipId = clipId;
+    function getSelectedClip() { return state.clips.find(c => c.id === state.selectedClipId) || null; }
+    function selectClip(id) {
+      state.selectedClipId = id;
       syncInspectorFromClip();
       renderTimeline();
       drawMonitorFrame();
     }
-
     function syncInspectorFromClip() {
       const c = getSelectedClip();
       if (!c) return;
@@ -1373,115 +1426,72 @@
       document.getElementById("prop-lut-kid").value = c.lut || "Clean Bright";
       document.getElementById("prop-transition").value = c.transition || "cut";
       document.getElementById("prop-easing").value = c.easing || "linear";
-      document.getElementById("prop-scale-end").value = c.endScale || 100;
-      document.getElementById("prop-x").value = c.x || 64;
-      document.getElementById("prop-y").value = c.y || 520;
+      document.getElementById("prop-scale-end").value = c.endScale || 105;
       document.getElementById("prop-gain").value = c.gain ?? 100;
       document.getElementById("gain-val-lbl").textContent = `${c.gain ?? 100}%`;
-      document.getElementById("gain-val-lbl-pro").textContent = `${c.gain ?? 100}%`;
     }
-
-    function updateSelectedClip(field, value) {
+    function updateSelectedClip(field, val) {
       const c = getSelectedClip();
       if (!c) return;
-      c[field] = value;
-      if (field === "text" && value.trim()) c.label = value.trim().slice(0, 22);
-      renderTimeline();
-      drawMonitorFrame();
-      saveProjectAuto();
+      c[field] = val;
+      if (field === "text" && val.trim()) c.label = val.trim().slice(0, 22);
+      renderTimeline(); drawMonitorFrame(); saveProjectAuto();
     }
-
     function updateSelectedGain(val) {
-      const num = Number(val);
-      document.getElementById("gain-val-lbl").textContent = `${num}%`;
-      document.getElementById("gain-val-lbl-pro").textContent = `${num}%`;
-      updateSelectedClip("gain", num);
+      document.getElementById("gain-val-lbl").textContent = `${Number(val)}%`;
+      updateSelectedClip("gain", Number(val));
     }
-
     function toggleSelectedMute() {
       const c = getSelectedClip();
       if (!c) return;
       c.muted = !c.muted;
-      renderTimeline();
-      drawMonitorFrame();
-      saveProjectAuto();
-      showToast(c.muted ? "🔇 Clip audio silenced" : "🔊 Clip audio active");
+      renderTimeline(); drawMonitorFrame(); saveProjectAuto();
+      showToast(c.muted ? "🔇 Clip silenced" : "🔊 Clip audio on");
     }
-
     function silenceSelectionGap() {
       const start = Math.round(state.playhead * 10) / 10;
-      const end = Math.min(state.durationSec, start + 4);
-      state.silencedRanges.push({ start, end });
-      renderSilenceList();
-      drawRuler();
-      saveProjectAuto();
-      showToast(`Silenced master audio window ${start.toFixed(1)}s – ${end.toFixed(1)}s`);
+      state.silencedRanges.push({ start, end: Math.min(state.durationSec, start + 4) });
+      renderSilenceList(); drawRuler(); saveProjectAuto();
+      showToast(`Silenced audio gap at ${start.toFixed(1)}s`);
     }
-
     function renderSilenceList() {
       const el = document.getElementById("silence-ranges-list");
-      if (!state.silencedRanges.length) {
-        el.textContent = "No silenced audio gaps active.";
-        return;
-      }
-      el.innerHTML = state.silencedRanges
-        .map((r, i) => `<div>• Silenced ${r.start.toFixed(1)}s – ${r.end.toFixed(1)}s <button type="button" class="mini-btn" onclick="removeSilenceGap(${i})">✕</button></div>`)
-        .join("");
+      el.innerHTML = state.silencedRanges.length
+        ? state.silencedRanges.map((r, i) => `<div>• ${r.start.toFixed(1)}s – ${r.end.toFixed(1)}s <button type="button" class="mini-btn" onclick="removeSilenceGap(${i})">✕</button></div>`).join("")
+        : "No silenced audio gaps active.";
     }
-
-    function removeSilenceGap(idx) {
-      state.silencedRanges.splice(idx, 1);
-      renderSilenceList();
-      drawRuler();
-      saveProjectAuto();
+    function removeSilenceGap(i) {
+      state.silencedRanges.splice(i, 1);
+      renderSilenceList(); drawRuler(); saveProjectAuto();
     }
-
     function cycleKidColorLook() {
       const looks = ["Clean Bright", "Movie Adventure", "Storybook Warm", "Classic Black & White"];
       const c = getSelectedClip();
       if (!c) return;
-      const next = looks[(looks.indexOf(c.lut) + 1) % looks.length];
-      c.lut = next;
-      syncInspectorFromClip();
-      drawMonitorFrame();
-      saveProjectAuto();
-      showToast(`🎨 Color Look: ${next}`);
+      c.lut = looks[(looks.indexOf(c.lut) + 1) % looks.length];
+      syncInspectorFromClip(); drawMonitorFrame(); saveProjectAuto();
     }
-
     function splitSelectedAtPlayhead() {
       const c = getSelectedClip();
       if (!c) return;
       const t = state.playhead;
       if (t <= c.start + 0.25 || t >= c.start + c.duration - 0.25) {
-        showToast("Move the red playhead inside the selected clip first to cut it!");
-        return;
+        return showToast("Move playhead inside the selected clip to cut.");
       }
       const firstDur = t - c.start;
       const secondDur = c.duration - firstDur;
       c.duration = firstDur;
-
-      const secondClip = {
-        ...JSON.parse(JSON.stringify(c)),
-        id: "clip-" + Date.now(),
-        label: c.label + " (Part 2)",
-        start: t,
-        duration: secondDur
-      };
-      state.clips.push(secondClip);
-      state.selectedClipId = secondClip.id;
-      renderAll();
-      saveProjectAuto();
-      showToast("✂ Clip split cleanly at playhead!");
+      const second = { ...JSON.parse(JSON.stringify(c)), id: "clip-" + Date.now(), label: c.label + " (2)", start: t, duration: secondDur };
+      state.clips.push(second);
+      state.selectedClipId = second.id;
+      renderAll(); saveProjectAuto();
     }
-
     function deleteSelectedClip() {
       if (!state.selectedClipId) return;
       state.clips = state.clips.filter(c => c.id !== state.selectedClipId);
       state.selectedClipId = state.clips[0] ? state.clips[0].id : null;
-      renderAll();
-      saveProjectAuto();
+      renderAll(); saveProjectAuto();
     }
-
     function updateVlcFx(prop, val) {
       const c = getSelectedClip();
       if (!c) return;
@@ -1490,197 +1500,118 @@
       if (prop === "brightness") document.getElementById("fx-b-val").textContent = `${val}%`;
       if (prop === "contrast") document.getElementById("fx-c-val").textContent = `${val}%`;
       if (prop === "saturation") document.getElementById("fx-s-val").textContent = `${val}%`;
-      drawMonitorFrame();
-      saveProjectAuto();
+      drawMonitorFrame(); saveProjectAuto();
     }
-
     function safeResetTimeline() {
-      if (!confirm("Reset timeline back to clean starter blocks?")) return;
+      if (!confirm("Reset timeline back to starter project?")) return;
       localStorage.removeItem(STORAGE_PROJECT);
       window.location.reload();
     }
 
-    /* =========================================================================
-       7. SCENE VAULT TWO-WAY SYNC DRAWER
-       ========================================================================= */
     function pushClipToSceneVault() {
       const c = getSelectedClip();
       if (!c) return;
       let vault = [];
       try { vault = JSON.parse(localStorage.getItem(STORAGE_VAULT) || "[]") || []; } catch (e) {}
-      vault.unshift({
-        code: `SCN-${String(vault.length + 1).padStart(3, "0")}`,
-        title: c.label || "Forge Bay Look",
-        lut: c.lut || "Clean Bright",
-        lower: c.text || "CORONA FORGE",
-        x: c.x || 64,
-        y: c.y || 520,
-        scale: c.scale || 100,
-        vlcFx: c.vlcFx || { brightness: 100, contrast: 100, saturation: 100 }
-      });
+      vault.unshift({ code: `SCN-${String(vault.length + 1).padStart(3, "0")}`, title: c.label || "Look", lut: c.lut, lower: c.text });
       localStorage.setItem(STORAGE_VAULT, JSON.stringify(vault));
       renderVaultDrawer();
-      showToast("Saved clip look & coordinates to Scene Vault!");
+      showToast("Saved to Scene Vault");
     }
-
     function renderVaultDrawer() {
       const el = document.getElementById("vault-drawer-list");
       let vault = [];
       try { vault = JSON.parse(localStorage.getItem(STORAGE_VAULT) || "[]") || []; } catch (e) {}
-      if (!vault.length) {
-        el.innerHTML = `<div style="font-size:0.75rem; color:var(--muted);">No Scene Vault presets saved yet.</div>`;
-        return;
-      }
-      el.innerHTML = vault.slice(0, 8).map((item, idx) => `
-        <div class="plugin-card">
-          <div>
-            <strong>${item.code}: ${item.title}</strong>
-            <div style="font-size:0.7rem; color:var(--muted);">LUT: ${item.lut}</div>
-          </div>
-          <button type="button" class="mini-btn btn-blue" onclick="applyVaultItem(${idx})">Apply</button>
-        </div>
-      `).join("");
+      el.innerHTML = vault.length
+        ? vault.slice(0, 6).map((v, i) => `<div class="plugin-card"><span><strong>${v.code}</strong> · ${v.title}</span><button type="button" class="mini-btn btn-blue" onclick="applyVaultItem(${i})">Apply</button></div>`).join("")
+        : `<div style="font-size:0.74rem; color:var(--muted);">No Scene Vault presets yet.</div>`;
     }
-
-    function applyVaultItem(idx) {
+    function applyVaultItem(i) {
       const c = getSelectedClip();
-      if (!c) return;
       let vault = [];
       try { vault = JSON.parse(localStorage.getItem(STORAGE_VAULT) || "[]") || []; } catch (e) {}
-      const item = vault[idx];
-      if (!item) return;
-      c.lut = item.lut || c.lut;
-      c.text = item.lower || c.text;
-      if (item.x !== undefined) c.x = item.x;
-      if (item.y !== undefined) c.y = item.y;
-      if (item.vlcFx) c.vlcFx = { ...item.vlcFx };
-      syncInspectorFromClip();
-      drawMonitorFrame();
-      saveProjectAuto();
-      showToast(`Applied Scene Vault preset "${item.title}"`);
+      if (c && vault[i]) {
+        c.lut = vault[i].lut || c.lut;
+        c.text = vault[i].lower || c.text;
+        syncInspectorFromClip(); drawMonitorFrame(); saveProjectAuto();
+      }
     }
 
     /* =========================================================================
-       8. RULER, TRACK LANES, DRAG / TRIM INTERACTIONS & 1280x720 COMPOSITOR
+       6. RULER, TRACKS, CLIP DRAG/TRIM/EJECT DRAG & MONITOR RENDERING
        ========================================================================= */
     function formatTime(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, "0");
       const s = (sec % 60).toFixed(1).padStart(4, "0");
       return `${m}:${s}`;
     }
-
     function updateTimecodeUI() {
-      document.getElementById("timecode-display").textContent =
-        `${formatTime(state.playhead)} / ${formatTime(state.durationSec)}`;
+      document.getElementById("timecode-display").textContent = `${formatTime(state.playhead)} / ${formatTime(state.durationSec)}`;
     }
-
     function drawRuler() {
       const canvas = document.getElementById("ruler-canvas");
-      const totalWidth = Math.max(960, Math.min(18000, state.durationSec * state.pxPerSec));
+      const totalWidth = Math.max(900, Math.min(18000, state.durationSec * state.pxPerSec));
       canvas.width = totalWidth;
       const ctx = canvas.getContext("2d");
-
       ctx.fillStyle = "#0b0d10";
-      ctx.fillRect(0, 0, totalWidth, 34);
+      ctx.fillRect(0, 0, totalWidth, 32);
 
-      // Silenced ranges highlight on ruler
       ctx.fillStyle = "rgba(239, 68, 68, 0.32)";
-      state.silencedRanges.forEach(r => {
-        ctx.fillRect(r.start * state.pxPerSec, 0, (r.end - r.start) * state.pxPerSec, 34);
-      });
+      state.silencedRanges.forEach(r => ctx.fillRect(r.start * state.pxPerSec, 0, (r.end - r.start) * state.pxPerSec, 32));
 
-      // BPM beat & 4-beat bar lines (Pro Mode)
       if (state.mode === "pro" && state.bpm > 0) {
         const beatSec = 60 / state.bpm;
         for (let b = 0, t = 0; t <= state.durationSec; b++, t += beatSec) {
           const x = t * state.pxPerSec;
           if (x > totalWidth) break;
           ctx.strokeStyle = b % 4 === 0 ? "rgba(245, 158, 11, 0.45)" : "rgba(245, 158, 11, 0.16)";
-          ctx.beginPath();
-          ctx.moveTo(x, 18);
-          ctx.lineTo(x, 34);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 32); ctx.stroke();
         }
       }
-
-      // Per-second ticks & major labels
       ctx.fillStyle = "#9ca3af";
-      ctx.font = "11px monospace";
+      ctx.font = "10px monospace";
       for (let s = 0; s <= state.durationSec; s++) {
         const x = s * state.pxPerSec;
         if (x > totalWidth) break;
-        const isMajor = s % 5 === 0;
-        ctx.strokeStyle = isMajor ? "#6b7280" : "#2a303c";
-        ctx.beginPath();
-        ctx.moveTo(x, isMajor ? 14 : 24);
-        ctx.lineTo(x, 34);
-        ctx.stroke();
-        if (isMajor) {
-          ctx.fillText(formatTime(s).slice(0, 5), x + 3, 12);
-        }
+        const maj = s % 5 === 0;
+        ctx.strokeStyle = maj ? "#6b7280" : "#2a303c";
+        ctx.beginPath(); ctx.moveTo(x, maj ? 14 : 23); ctx.lineTo(x, 32); ctx.stroke();
+        if (maj) ctx.fillText(formatTime(s).slice(0, 5), x + 3, 11);
       }
-
-      // Clip boundary markers
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.65)";
-      state.clips.forEach(c => {
-        [c.start, c.start + c.duration].forEach(edge => {
-          const x = edge * state.pxPerSec;
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, 34);
-          ctx.stroke();
-        });
-      });
     }
-
-    function handleRulerClick(evt) {
-      const rect = evt.currentTarget.getBoundingClientRect();
-      const x = evt.clientX - rect.left;
-      seekTo(snapTime(x / state.pxPerSec));
+    function handleRulerClick(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      seekTo(snapTime((e.clientX - rect.left) / state.pxPerSec));
     }
-
     function seekTo(sec) {
       state.playhead = Math.max(0, Math.min(state.durationSec, sec));
-      updateTimecodeUI();
-      updatePlayheads();
-      drawMonitorFrame();
+      updateTimecodeUI(); updatePlayheads(); drawMonitorFrame();
     }
-
     function updatePlayheads() {
-      const leftPx = 220 + state.playhead * state.pxPerSec;
-      document.querySelectorAll(".playhead-line").forEach(ph => {
-        ph.style.left = `${leftPx}px`;
-      });
+      const leftPx = 215 + state.playhead * state.pxPerSec;
+      document.querySelectorAll(".playhead-line").forEach(ph => { ph.style.left = `${leftPx}px`; });
     }
-
     function renderMediaBin() {
-      const list = document.getElementById("media-bin-list");
-      list.innerHTML = state.clips.map(c => `
+      document.getElementById("media-bin-list").innerHTML = state.clips.map(c => `
         <div class="media-item">
-          <div>
-            <strong>${c.type === "audio" ? "🎵" : "🎬"} ${c.label}</strong>
-            <div style="font-size:0.7rem; color:var(--muted);">${c.start.toFixed(1)}s → ${(c.start + c.duration).toFixed(1)}s</div>
-          </div>
+          <span><strong>${c.label}</strong> <span style="color:var(--muted);">(${c.start.toFixed(1)}s)</span></span>
           <button type="button" class="mini-btn btn-blue" onclick="selectClip('${c.id}')">Select</button>
         </div>
       `).join("");
     }
-
     function renderTimeline() {
       drawRuler();
-      const totalWidth = Math.max(960, Math.min(18000, state.durationSec * state.pxPerSec));
-      const container = document.getElementById("tracks-container");
-
-      container.innerHTML = state.tracks.map(trk => {
-        const trackClips = state.clips.filter(c => c.trackId === trk.id);
-        const clipsHtml = trackClips.map(c => {
+      const totalWidth = Math.max(900, Math.min(18000, state.durationSec * state.pxPerSec));
+      document.getElementById("tracks-container").innerHTML = state.tracks.map(trk => {
+        const clipsHtml = state.clips.filter(c => c.trackId === trk.id).map(c => {
           const left = c.start * state.pxPerSec;
-          const width = Math.max(24, c.duration * state.pxPerSec);
-          const typeClass = c.type === "audio" ? "audio-clip" : (c.type === "text" ? "text-clip" : "video-clip");
-          const selClass = c.id === state.selectedClipId ? "selected" : "";
+          const width = Math.max(26, c.duration * state.pxPerSec);
+          const cls = c.type === "audio" ? "audio-clip" : (c.type === "text" ? "text-clip" : "video-clip");
+          const sel = c.id === state.selectedClipId ? "selected" : "";
           return `
-            <div class="clip-block ${typeClass} ${selClass}"
+            <div class="clip-block ${cls} ${sel}" draggable="true"
                  style="left:${left}px; width:${width}px;"
+                 ondragstart="draggedClipIdForEject='${c.id}'; event.dataTransfer.setData('text/plain','${c.id}');"
                  onmousedown="startClipDrag(event, '${c.id}', 'move')"
                  onclick="event.stopPropagation(); selectClip('${c.id}')">
               <div class="trim-handle left" onmousedown="event.stopPropagation(); startClipDrag(event, '${c.id}', 'trim-left')"></div>
@@ -1689,187 +1620,131 @@
             </div>
           `;
         }).join("");
-
         return `
-          <div class="track-row" data-track-id="${trk.id}">
+          <div class="track-row">
             <div class="track-header">
-              <div class="track-title-bar">
-                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${trk.name}</span>
-                <button type="button" class="mini-btn pro-only" title="Rename Track" onclick="renameTrack('${trk.id}')">✎</button>
-              </div>
+              <div class="track-title-bar"><span>${trk.name}</span></div>
               <div class="track-controls">
-                <button type="button" class="mini-btn ${trk.muted ? 'on-mute' : ''}" onclick="toggleTrackMute('${trk.id}')">
-                  ${trk.muted ? '🔇 Muted' : '🔊 On'}
-                </button>
+                <button type="button" class="mini-btn ${trk.muted ? 'on-mute' : ''}" onclick="toggleTrackMute('${trk.id}')">${trk.muted ? '🔇 Muted' : '🔊 On'}</button>
                 <button type="button" class="mini-btn pro-only ${trk.solo ? 'on-solo' : ''}" onclick="toggleTrackSolo('${trk.id}')">Solo</button>
-                <button type="button" class="mini-btn pro-only" title="Move Up" onclick="moveTrack('${trk.id}', -1)">↑</button>
-                <button type="button" class="mini-btn pro-only" title="Move Down" onclick="moveTrack('${trk.id}', 1)">↓</button>
-                <button type="button" class="mini-btn pro-only" title="Delete Track" onclick="deleteTrackSafe('${trk.id}')">✕</button>
+                <button type="button" class="mini-btn pro-only" onclick="deleteTrackSafe('${trk.id}')">✕</button>
               </div>
             </div>
-            <div class="track-lane" style="width:${totalWidth}px; background-size:${state.pxPerSec}px 100%;" onclick="handleLaneClick(event)">
-              ${clipsHtml}
-            </div>
+            <div class="track-lane" style="width:${totalWidth}px; background-size:${state.pxPerSec}px 100%;" onclick="handleLaneClick(event)">${clipsHtml}</div>
           </div>
         `;
-      }).join("") + `<div class="playhead-line" style="left:${220 + state.playhead * state.pxPerSec}px;"><div class="playhead-cap"></div></div>`;
+      }).join("") + `<div class="playhead-line" style="left:${215 + state.playhead * state.pxPerSec}px;"><div class="playhead-cap"></div></div>`;
     }
-
-    function handleLaneClick(evt) {
-      const rect = evt.currentTarget.getBoundingClientRect();
-      seekTo(snapTime((evt.clientX - rect.left) / state.pxPerSec));
+    function handleLaneClick(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      seekTo(snapTime((e.clientX - rect.left) / state.pxPerSec));
     }
-
-    function startClipDrag(evt, clipId, mode) {
-      evt.preventDefault();
+    function startClipDrag(e, clipId, mode) {
+      if (e.button !== 0) return;
       selectClip(clipId);
       const clip = state.clips.find(c => c.id === clipId);
       if (!clip) return;
-      const startX = evt.clientX;
+      const startX = e.clientX;
       const origStart = clip.start;
       const origDur = clip.duration;
-
-      const onMove = (moveEvt) => {
-        const dxSec = (moveEvt.clientX - startX) / state.pxPerSec;
-        if (mode === "move") {
-          clip.start = Math.max(0, snapTime(origStart + dxSec));
-        } else if (mode === "trim-right") {
-          clip.duration = Math.max(0.5, snapTime(origDur + dxSec));
-        } else if (mode === "trim-left") {
-          const nextStart = Math.max(0, Math.min(origStart + origDur - 0.5, snapTime(origStart + dxSec)));
-          clip.duration = origDur - (nextStart - origStart);
-          clip.start = nextStart;
+      const onMove = (m) => {
+        const dx = (m.clientX - startX) / state.pxPerSec;
+        if (mode === "move") clip.start = Math.max(0, snapTime(origStart + dx));
+        else if (mode === "trim-right") clip.duration = Math.max(0.5, snapTime(origDur + dx));
+        else if (mode === "trim-left") {
+          const ns = Math.max(0, Math.min(origStart + origDur - 0.5, snapTime(origStart + dx)));
+          clip.duration = origDur - (ns - origStart);
+          clip.start = ns;
         }
-        renderTimeline();
-        renderMediaBin();
-        drawMonitorFrame();
+        renderTimeline(); renderMediaBin(); drawMonitorFrame();
       };
-
       const onUp = () => {
         window.removeEventListener("mousemove", onMove);
         window.removeEventListener("mouseup", onUp);
         saveProjectAuto();
       };
-
       window.addEventListener("mousemove", onMove);
       window.addEventListener("mouseup", onUp);
     }
 
-    function applyEasing(t, easing) {
-      if (easing === "ease-in-out") return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      if (easing === "bezier") return t * t * (3 - 2 * t);
-      return t;
-    }
-
     function drawMonitorFrame() {
       const canvas = document.getElementById("preview-canvas");
+      if (canvas.style.display === "none") return;
       const ctx = canvas.getContext("2d");
       const t = state.playhead;
-
-      const anySolo = state.tracks.some(trk => trk.solo);
-      const activeClips = state.clips.filter(c => {
-        const trk = state.tracks.find(tr => tr.id === c.trackId);
+      const anySolo = state.tracks.some(tr => tr.solo);
+      const active = state.clips.filter(c => {
+        const trk = state.tracks.find(x => x.id === c.trackId);
         if (!trk || trk.muted) return false;
         if (anySolo && !trk.solo) return false;
         return t >= c.start && t <= c.start + c.duration;
       });
-
-      const primary = activeClips.find(c => c.type !== "audio") || activeClips[0];
+      const primary = active.find(c => c.type !== "audio") || active[0];
       const lut = primary ? primary.lut : "Clean Bright";
-
-      const lutColors = {
+      const colors = {
         "Clean Bright": ["#111827", "#1e293b"],
         "Movie Adventure": ["#06202a", "#1e3a4c"],
         "Storybook Warm": ["#271a12", "#422b1d"],
         "Classic Black & White": ["#09090b", "#27272a"]
       };
-      const [c1, c2] = lutColors[lut] || lutColors["Clean Bright"];
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, c1);
-      grad.addColorStop(1, c2);
-      ctx.fillStyle = grad;
+      const [c1, c2] = colors[lut] || colors["Clean Bright"];
+      const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      g.addColorStop(0, c1); g.addColorStop(1, c2);
+      ctx.fillStyle = g;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Subtle motion graphic driven by easing curve
-      const progress = primary ? Math.min(1, Math.max(0, (t - primary.start) / Math.max(0.1, primary.duration))) : 0;
-      const eased = applyEasing(progress, primary ? primary.easing : "linear");
-      const scaleMult = primary ? ((primary.scale || 100) + ((primary.endScale || 100) - (primary.scale || 100)) * eased) / 100 : 1;
-
-      ctx.save();
-      ctx.translate(640, 340);
-      ctx.scale(scaleMult, scaleMult);
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(-240, -120, 480, 240);
-      ctx.restore();
-
-      // Overlay text / lower-third
-      const overlayText = primary && primary.text ? primary.text : `${session.studio} // READY`;
-      const boxX = primary ? (primary.x || 64) : 64;
-      const boxY = primary ? (primary.y || 520) : 520;
-      ctx.fillStyle = "rgba(11, 13, 16, 0.86)";
-      ctx.fillRect(boxX, boxY, 740, 84);
+      const text = primary && primary.text ? primary.text : `${session.studio} // FORGE BAY`;
+      ctx.fillStyle = "rgba(11,13,16,0.85)";
+      ctx.fillRect(64, 520, 760, 86);
       ctx.fillStyle = "#ef4444";
-      ctx.fillRect(boxX, boxY, 8, 84);
+      ctx.fillRect(64, 520, 8, 86);
       ctx.fillStyle = "#f9fafb";
       ctx.font = "bold 32px sans-serif";
-      ctx.fillText(overlayText, boxX + 26, boxY + 52);
+      ctx.fillText(text, 90, 574);
 
-      // Update stereo meter based on active unmuted audio & silence gaps
-      const inSilenceGap = state.silencedRanges.some(r => t >= r.start && t <= r.end);
-      const audible = !inSilenceGap && activeClips.some(c => !c.muted && (c.gain ?? 100) > 0);
-      const level = state.isPlaying && audible ? Math.min(96, 35 + Math.abs(Math.sin(t * 7)) * 55) : 4;
-      document.getElementById("meter-l").style.width = `${level}%`;
-      document.getElementById("meter-r").style.width = `${Math.max(4, level - 5)}%`;
+      const inSilence = state.silencedRanges.some(r => t >= r.start && t <= r.end);
+      const audible = !inSilence && active.some(c => !c.muted && (c.gain ?? 100) > 0);
+      const lvl = state.isPlaying && audible ? Math.min(95, 35 + Math.abs(Math.sin(t * 7)) * 55) : 5;
+      document.getElementById("meter-l").style.width = `${lvl}%`;
+      document.getElementById("meter-r").style.width = `${Math.max(5, lvl - 4)}%`;
     }
 
     function togglePlay() {
       state.isPlaying = !state.isPlaying;
-      const btn = document.getElementById("btn-play-toggle");
-      btn.innerHTML = state.isPlaying
-        ? `⏸ <span class="kid-only">Pause</span><span class="pro-only">Pause</span>`
-        : `▶ <span class="kid-only">Watch</span><span class="pro-only">Play / Pause</span>`;
-
+      document.getElementById("btn-play-toggle").textContent = state.isPlaying ? "⏸ Pause" : "▶ Play";
+      const videoEl = document.getElementById("bay-video-preview");
+      if (videoEl && videoEl.style.display !== "none" && videoEl.src) {
+        if (state.isPlaying) videoEl.play().catch(() => {});
+        else videoEl.pause();
+      }
       if (state.isPlaying) {
         lastFrameTs = performance.now();
-        const loop = (now) => {
+        const step = (now) => {
           if (!state.isPlaying) return;
           const dt = (now - lastFrameTs) / 1000;
           lastFrameTs = now;
-          state.playhead += dt;
-          if (state.playhead >= state.durationSec) {
-            state.playhead = 0;
-            state.isPlaying = false;
-          }
-          updateTimecodeUI();
-          updatePlayheads();
-          drawMonitorFrame();
-          if (state.isPlaying) rafId = requestAnimationFrame(loop);
+          state.playhead = Math.min(state.durationSec, state.playhead + dt);
+          updateTimecodeUI(); updatePlayheads(); drawMonitorFrame();
+          if (state.isPlaying) rafId = requestAnimationFrame(step);
         };
-        rafId = requestAnimationFrame(loop);
-      } else if (rafId) {
-        cancelAnimationFrame(rafId);
-      }
+        rafId = requestAnimationFrame(step);
+      } else if (rafId) cancelAnimationFrame(rafId);
     }
 
     function renderMasterWebM() {
       const canvas = document.getElementById("preview-canvas");
-      if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
-        showToast("MediaRecorder is unavailable in this browser.");
-        return;
-      }
-      showToast("🎬 Recording master .WebM preview (4s sample pass)...");
+      if (!canvas.captureStream || typeof MediaRecorder === "undefined") return showToast("MediaRecorder unavailable here.");
+      showToast("🎬 Rendering 4s .WebM master...");
       const stream = canvas.captureStream(30);
       const chunks = [];
       const rec = new MediaRecorder(stream, { mimeType: "video/webm" });
       rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = () => {
-        const blob = new Blob(chunks, { type: "video/webm" });
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
+        a.href = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
         a.download = "corona-forge-master.webm";
         a.click();
-        showToast("✅ Saved corona-forge-master.webm!");
+        showToast("✅ Saved corona-forge-master.webm");
       };
       if (!state.isPlaying) togglePlay();
       rec.start();
@@ -1880,9 +1755,9 @@
     }
 
     function exportProjectJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      captureWindowSizes();
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
       a.download = "corona-forge-project.json";
       a.click();
     }
@@ -1894,7 +1769,7 @@
         <div class="plugin-card">
           <div>
             <div><span class="status-dot ${p.enabled ? 'on' : ''}"></span><strong>${p.name}</strong></div>
-            <div style="font-size:0.7rem; color:var(--muted);">${p.role} (${p.loaded ? 'Wired' : 'Ready'})</div>
+            <div style="font-size:0.69rem; color:var(--muted);">${p.role} (${p.loaded ? 'Wired' : 'Ready'})</div>
           </div>
           <button type="button" class="mini-btn ${p.enabled ? 'btn-emerald' : ''}" onclick="window.ForgePlugins.setEnabled('${p.id}', ${!p.enabled})">
             ${p.enabled ? 'ON' : 'OFF'}
@@ -1916,7 +1791,10 @@
 
     loadSavedState();
     applySessionUI();
+    setMonitorHeight(state.monitorHeight);
+    applyWindowLayout();
+    initWindowReordering();
     setEditorMode(state.mode);
   </script>
 </body>
-</html>S
+</html>
