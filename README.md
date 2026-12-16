@@ -1,13 +1,13 @@
-# CORONA FORGE (`v1.3.0`) // Standalone Video Production Pipeline & Tactile NLE Suite
+# CORONA FORGE (`v2.0.0-wip`) // Standalone Video Production Pipeline & Multi-Track NLE Suite
 
-![Version](https://img.shields.io/badge/Version-v1.3.0_Standalone-10b981?style=flat-square)
-![Architecture](https://img.shields.io/badge/Architecture-Zero--Dependency_HTML5%2FJS-3b82f6?style=flat-square)
-![Storage](https://img.shields.io/badge/Storage-Local_Isolated_Storage-8b5cf6?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v2.0.0--wip_Standalone-ef4444?style=flat-square)
+![Architecture](https://img.shields.io/badge/Architecture-Zero--Dependency_HTML5%2FJS-10b981?style=flat-square)
+![Modes](https://img.shields.io/badge/Interface-Kid_%26_Pro_Mode-3b82f6?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-6b7280?style=flat-square)
 
-**Corona Forge (`v1.3.0`)** is a standalone, zero-dependency browser-based video production pipeline, reel blueprint generator, and visual-first Non-Linear Editor (NLE) suite.
+**Corona Forge (`v2.0.0-wip`)** is a standalone, zero-dependency browser-based video production pipeline, multi-track Non-Linear Editor (NLE), scene preset vault, and studio role/session workspace.
 
-Built as a white-label, privacy-first application, every creator or team can configure their own **Studio Credentials** (`coronacut_active_session`), manipulate Picture-in-Picture and lower-third overlays directly on a `1280×720` preview monitor, batch-render multi-reel playlists to `.WebM`, and sync reusable presets two-way with **Scene Vault**—with zero backend servers or external APIs.
+Built as an independent, white-label suite, Corona Forge supports both a simplified **Kid Mode** (plain-English controls and **Read Aloud** speech synthesis helpers) and a full **Pro Mode** finishing desk—while keeping client-side storage isolated in the browser with zero backend servers or tracking.
 
 ---
 
@@ -15,33 +15,38 @@ Built as a white-label, privacy-first application, every creator or team can con
 
 | Module | File | Description |
 | :--- | :--- | :--- |
-| **Forge Pipeline** | `index.html` | Episode & 30s reel blueprint generator, 15m/20m/30m Edit Sprint timer, JSON backup/restore, 5-stage production tracker, and Custom Studio Credentials manager. |
-| **Edit Bay (Tactile NLE)** | `edit-bay.html` | Interactive `1280×720` canvas drag/resize handles with magnetic safe-zone snap guides, 3-track timeline clip drag & edge trimming, VLC Playlist batch `.WebM` queue (`Ctrl+L`), VLC FX/EQ, `.SRT` burn-in, and `.EDL`/`.WebM` export. |
-| **Studio AD & RBAC** | `studio-ad.html` | Local directory & role-based access control (`GG-Studio-Admins`, `GG-Senior-Editors`, `GG-Colorists-VFX`, `GG-Client-Reviewers`). |
-| **Scene Vault** | `scene-vault.html` | Two-way preset repository (`coronaforge_scene_vault_v1`) storing LUT grades, lower-third text, canvas coordinates (`X`, `Y`, `Scale`), and VLC FX settings with one-click Edit Bay handoff. |
+| **Forge Pipeline** | `index.html` | Episode & 30s reel blueprint generator, 15m/20m/30m Edit Sprint timer, 5-stage production tracker, JSON backup/restore, and Custom Studio Credentials manager. |
+| **Forge Bay (NLE)** | `edit-bay.html` | Kid Mode & Pro Mode multi-track NLE with compact preview stage, universal media intake & drag-and-drop/eject transport, `15m`–`60m` timeline scaling, audio silencing/solo bus, and `try/catch`-guarded `window.ForgePlugins` hooks (`vosk`, `tesseract`, `jsqr`, `ical`). |
+| **Scene Vault** | `scene-vault.html` | Kid Mode & Pro Mode preset vault with Read Aloud support, coordinate/LUT/FX metadata, and two-way preset sync (`coronaforge_scene_vault_v1` & `coronaforge_handoff_blueprint`) with Forge Bay. |
+| **Studio AD & RBAC** | `studio-ad.html` | Kid Mode & Pro Mode profile cards, Safe Reset, `coronacut_active_session` synchronization, live RBAC matrix, and Pro Mode **+ Provision New Studio User** workflow (`GG-Studio-Admins`, `GG-Senior-Editors`, `GG-Colorists-VFX`, `GG-Client-Reviewers`). |
 
 ---
 
-## Edit Bay (`v1.3.0`) Keyboard Shortcuts & Controls
+## Client-Side Storage Keys
 
-| Shortcut / Gesture | Action |
-| :--- | :--- |
-| **Canvas Click & Drag** | Select, move (`X, Y`), and 8-point resize Track 2 PiP & Track 3 Lower-Thirds with magnetic center/safe-zone snap guides |
-| **Timeline Clip Drag / Edges** | Slide clips horizontally (`0.25s` grid snap), drag across tracks, or drag left/right edges (`↔`) to trim duration |
-| `Ctrl + L` | Toggle **Media Bin** and **VLC Playlist & Batch `.WebM` Render Queue** |
-| `N` | Advance to next sequence in the VLC Playlist |
-| `Space` | Play / Pause timeline preview |
-| `,` / `.` | Step backward / forward 1 frame (`30 FPS`) |
-| `S` / `Shift + S` | Razor-split selected clip at playhead / Save `1280×720` PNG snapshot |
-| `L` | Cycle VLC A→B loop markers (`A` → `B` → `Off`) |
+* `coronacut_active_session` — Active studio user, studio label, and RBAC group context.
+* `coronaforge_projects_v1` — Production pipeline items and stage progress (`20%`–`100%`).
+* `coronaforge_sprints_v1` — Edit Sprint timer session history.
+* `coronaforge_handoff_blueprint` — Blueprint and preset payload passed from `index.html` or `scene-vault.html` to `edit-bay.html`.
+* `coronaforge_editbay_project_v1` & `coronaforge_nle_clips_v1` — Persisted timeline tracks, clips, canvas coordinates, and layout lock state.
+* `coronaforge_vlc_playlist_v1` — Queued sequences for playlist playback and `.webm` batch rendering.
+* `coronaforge_scene_vault_v1` — Saved scene, transform, LUT, and FX presets synced with Forge Bay.
+* `coronaforge_ad_users` — Directory principals managed in Studio AD & RBAC.
 
 ---
 
-## Quick Start
+## Companion Apps & Ecosystem Links
 
-1. Clone or download this repository, or open `index.html` directly in any modern browser (Chrome, Edge, Firefox, or Safari).
-2. Click **Studio Credentials** in the top navigation bar to set your display name, handle, studio title, and RBAC role.
-3. Generate a 30-second reel or feature episode blueprint and click **Send Blueprint to Edit Bay →** to launch directly into timeline assembly.
+* **Ofis DeskPal:** [https://ofisdesk-pal.pages.dev](https://ofisdesk-pal.pages.dev)
+* **SiTa Grandparent Mode:** [https://senior-care.sita-dxk.pages.dev](https://senior-care.sita-dxk.pages.dev)
+
+---
+
+## Quick Start & Multi-PC Sync
+
+1. Open `index.html`, `edit-bay.html`, `scene-vault.html`, or `studio-ad.html` directly in any modern browser (Chrome, Edge, Firefox, or Safari) — no build step or local server required.
+2. Toggle **Kid Mode** or **Pro Mode** in the top bar as needed, or click **🔊 Read Aloud** for spoken guidance.
+3. Commit and push changes to `main` via GitHub Desktop, and pull updates across workstations (Windows 11 desktop and Windows 10 laptop) using `Sync-Portfolios.bat`.
 
 ---
 
