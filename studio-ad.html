@@ -347,7 +347,7 @@
           <div class="form-grid pro-only-grid">
             <input type="text" id="new-name" placeholder="Full Name (e.g., Taylor Morgan)" />
             <input type="text" id="new-user" placeholder="sAMAccountName (e.g., tmorgan)" />
-            <input type="text" id="new-studio" placeholder="Studio Name (e.g., CORONA FORGE STUDIO)" />
+            <input type="text" id="new-studio" placeholder="Studio Name (e.g., CORONA CUT STUDIO)" />
             <select id="new-role">
               <option value="GG-Studio-Admins">GG-Studio-Admins</option>
               <option value="GG-Senior-Editors">GG-Senior-Editors</option>
@@ -374,7 +374,7 @@
 
   <footer class="studio-footer">
     <div>
-      <strong>Corona Forge Studio AD</strong> · Shared session key <code>coronacut_active_session</code>[cite: 1, 7].
+      <strong>Corona Forge Studio AD</strong> · Shared session key <code>coronacut_active_session</code>.
     </div>
     <div class="footer-links">
       <a href="https://ofisdesk-pal.pages.dev" target="_blank" rel="noopener noreferrer">Ofis DeskPal</a>
@@ -395,7 +395,7 @@
         name: "Kid Creator",
         kidLabel: "Can edit clips, add words & save videos safely.",
         username: "kid_creator",
-        studio: "CORONA FORGE STUDIO",
+        studio: "CORONA CUT STUDIO",
         ou: "OU=Post-Production Editors",
         role: "GG-Senior-Editors",
         status: "Enabled"
@@ -404,7 +404,7 @@
         name: "Studio Helper / Admin",
         kidLabel: "Full studio helper for settings, templates & backups.",
         username: "studio_admin",
-        studio: "CORONA FORGE STUDIO",
+        studio: "CORONA CUT STUDIO",
         ou: "OU=Leadership & Admin",
         role: "GG-Studio-Admins",
         status: "Enabled"
@@ -413,7 +413,7 @@
         name: "Elena Vance",
         kidLabel: "Focuses on color looks and fun visual effects.",
         username: "evance",
-        studio: "CORONA FORGE STUDIO",
+        studio: "CORONA CUT STUDIO",
         ou: "OU=Color & VFX Artists",
         role: "GG-Colorists-VFX",
         status: "Enabled"
@@ -422,7 +422,7 @@
         name: "Guest Viewer",
         kidLabel: "Can watch and test safely without changing files.",
         username: "guest_viewer",
-        studio: "CORONA FORGE STUDIO",
+        studio: "CORONA CUT STUDIO",
         ou: "OU=Client Review & Guests",
         role: "GG-Client-Reviewers",
         status: "Enabled"
@@ -506,7 +506,7 @@
     function provisionUser() {
       const name = document.getElementById("new-name").value.trim();
       const username = document.getElementById("new-user").value.trim();
-      const studio = document.getElementById("new-studio").value.trim() || "CORONA FORGE STUDIO";
+      const studio = document.getElementById("new-studio").value.trim() || "CORONA CUT STUDIO";
       const role = document.getElementById("new-role").value;
       if (!name || !username) {
         showToast("Enter both Full Name and sAMAccountName.");
@@ -528,6 +528,7 @@
       renderUsers();
       document.getElementById("new-name").value = "";
       document.getElementById("new-user").value = "";
+      document.getElementById("new-studio").value = "";
     }
 
     function renderUsers() {
@@ -554,9 +555,9 @@
       document.getElementById("active-name").textContent = isPro ? `${u.name} (${u.username})` : u.name;
       document.getElementById("active-dn").textContent = isPro
         ? `CN=${u.name},${u.ou},DC=coronacut,DC=studio`
-        : `Studio: ${u.studio || "CORONA FORGE STUDIO"}`;
+        : `Studio: ${u.studio || "CORONA CUT STUDIO"}`;
       document.getElementById("active-role").textContent = isPro
-        ? `memberOf: ${u.role} · Studio: ${u.studio || "CORONA FORGE STUDIO"}`
+        ? `memberOf: ${u.role} · Studio: ${u.studio || "CORONA CUT STUDIO"}`
         : (u.kidLabel || "Ready to edit and save projects.");
 
       const isAdmin = u.role === "GG-Studio-Admins";
